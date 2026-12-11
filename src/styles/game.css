@@ -207,10 +207,10 @@
 .map-art { display: block; }
 .map-ripple { animation: flow 8s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -300; } }
-.map-pins { position: absolute; inset: 0; pointer-events: none; }
+.map-pins { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .pin { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; transform-origin: 0 0; width: 0; }
 .pin > * { flex: none; }
-.pin-art { display: block; width: 76px; height: 60px; max-width: none; margin-left: -38px; margin-top: -54px; filter: drop-shadow(0 4px 6px rgba(19,34,59,.22)); }
+.pin-art { display: block; width: 76px; height: 60px; max-width: none; margin-top: -54px; filter: drop-shadow(0 4px 6px rgba(19,34,59,.22)); }
 .pin-art svg { width: 100%; height: 100%; }
 .pin-discs { display: flex; position: absolute; left: 0; top: -104px; transform: translateX(-50%); width: max-content; padding: 0 7px; }
 .pin-discs img { width: 42px; height: 42px; max-width: none; margin: 0 -7px; filter: drop-shadow(0 2px 4px rgba(19,34,59,.25)); transition: transform .2s; }
@@ -226,8 +226,20 @@
 .pin.event .pin-label { border-color: #e08a00; }
 .pin.event .pin-art { animation: wobble 1.6s ease-in-out infinite; }
 .pin.capstone .pin-label { border-color: var(--ethics); background: var(--ethics-soft); }
+/* where a label goes when there's no room below its building (worked out in world/map.js) */
+.pin-label.at-right { left: 52px; top: -24px; transform: translateY(-50%); text-align: left; }
+.pin-label.at-left { left: -52px; top: -24px; transform: translate(-100%, -50%); text-align: right; }
+.pin-label.at-below-left { transform: translateX(calc(-100% + 30px)); }
+.pin-label.at-below-right { transform: translateX(-30px); }
+.pin-label.at-above { top: -72px; transform: translate(-50%, -100%); }
+.pin-label.at-above-left { top: -72px; transform: translate(calc(-100% + 30px), -100%); }
+.pin-label.at-above-right { top: -72px; transform: translate(-30px, -100%); }
+.map-pins:not(.compact) .pin.has-discs .pin-label:is(.at-above, .at-above-left, .at-above-right) { top: -120px; }
+/* zoomed right out: just the buildings and their names */
+.map-pins.compact .pin-discs, .map-pins.compact .pin-label span { display: none; }
+.map-pins.compact .pin-star { top: -68px; left: -48px; }
 @keyframes wobble { 50% { transform: translateY(-4px); } }
-.map-me { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -46px 0 0 -23px; pointer-events: none; z-index: 5; filter: drop-shadow(0 3px 5px rgba(19,34,59,.35)); }
+.map-me { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -46px 0 0 -23px; pointer-events: none; z-index: 5000; filter: drop-shadow(0 3px 5px rgba(19,34,59,.35)); }
 .map-me svg { width: 100%; height: 100%; }
 .map-me::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--ink); transform: translateX(-50%) rotate(45deg); z-index: -1; }
 .map-me.moving { animation: hop .32s ease-in-out infinite; }

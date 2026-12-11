@@ -4,6 +4,7 @@
    Genome Campus at Hinxton is ten miles south, so it sits in the corner at the end of a long road.
    Drawn in the course's palette: water in the disc blue, parks in the biology green's soft tint. */
 import { rng } from '../core/util.js';
+import { boxText, boxWidthFor } from './text.js';
 
 export const MAP_W = 2400, MAP_H = 1600;
 const RIVER = 'M 60 1600 C 220 1460 420 1320 540 1160 C 620 1050 680 940 700 840 C 716 760 740 680 800 610 C 860 548 960 530 1080 520 C 1200 510 1300 470 1440 440 C 1620 400 1820 330 2020 290 C 2160 262 2300 248 2400 240';
@@ -103,7 +104,11 @@ export function mapSvg() {
   s += `<path d="M 1960 1380 C 2100 1340 2300 1360 2380 1420 L 2380 1600 L 1980 1600 C 1940 1520 1930 1440 1960 1380 Z" fill="#dcead6" stroke="#bfdcb6" stroke-width="3"/>`;
   s += block(2020, 1400, 70, 40, '#e8eef5', '#c3cfde') + block(2120, 1390, 90, 50, '#f0e8da', '#d9c9ad') + block(2230, 1420, 70, 40, '#e8eef5', '#c3cfde');
   s += T(1990, 1580, 'Genome Campus, Hinxton', 18, 'fill="#44546f" letter-spacing="1"');
-  s += `<g transform="translate(1900 1470)"><rect x="-4" y="-40" width="6" height="44" fill="#5f7590"/><rect x="-60" y="-52" width="120" height="22" rx="4" fill="#13223b"/>${T(-52, -36, '10 miles south ↘', 13, 'fill="#ffffff"')}</g>`;
+  { // the road sign to Hinxton, as long as its words, pointing down the road
+    const bw = boxWidthFor('10 miles south', 13, 9) + 12, x0 = -14;
+    s += `<g transform="translate(1900 1470)"><rect x="-4" y="-40" width="6" height="44" fill="#5f7590"/><path d="M${x0} -52 H${x0 + bw - 12} L${x0 + bw} -41 L${x0 + bw - 12} -30 H${x0} Z" fill="#13223b"/>` +
+      boxText('10 miles south', [x0, -52, x0 + bw - 12, -30], { size: 13, min: 10, pad: 9 }) + '</g>';
+  }
   // trees
   const treeAt = [[600, 700], [640, 780], [580, 860], [660, 940], [1010, 470], [1120, 470], [1230, 520], [1380, 500], [1480, 470], [1160, 1000], [1320, 900], [1300, 1010],
     [260, 1360], [330, 1420], [420, 1340], [640, 1120], [700, 1180], [1080, 700], [1140, 730], [2040, 1480], [2160, 1500], [2280, 1480], [1100, 280], [1340, 180], [1980, 1440]];

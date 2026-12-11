@@ -8,7 +8,7 @@ export const PLACES = [
     guides: ['medical-student'], blurb: 'Lecture theatres, anatomy teaching and a library: where doctors start their training.' },
   { id: 'guildhall', name: 'Science Festival', area: 'The Guildhall, Market Square', x: 915, y: 715, room: 'festival', art: 'guildhall',
     guides: ['science-communicator'], blurb: 'A week of free science for everyone, with a television studio in the corner for the evening news.' },
-  { id: 'helix', name: 'Drug discovery lab', area: 'Cambridge Science Park', x: 1186, y: 214, room: 'helix', art: 'pharma',
+  { id: 'helix', name: 'Drug discovery lab', area: 'Cambridge Science Park', x: 1186, y: 214, room: 'helix', art: 'pharma', far: true, // out of the opening view of the map: it's off to the north
     guides: ['drug-discovery-scientist'], blurb: 'The lab of a small company that designs new medicines: chemists, biologists and computer models side by side.' },
   { id: 'genomiclab', name: 'Genomic Laboratory', area: 'Cambridge Biomedical Campus', x: 1244, y: 1378, room: 'lab-corridor', art: 'lab',
     guides: ['laboratory-technician', 'laboratory-manager', 'bioinformatician', 'clinical-scientist'], blurb: 'The NHS laboratory that tests samples from families across the east of England: from blood tube to report.' },
@@ -22,7 +22,7 @@ export const PLACES = [
     guides: [], blurb: 'Stalls about apprenticeships, degrees and NHS training: every route into the work you\'ve seen this week.' },
   { id: 'millroad', name: 'The bike jam', area: 'Mill Road', x: 1452, y: 1080, room: 'millroad', art: 'bikejam', event: 'courier',
     guides: [], blurb: 'Roadworks by the railway bridge, and a courier with a box of samples who can\'t get through.' },
-  { id: 'mdt', name: 'The genomics meeting', area: 'Cambridge Biomedical Campus', x: 1430, y: 1296, room: 'mdt', art: 'mdt', capstone: true,
+  { id: 'mdt', name: 'The genomics meeting', area: 'Cambridge Biomedical Campus', x: 1230, y: 1545, room: 'mdt', art: 'mdt', capstone: true,
     guides: [], blurb: 'Where doctors and scientists meet to decide which change explains a child\'s condition.' }
 ];
 export const placeById = Object.fromEntries(PLACES.map((p) => [p.id, p]));

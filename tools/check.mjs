@@ -11,7 +11,7 @@ import { CASES } from '../src/data/cases.js';
 import { ROOMS } from '../src/data/rooms.js';
 import { PLACES } from '../src/data/places.js';
 import { GUIDE_HOME } from '../src/data/guides.js';
-import { FURN, furniture } from '../src/world/art.js';
+import { FURN, furniture, roomBackground } from '../src/world/art.js';
 import { STEP_TYPES_LIST } from './step-types.mjs';
 
 const problems = [];
@@ -58,7 +58,7 @@ for (const [rid, r] of Object.entries(ROOMS)) {
   for (const it of r.furniture || []) {
     if (!FURN[it.t]) { bad(`${rid}: unknown furniture ${it.t}`); continue; }
     const f = furniture(it);
-    if (f.solid !== false && !f.flat) blocks.push({ x: it.x, y: it.y, w: f.w, h: f.d, t: it.t });
+    if (f.solid !== false && !f.flat) blocks.push({ x: it.x + (f.foot ? f.foot.x : 0), y: it.y, w: f.foot ? f.foot.w : f.w, h: f.d, t: it.t });
     if (it.x < 0 || it.x + f.w > r.w || it.y + f.d > r.h) bad(`${rid}: ${it.t} at ${it.x},${it.y} sticks out of the room`);
   }
   for (const w of r.walls || []) blocks.push({ x: w.x, y: w.y, w: w.w, h: w.h, t: 'wall' });
@@ -70,6 +70,20 @@ for (const [rid, r] of Object.entries(ROOMS)) {
     if (y < (r.wallH ?? 150) + 8) bad(`${rid}: ${p.guide || p.label} stands in the back wall at ${x},${y}`);
   }
   const sp = r.spawn; if (sp && inBlock(sp[0], sp[1])) bad(`${rid}: the spawn point is inside furniture`);
+}
+
+// words on the walls must not be hidden behind furniture standing against the wall
+for (const [rid, r] of Object.entries(ROOMS)) {
+  const texts = [...roomBackground(r).matchAll(/<text[^>]*data-box="([-\d. ]+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({ box: m[1].split(' ').map(Number), t: m[2] }));
+  for (const it of r.furniture || []) {
+    if (!FURN[it.t]) continue;
+    const f = furniture(it);
+    if (f.flat) continue;
+    const top = it.y - f.H;   // the top of whatever stands there, as it is drawn
+    for (const { box: [x0, , x1, y1], t } of texts) {
+      if (y1 > top + 2 && it.y < y1 + f.d + f.H && x1 > it.x + 2 && x0 < it.x + f.w - 2 && y1 <= (r.wallH ?? 150)) bad(`${rid}: "${t}" on the wall is hidden behind a ${it.t}`);
+    }
+  }
 }
 
 const total = TASKS.reduce((a, t) => a + t.bp, 0) + CASES.reduce((a, c) => a + c.bonus, 0);

@@ -35,7 +35,14 @@ clinic or a desk. You choose a favourite subject: tasks that use it earn 20% mor
 **The map** is a drawing of Cambridge, made for the game: the Cam with its punts and cows, the Backs, Jesus Green,
 Midsummer Common, Parker's Piece and Coe Fen, the station, the Biomedical Campus with its chimney, the Science Park
 in the north and the road to Hinxton, ten miles south. You can drag and zoom it. Each place shows who works there,
-how many tasks are ready, and whether a case continues there; choose one and you travel there.
+how many tasks are ready, and whether a case continues there; choose one and you travel there. The map opens on
+the city and the campuses with every label in view, and can always be panned far enough to bring a label at the
+edge into view. Labels keep their size as you zoom, so each one goes below its building if there's room and
+otherwise beside or above it, wherever it covers nothing else; zoomed right out, the guides' faces are left off.
+
+**Words in the rooms** are fitted to what they are written on: the browser measures each sign, poster title
+and board line in the real font, so door signs and fingerposts grow to hold their words, a poster's title wraps
+onto two lines, and longer lines are set a little smaller. Fingerposts point the way their arrows say.
 
 **Rooms** are seen from above at an angle. The floor, walls, windows and posters are one SVG; each bench, chair
 and person is a sprite stacked by where it stands, so you walk behind a bench and in front of the next. The

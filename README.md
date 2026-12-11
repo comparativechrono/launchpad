@@ -14,8 +14,7 @@ It is a second way into the same material as the course, not a replacement for i
 
 ## Play it
 
-Once GitHub Pages is switched on (see [Publishing](#publishing)), the game is at
-<https://comparativechrono.github.io/launchpad/>.
+The game is at <https://launchpad.nextgenmed.university/>.
 
 To play it on your own computer, serve this folder over HTTP: the game is made of JavaScript modules, which
 browsers won't load from a file opened directly.
@@ -110,15 +109,18 @@ python3 tools/import_course.py ../nextgenmed
 node tools/check.mjs   # every question, task, case, room, door and person points at something real
 ```
 
-Then serve the folder and open `http://localhost:8000/tools/selftest.html`: it plays every task in the game,
-choosing the right answers, and lists any that can't be finished. It doesn't touch your saved game. While you
+Then serve the folder and open `http://localhost:8000/tools/selftest.html`. It checks that the words on every
+sign, poster, board and label fit the shape they are written on, then plays every task in the game, choosing the
+right answers, and lists anything that doesn't fit or can't be finished. It doesn't touch your saved game.
+`check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it. While you
 work on a room, `http://localhost:8000/?continue&room=lab-pcr` opens it directly (once you have a saved game).
 
 ## Publishing
 
-In the repository's **Settings → Pages**, choose **Deploy from a branch**, then the `main` branch and the
-`/ (root)` folder. The game appears at `https://comparativechrono.github.io/launchpad/` a minute later. The empty
-`.nojekyll` file tells GitHub Pages to serve the files as they are.
+The game is served by GitHub Pages straight from the `main` branch (**Settings → Pages**: deploy from a branch,
+`main`, `/ (root)`), at the custom domain in `CNAME`, so anything pushed to `main` is live a minute or two later.
+Keep the `CNAME` file: it holds the domain. The empty `.nojekyll` file tells GitHub Pages to serve the files as
+they are.
 
 ## Privacy and accessibility
 

@@ -6,6 +6,7 @@ import { QUESTIONS } from '../src/data/course.js';
 import { game } from '../src/core/state.js';
 import { runTask } from '../src/ui/challenge.js';
 import { CODE } from '../src/ui/challenges/molecular.js';
+import { checkDrawings } from './drawings.js';
 
 const q = new URLSearchParams(location.search);
 const only = q.get('only') || '';
@@ -173,6 +174,10 @@ async function play(task) {
 
 async function runAll() {
   log.textContent = '';
+  const d = await checkDrawings();
+  say(`Words on signs, posters and boards: ${d.count} checked, ${d.problems.length} that don't fit.`, d.problems.length > 0);
+  for (const p of d.problems) say('  ✗ ' + p, true);
+  window.__drawings = d;
   const errors = [];
   const onErr = (e) => errors.push(String(e.message || e.reason || e));
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);

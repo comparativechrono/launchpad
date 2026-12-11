@@ -6,7 +6,8 @@
    House style, from the Launchpad animation brief: a sequencer is a plain grey-blue box with a screen and a drawer;
    a genomics lab has pipettes, racks, a centrifuge, a thermal cycler and computers, not bubbling flasks; any double
    helix is right-handed. No logos. */
-import { shade, rng, escapeHtml } from '../core/util.js';
+import { shade, rng } from '../core/util.js';
+import { boxText, boxWidthFor, wrapText } from './text.js';
 
 export const C = {
   ink: '#13223b', ink2: '#44546f', ink3: '#6b7a92', paper: '#fbfdff', panel: '#eef4fa', panel2: '#e2ecf6', line: '#d3dfeb',
@@ -22,7 +23,6 @@ const r = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}
 const rr = (x, y, w, h, rx, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const circ = (x, y, rad, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fill}" ${extra}/>`;
 const ell = (x, y, rx, ry, fill, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
-const txt = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="Recursive, sans-serif" font-weight="700" ${extra}>${escapeHtml(s)}</text>`;
 /** A box: top face, then front face, with a thin highlight on the front edge of the top. */
 function box(w, d, H, top, front, opts = {}) {
   const rad = opts.rx ?? 4;
@@ -121,15 +121,15 @@ export const FURN = {
     const w = 96, d = 66, H = 80;
     return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#c3d0de', '#9aaec4') + rr(10, d + 10, 44, 26, 4, '#0e1a2e') + [0, 1, 2, 3].map((i) => r(14 + i * 9, d + 16, 6, 14, BASES[i])).join('') + rr(10, d + 46, w - 20, 12, 3, '#7d93ab') };
   },
-  freezer() { const w = 80, d = 66, H = 136; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + rr(w - 16, d + 20, 6, 50, 3, C.steelD) + rr(10, d + 14, 40, 18, 3, '#0e1a2e') + txt(14, d + 27, '−80 °C', 11, '#65c9ff') + r(0, d + 90, w, 2, C.benchFF) }; },
-  fridge({ label = '4 °C' } = {}) { const w = 70, d = 62, H = 118; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + r(0, d + 42, w, 2, C.benchFF) + rr(w - 14, d + 14, 5, 22, 2, C.steelD) + rr(w - 14, d + 52, 5, 40, 2, C.steelD) + txt(8, d + 30, label, label.length > 6 ? 8 : 10, C.ink3) }; },
+  freezer() { const w = 80, d = 66, H = 136; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + rr(w - 16, d + 20, 6, 50, 3, C.steelD) + (() => { const dw = Math.min(w - 26, Math.max(40, boxWidthFor('−80 °C', 11, 5))); return rr(10, d + 14, dw, 18, 3, '#0e1a2e') + boxText('−80 °C', [10, d + 14, 10 + dw, d + 32], { size: 11, min: 8, fill: '#65c9ff', pad: 5 }); })() + r(0, d + 90, w, 2, C.benchFF) }; },
+  fridge({ label = '4 °C' } = {}) { const w = 70, d = 62, H = 118; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + r(0, d + 42, w, 2, C.benchFF) + rr(w - 14, d + 14, 5, 22, 2, C.steelD) + rr(w - 14, d + 52, 5, 40, 2, C.steelD) + boxText(label, [2, d + 18, w - 16, d + 36], { size: 10, min: 7, fill: C.ink3, align: 'start', pad: 5, baseline: d + 30 }) }; },
   fumehood({ label = 'FUME HOOD', contents = 'chem' } = {}) {
     const w = 170, d = 80, H = 150;
     const inside = contents === 'culture'
       ? [0, 1, 2].map((i) => `<path d="M${30 + i * 38} ${d + 72} h26 l4 -18 h-34 z" fill="#ffe1e6" stroke="#c9a3ab"/>` + rr(30 + i * 38, d + 50, 30, 6, 2, '#f4c9d0')).join('') + KIT.pipettes(128, d + 72)
       : KIT.flask(36, d + 72) + KIT.beakers(78, d + 72);
     return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#dfe6ee', '#cfd9e5') + rr(10, d + 8, w - 20, 86, 3, '#9fc2d8') + rr(14, d + 12, w - 28, 62, 2, C.glass, 'opacity=".9"') +
-      inside + r(10, d + 94, w - 20, 8, C.steelD) + rr(10, d + 108, w - 20, H - 116, 3, '#e6ecf3') + txt(w / 2 - label.length * 3.6, 18, label, 11, C.ink3) };
+      inside + r(10, d + 94, w - 20, 8, C.steelD) + rr(10, d + 108, w - 20, H - 116, 3, '#e6ecf3') + boxText(label, [10, 4, w - 10, 26], { size: 11, min: 8, fill: C.ink3, baseline: 18 }) };
   },
   shelf({ w = 120, books = true } = {}) {
     const d = 30, H = 130, R = rng(w * 13);
@@ -164,7 +164,7 @@ export const FURN = {
   boardstand({ w = 150, lines = [] } = {}) {
     const d = 22, H = 120;
     let s = shadowUnder(w, d, H) + r(10, d + 60, 6, H - 60, C.steelD) + r(w - 16, d + 60, 6, H - 60, C.steelD) + rr(0, 0, w, 92, 4, '#ffffff', `stroke="${C.steelD}" stroke-width="4"`);
-    lines.forEach((l, i) => { s += txt(10, 22 + i * 18, l, 13, [C.Cb, C.red, C.A, C.ink][i % 4], 'font-weight="600"'); });
+    lines.slice(0, 4).forEach((l, i) => { s += boxText(l, [0, 6 + i * 18, w, 26 + i * 18], { size: 13, min: 9, fill: [C.Cb, C.red, C.A, C.ink][i % 4], align: 'start', pad: 10, weight: 600, baseline: 22 + i * 18 }); });
     return { w, d, H, A: 0, svg: s };
   },
   lectern() { const w = 64, d = 40, H = 70; return { w, d, H, A: 10, svg: shadowUnder(w, d, H) + `<path d="M6 ${d + H} l6 -${H} h40 l6 ${H} z" fill="${C.woodF}"/>` + `<path d="M0 ${d} l6 -${d} h52 l6 ${d} z" fill="${C.wood}"/>` + KIT.laptop(10, d - 2) }; },
@@ -176,18 +176,17 @@ export const FURN = {
   },
   camera() { const w = 60, d = 50, H = 100; return { w, d, H, A: 10, svg: ell(30, d + H - 2, 28, 7, 'rgba(19,34,59,.12)') + `<path d="M30 70 L 6 ${d + H - 2} M30 70 L 54 ${d + H - 2} M30 70 L 30 ${d + H - 2}" stroke="#2c3a52" stroke-width="4"/>` + rr(4, 26, 52, 32, 6, '#2c3a52') + circ(56, 42, 11, '#13223b', 'stroke="#5f7590" stroke-width="3"') + rr(10, 16, 18, 10, 2, '#3a4a60') + circ(16, 34, 3, C.red) }; },
   light() { const w = 50, d = 44, H = 120; return { w, d, H, A: 10, svg: ell(25, d + H - 2, 22, 6, 'rgba(19,34,59,.12)') + `<path d="M25 40 L 6 ${d + H - 2} M25 40 L 44 ${d + H - 2} M25 40 V ${d + H - 2}" stroke="#2c3a52" stroke-width="3.5"/>` + `<path d="M2 0 h46 l-8 40 h-30 z" fill="#3a4a60"/>` + `<path d="M8 4 h34 l-6 30 h-22 z" fill="#fff7d6"/>` }; },
-  newsdesk({ w = 220 } = {}) { const d = 66, H = 50, A = 50; return { w, d, H, A, svg: shadowUnder(w, d, H) + box(w, d, H, '#e8eef5', '#1f3b63') + r(20, d + 18, w - 40, 6, C.disc) + txt(28, d + 42, 'EVENING NEWS', 13, '#ffffff') + KIT.laptop(20, 40) + KIT.mug(w - 40, 40, C.G) }; },
+  newsdesk({ w = 220 } = {}) { const d = 66, H = 50, A = 50; return { w, d, H, A, svg: shadowUnder(w, d, H) + box(w, d, H, '#e8eef5', '#1f3b63') + r(20, d + 18, w - 40, 6, C.disc) + boxText('EVENING NEWS', [20, d + 26, w - 20, d + 48], { size: 13, min: 9, align: 'start', pad: 8, baseline: d + 42 }) + KIT.laptop(20, 40) + KIT.mug(w - 40, 40, C.G) }; },
   stall({ w = 170, banner = 'DNA', col = '#6b46c1', kit = ['microscope', 'model'] } = {}) {
     const d = 66, H = 46, A = 120;
     let s = shadowUnder(w, d, H) + r(8, -110, 5, 120, C.steelD) + r(w - 13, -110, 5, 120, C.steelD) + `<path d="M0 -116 h${w} l-10 22 h-${w - 20} z" fill="${col}"/>`;
     for (let i = 0; i < Math.floor(w / 20); i++) s += `<path d="M${i * 20 + 4} -94 l8 14 l8 -14 z" fill="${[C.disc, C.G, C.A, C.T][i % 4]}"/>`;
-    const fs = Math.min(14, (w - 44) / (banner.length * 0.66));
-    s += rr(14, -70, w - 28, 26, 4, '#ffffff') + txt(w / 2, -52, banner, fs.toFixed(1), col, 'text-anchor="middle"');
+    s += rr(14, -70, w - 28, 26, 4, '#ffffff') + boxText(banner, [14, -70, w - 14, -44], { size: 14, min: 8, fill: col, pad: 8 });
     s += box(w, d, H, '#ffffff', shade(col, 0.6));
     let x = 16; for (const k of kit) { if (KIT[k]) { s += KIT[k](x, 40); x += 56; } }
     return { w, d, H, A, svg: s };
   },
-  coolbox() { const w = 60, d = 36, H = 34; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f4f7fb', C.Cb) + r(0, d - 4, w, 6, '#d3dfeb') + rr(7, d + 9, w - 14, 14, 2, '#ffffff') + txt(11, d + 20, 'SAMPLES', 8, C.Cb) }; },
+  coolbox() { const w = 60, d = 36, H = 34; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f4f7fb', C.Cb) + r(0, d - 4, w, 6, '#d3dfeb') + rr(7, d + 9, w - 14, 14, 2, '#ffffff') + boxText('SAMPLES', [7, d + 9, w - 7, d + 23], { size: 8, min: 6, fill: C.Cb, pad: 3 }) }; },
   cooler() { const w = 36, d = 32, H = 92; return { w, d, H, A: 30, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + rr(4, -28, 28, 32, 8, '#bfe3f7', 'opacity=".9"') + r(14, d + 12, 8, 6, C.Cb) }; },
   kitchen({ w = 160 } = {}) { const d = 60, H = 54, A = 50; return { w, d, H, A, svg: shadowUnder(w, d, H) + box(w, d, H, '#f0e7d7', '#d8cbb4') + rr(14, -34, 40, 46, 5, '#2c3a52') + rr(20, -26, 28, 12, 3, '#13223b') + KIT.mug(26, 30, C.red) + KIT.mug(70, 30, C.Cb) + KIT.mug(90, 30, C.A) + rr(110, 8, 36, 26, 6, '#c9d6e3') }; },
   printer() { const w = 60, d = 46, H = 50; return { w, d, H, A: 10, svg: shadowUnder(w, d, H) + box(w, d, H, '#e3eaf2', '#cfd9e5') + r(10, -6, 40, 14, '#ffffff', 'stroke="#d3dfeb"') + r(10, d + 14, 40, 6, '#2c3a52') }; },
@@ -211,13 +210,28 @@ export const FURN = {
     return { w, d, H, A, svg: s };
   },
   lamppost() { const w = 30, d = 20, H = 20, A = 150; return { w, d, H, A, svg: ell(15, d + H - 2, 12, 4, 'rgba(19,34,59,.14)') + r(12, -140, 6, d + H + 138, '#2c3a52') + rr(4, -150, 22, 14, 4, '#2c3a52') + r(8, -138, 14, 6, '#ffe9a8') }; },
-  signpost({ lines = [] } = {}) { const w = 120, d = 20, H = 20, A = 110; let s = ell(60, d + H - 2, 14, 4, 'rgba(19,34,59,.14)') + r(57, -100, 6, d + H + 98, '#5f7590'); lines.forEach((l, i) => { s += rr(4, -100 + i * 26, 112, 22, 3, C.ink) + txt(10, -84 + i * 26, l, 11, '#fff'); }); return { w, d, H, A, svg: s }; },
+  signpost({ lines = [] } = {}) {
+    // A fingerpost: a board with an arrow at the start or end of its words points that way, and every board is as
+    // long as its words. Only the post itself gets in your way.
+    const w = 120, d = 20, H = 20, A = 110, cx = 60, bh = 22;
+    let s = ell(cx, d + H - 2, 14, 4, 'rgba(19,34,59,.14)') + r(cx - 3, -100, 6, d + H + 98, '#5f7590');
+    lines.forEach((l, i) => {
+      const left = /^\s*←/.test(l), right = /→\s*$/.test(l), words = l.replace(/^\s*←\s*/, '').replace(/\s*→\s*$/, '');
+      const y = -100 + i * 26, tip = left || right ? 12 : 0, bw = Math.max(64, boxWidthFor(words, 11, 8) + tip);
+      let x0, x1, shape;
+      if (left) { x1 = cx + 10; x0 = x1 - bw; shape = `<path d="M${x0} ${y + bh / 2} L${x0 + tip} ${y} H${x1} V${y + bh} H${x0 + tip} Z" fill="${C.ink}"/>`; }
+      else if (right) { x0 = cx - 10; x1 = x0 + bw; shape = `<path d="M${x0} ${y} H${x1 - tip} L${x1} ${y + bh / 2} L${x1 - tip} ${y + bh} H${x0} Z" fill="${C.ink}"/>`; }
+      else { x0 = cx - bw / 2; x1 = cx + bw / 2; shape = rr(x0, y, bw, bh, 3, C.ink); }
+      s += shape + boxText(words, [x0 + (left ? tip : 0), y, x1 - (right ? tip : 0), y + bh], { size: 11, min: 8, pad: 8 });
+    });
+    return { w, d, H, A, svg: s, foot: { x: cx - 8, w: 16 } };
+  },
   tent({ w = 220, col = '#0b5fa5', label = '' } = {}) {
     const d = 120, H = 10, A = 90;
     let s = ell(w / 2, d + H, w * 0.5, 12, 'rgba(19,34,59,.12)') + `<path d="M0 ${d} L ${w * 0.1} -70 L ${w * 0.9} -70 L ${w} ${d} Z" fill="#ffffff" stroke="${col}" stroke-width="3"/>`;
     for (let i = 0; i < 6; i++) s += `<path d="M${w * 0.1 + i * w * 0.8 / 6} -70 l${w * 0.8 / 12} 18 l${w * 0.8 / 12} -18 z" fill="${i % 2 ? col : C.disc}"/>`;
     s += `<path d="M${w * 0.35} ${d} L ${w * 0.4} 10 h ${w * 0.2} L ${w * 0.65} ${d} z" fill="${shade(col, 0.75)}"/>`;
-    if (label) s += rr(w * 0.14, -36, w * 0.72, 30, 4, col) + txt(w / 2, -15, label, Math.min(15, (w * 0.72 - 18) / (label.length * 0.68)).toFixed(1), '#fff', 'text-anchor="middle"');
+    if (label) s += rr(w * 0.14, -36, w * 0.72, 30, 4, col) + boxText(label, [w * 0.14, -36, w * 0.86, -6], { size: 15, min: 9, pad: 9 });
     return { w, d, H, A, svg: s };
   },
   doormat({ w = 120 } = {}) { return { w, d: 40, H: 0, A: 0, solid: false, flat: true, svg: rr(0, 0, w, 40, 6, '#b9c6d6') + rr(6, 6, w - 12, 28, 4, '#a5b5c8') }; }
@@ -252,27 +266,28 @@ const WALL_ITEMS = {
     const w = it.w || 90, top = wallH - 128;
     return r(it.x - 8, top - 8, w + 16, 136, '#c3cfdc') + r(it.x, top, w, 128, it.col || '#7d93ab') + r(it.x + w / 2 - 1, top, 2, 128, shade(it.col || '#7d93ab', -0.2)) +
       rr(it.x + 12, top + 18, w / 2 - 22, 34, 3, '#cfeaff') + rr(it.x + w / 2 + 10, top + 18, w / 2 - 22, 34, 3, '#cfeaff') + r(it.x + w / 2 - 10, top + 70, 6, 16, '#e8eef4') + r(it.x + w / 2 + 4, top + 70, 6, 16, '#e8eef4') +
-      (it.label ? rr(it.x - 10, top - 34, w + 20, 22, 4, C.ink) + txt(it.x - 2, top - 18, it.label, 11, '#ffffff') : '');
+      (it.label ? (() => { const bw = Math.max(w + 20, boxWidthFor(it.label, 11, 8)), bx = it.x + w / 2 - bw / 2; return rr(bx, top - 34, bw, 22, 4, C.ink) + boxText(it.label, [bx, top - 34, bx + bw, top - 12], { size: 11, min: 9, pad: 8 }); })() : '');
   },
   poster(it, wallH) {
     const w = it.w || 70, hh = it.h || 90, y = it.y || 30, x = it.x;
-    let s = rr(x, y, w, hh, 3, '#ffffff', 'stroke="#d3dfeb" stroke-width="2"');
+    const title = it.title ? wrapText(it.title, 9, w - 10) : null, more = title && title.lines.length > 1 ? 11 : 0;
+    let s = rr(x, y, w, hh + more, 3, '#ffffff', 'stroke="#d3dfeb" stroke-width="2"');
     const k = it.kind || 'helix';
     if (k === 'helix') { for (let i = 0; i < (it.title ? 8 : 9); i++) { const yy = y + 12 + i * (it.title ? 7.6 : 8.5), a = i * 0.75, dx = Math.sin(a) * 16; s += `<line x1="${x + w / 2 + dx}" y1="${yy}" x2="${x + w / 2 - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2.5"/>` + circ(x + w / 2 + dx, yy, 2.5, C.red) + circ(x + w / 2 - dx, yy, 2.5, C.link); } }
-    else if (k === 'cell') s += ell(x + w / 2, y + hh / 2, w * 0.38, hh * 0.36, '#e2f3e7', 'stroke="#17803a" stroke-width="2"') + circ(x + w / 2, y + hh / 2, 11, '#9cd3ad');
+    else if (k === 'cell') { const cy = y + (title ? hh / 2 - 6 : hh / 2), ry = hh * (title ? 0.3 : 0.36); s += ell(x + w / 2, cy, w * 0.38, ry, '#e2f3e7', 'stroke="#17803a" stroke-width="2"') + circ(x + w / 2, cy, 11, '#9cd3ad'); }
     else if (k === 'codons') { for (let i = 0; i < 4; i++) s += `<path d="M${x + w / 2} ${y + hh / 2} L ${x + w / 2 + 26 * Math.cos(i * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin(i * Math.PI / 2)} A 26 26 0 0 1 ${x + w / 2 + 26 * Math.cos((i + 1) * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin((i + 1) * Math.PI / 2)} Z" fill="${BASES[i]}"/>`; s += circ(x + w / 2, y + hh / 2, 10, '#fff'); }
     else if (k === 'chart') s += `<path d="M${x + 10} ${y + hh - 14} H ${x + w - 8} M${x + 10} ${y + hh - 14} V ${y + 12}" stroke="${C.ink}" stroke-width="2"/><path d="M${x + 12} ${y + hh - 18} Q ${x + w / 2} ${y + hh - 22} ${x + w - 12} ${y + 16}" fill="none" stroke="${C.red}" stroke-width="3"/>`;
     else if (k === 'family') s += `<path d="M${x + 20} ${y + 24} h30 M${x + 35} ${y + 24} v20 M${x + 22} ${y + 44} h26 M${x + 22} ${y + 44} v12 M${x + 48} ${y + 44} v12" stroke="${C.ink}" stroke-width="2"/>` + r(x + 13, y + 17, 14, 14, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 50, y + 24, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + r(x + 15, y + 56, 14, 14, C.ink) + circ(x + 48, y + 63, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 48, y + 63, 2.5, C.ink);
     else if (k === 'table') { for (let i = 0; i < 5; i++) s += r(x + 8, y + 14 + i * 13, w - 16, 3, i ? '#b9c6d6' : C.link); }
-    else if (k === 'hands') s += txt(x + 8, y + 26, 'WASH', 12, C.Cb) + txt(x + 8, y + 42, 'YOUR', 12, C.Cb) + txt(x + 8, y + 58, 'HANDS', 12, C.Cb);
+    else if (k === 'hands') ['WASH', 'YOUR', 'HANDS'].forEach((wd, i) => { s += boxText(wd, [x, y + 12 + i * 16, x + w, y + 30 + i * 16], { size: 12, min: 8, fill: C.Cb, align: 'start', pad: 8, baseline: y + 26 + i * 16 }); });
     else if (k === 'molecule') s += `<path d="M${x + 16} ${y + 60} l14 -10 l14 8 l14 -12" stroke="${C.ink}" stroke-width="3" fill="none"/>` + circ(x + 16, y + 60, 6, C.red) + circ(x + 30, y + 50, 6, C.ink3) + circ(x + 44, y + 58, 6, C.Cb) + circ(x + 58, y + 46, 6, C.ink3);
-    if (it.title) s += txt(x + 6, y + hh - 6, it.title, 9, C.ink2);
+    if (title) title.lines.forEach((l, i) => { s += boxText(l, [x, y + hh - 16 + i * 11, x + w, y + hh - 3 + i * 11], { size: title.size, min: 6, fill: C.ink2, align: 'start', pad: 5, baseline: y + hh - 6 + i * 11 }); });
     return s;
   },
   board(it) {
     const w = it.w || 220, hh = it.h || 96, y = it.y || 24;
     let s = rr(it.x - 5, y - 5, w + 10, hh + 10, 4, C.steelD) + r(it.x, y, w, hh, '#ffffff');
-    (it.lines || []).forEach((l, i) => { s += txt(it.x + 12, y + 22 + i * 19, l, 14, [C.Cb, C.red, C.A, C.ink][i % 4], 'font-weight="600"'); });
+    (it.lines || []).forEach((l, i) => { s += boxText(l.replace(/^ +/, (m) => '\u00a0'.repeat(m.length)), [it.x, y + 8 + i * 19, it.x + w - (it.helix ? 50 : 0), y + 27 + i * 19], { size: 14, min: 9, fill: [C.Cb, C.red, C.A, C.ink][i % 4], align: 'start', pad: 12, weight: 600, baseline: y + 22 + i * 19 }); });
     if (it.helix) for (let i = 0; i < 7; i++) { const yy = y + 14 + i * 11, dx = Math.sin(i * 0.8) * 14, xx = it.x + w - 40; s += `<line x1="${xx + dx}" y1="${yy}" x2="${xx - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2"/>`; }
     return s + r(it.x + 10, y + hh + 2, w - 20, 5, '#b9c6d6');
   },
@@ -287,25 +302,28 @@ const WALL_ITEMS = {
     const w = it.w || 300, hh = it.h || wallH - 40, y = it.y || 14;
     let s = rr(it.x - 4, y - 4, w + 8, hh + 8, 4, '#2c3a52') + r(it.x, y, w, hh, it.bg || '#ffffff');
     if (it.content === 'epidemic') s += `<path d="M${it.x + 20} ${y + hh - 16} H ${it.x + w - 14} M${it.x + 20} ${y + hh - 16} V ${y + 14}" stroke="${C.ink}" stroke-width="2"/><path d="M${it.x + 22} ${y + hh - 18} C ${it.x + w * 0.3} ${y + hh - 20} ${it.x + w * 0.4} ${y + 16} ${it.x + w * 0.55} ${y + 18} S ${it.x + w * 0.8} ${y + hh - 20} ${it.x + w - 16} ${y + hh - 18}" fill="none" stroke="${C.red}" stroke-width="4"/>`;
-    if (it.content === 'zoom') { [[0.12, 30, C.ink3], [0.32, 22, C.A], [0.52, 16, C.Cb], [0.72, 10, C.G]].forEach(([f, rad, c]) => { s += circ(it.x + w * f, y + hh / 2 + 4, rad, 'none', `stroke="${c}" stroke-width="3"`); }); s += txt(it.x + 14, y + hh - 8, 'From body to base pair', 13, C.ink); }
+    if (it.content === 'zoom') { [[0.12, 30, C.ink3], [0.32, 22, C.A], [0.52, 16, C.Cb], [0.72, 10, C.G]].forEach(([f, rad, c]) => { s += circ(it.x + w * f, y + hh / 2 + 4, rad, 'none', `stroke="${c}" stroke-width="3"`); }); s += boxText('From body to base pair', [it.x, y + hh - 24, it.x + w, y + hh], { size: 13, min: 9, fill: C.ink, align: 'start', pad: 14, baseline: y + hh - 8 }); }
     if (it.content === 'genome') { for (let i = 0; i < 18; i++) s += r(it.x + 14 + i * ((w - 28) / 18), y + (it.title ? 32 : 20) + (i % 5) * (it.title ? 10 : 12), (w - 28) / 18 - 3, 8, BASES[i % 4]); s += r(it.x + 14, y + hh - 22, w - 28, 6, '#9fb4cc'); }
-    if (it.content === 'protein') s += `<path d="M${it.x + 30} ${y + hh / 2} c 20 -40 40 40 60 0 s 40 -40 60 0 s 40 40 60 0" fill="none" stroke="#7d93ab" stroke-width="10" stroke-linecap="round"/>` + circ(it.x + w * 0.6, y + hh / 2 - 6, 12, C.G);
+    if (it.content === 'protein') { const py = y + hh / 2 + (it.title ? 12 : 0); s += `<path d="M${it.x + 30} ${py} c 20 -40 40 40 60 0 s 40 -40 60 0 s 40 40 60 0" fill="none" stroke="#7d93ab" stroke-width="10" stroke-linecap="round"/>` + circ(it.x + w * 0.6, py - 6, 12, C.G); }
     if (it.content === 'chart') { // a falling bar chart, as on a teaching slide
       const n = 6, bw = (w - 48) / n;
       [0.8, 0.55, 0.4, 0.28, 0.18, 0.1].forEach((f, i) => { const bh = f * (hh - 46); s += r(it.x + 26 + i * bw, y + hh - 16 - bh, bw - 10, bh, [C.Cb, C.A, C.G, C.red, C.violet, C.ink3][i]); });
       s += `<path d="M${it.x + 18} ${y + hh - 15} H ${it.x + w - 16}" stroke="${C.ink}" stroke-width="2"/>`;
     }
-    if (it.title) s += txt(it.x + 12, y + 20, it.title, 13, C.ink);
+    if (it.title) s += boxText(it.title, [it.x, y, it.x + w, y + 26], { size: 13, min: 9, fill: C.ink, align: 'start', pad: 12, baseline: y + 20 });
     return s;
   },
-  banner(it) { const w = it.w || 260, y = it.y || 18; return `<path d="M${it.x} ${y} h${w} v30 l-12 8 h-${w - 24} l-12 -8 z" fill="${it.col || C.violet}"/>` + txt(it.x + 16, y + 21, it.text || '', 15, '#ffffff'); },
-  sign(it) { const w = it.w || 160, y = it.y || 30; return rr(it.x, y, w, 28, 5, it.col || C.ink) + txt(it.x + 10, y + 19, it.text || '', 12, '#ffffff'); },
+  banner(it) { const w = it.w || 260, y = it.y || 18; return `<path d="M${it.x} ${y} h${w} v30 l-12 8 h-${w - 24} l-12 -8 z" fill="${it.col || C.violet}"/>` + boxText(it.text || '', [it.x, y, it.x + w, y + 30], { size: 15, min: 10, align: 'start', pad: 16, baseline: y + 21 }); },
+  sign(it) { // keeps its width if the words fit at 10 px or more, and grows if they don't
+    const y = it.y || 30, t = it.text || '', w = Math.max(it.w || 160, Math.min(boxWidthFor(t, 10, 10), boxWidthFor(t, 12, 10)));
+    return rr(it.x, y, w, 28, 5, it.col || C.ink) + boxText(t, [it.x, y, it.x + w, y + 28], { size: 12, min: 10, align: 'start', pad: 10, baseline: y + 19 });
+  },
   shelfwall(it) { const w = it.w || 160, y = it.y || 40, R = rng(it.x); let s = r(it.x, y + 36, w, 5, C.woodD); let x = it.x + 6; while (x < it.x + w - 12) { const bw = 6 + R() * 6, bh = 18 + R() * 14; s += r(x, y + 36 - bh, bw, bh, [C.A, C.Cb, C.G, C.T, C.violet, '#44546f'][Math.floor(R() * 6)]); x += bw + 1.5; } return s; },
   facade(it, wallH) { // for outdoor scenes: the front of a building along the top edge
     const w = it.w || 400, hh = wallH, col = it.col || '#e8dcc6';
     let s = r(it.x, 0, w, hh, col) + r(it.x, hh - 14, w, 14, shade(col, -0.15));
     for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, 44, 40, 40, '#cfeaff', `stroke="${shade(col, -0.25)}" stroke-width="4"`);
-    if (it.label) { const lw = Math.max(160, it.label.length * 8.6 + 28); s += rr(it.x + w / 2 - lw / 2, 8, lw, 26, 4, C.ink) + txt(it.x + w / 2, 26, it.label, 12, '#ffffff', 'text-anchor="middle" letter-spacing="1"'); }
+    if (it.label) { const lw = Math.max(160, boxWidthFor(it.label, 12, 14, { ls: 1 })), lx = it.x + w / 2 - lw / 2; s += rr(lx, 8, lw, 26, 4, C.ink) + boxText(it.label, [lx, 8, lx + lw, 34], { size: 12, min: 9, pad: 14, ls: 1, baseline: 26 }); }
     return s;
   }
 };
@@ -320,7 +338,7 @@ export function roomBackground(room) {
   s += `<g transform="translate(0 ${wallH})">${FLOORS[f.kind](w, h - wallH, f)}</g>`;
   for (const z of room.zones || []) { // painted areas on the floor: rugs, a stage, a path
     s += rr(z.x, z.y, z.w, z.h, z.rx ?? 10, z.col, z.stroke ? `stroke="${z.stroke}" stroke-width="3" stroke-dasharray="${z.dash || ''}"` : '');
-    if (z.label) s += txt(z.x + 12, z.labelBottom ? z.y + z.h - 12 : z.y + 22, z.label, 12, z.labelCol || C.ink3, 'letter-spacing="2"');
+    if (z.label) { const by = z.labelBottom ? z.y + z.h - 12 : z.y + 22; s += boxText(z.label, [z.x, by - 14, z.x + z.w, by + 4], { size: 12, min: 8, fill: z.labelCol || C.ink3, align: 'start', pad: 12, ls: 2, baseline: by }); }
   }
   if (room.outdoor) {
     s += r(0, 0, w, wallH, wall.sky || '#cfeaff');
@@ -328,7 +346,7 @@ export function roomBackground(room) {
     s += r(0, 0, w, wallH, wall.a) + r(0, wallH - 12, w, 12, wall.b) + r(0, 0, w, 10, shade(wall.a, -0.08));
   }
   for (const it of room.wallItems || []) if (WALL_ITEMS[it.t]) s += WALL_ITEMS[it.t](it, wallH);
-  for (const lbl of room.labels || []) s += txt(lbl.x, lbl.y, lbl.t, 12, 'rgba(19,34,59,.38)', 'letter-spacing="3"');
+  for (const lbl of room.labels || []) s += boxText(lbl.t, [lbl.x - 6, lbl.y - 14, Math.min(w - 18, lbl.x + (lbl.w || 420)), lbl.y + 4], { size: 12, min: 8, fill: 'rgba(19,34,59,.38)', align: 'start', pad: 6, ls: 3, baseline: lbl.y });
   if (!room.outdoor) {
     const wallTop = shade(wall.b, -0.3);
     s += r(0, 0, side, h, wallTop) + r(w - side, 0, side, h, wallTop);

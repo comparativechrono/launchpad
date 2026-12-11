@@ -80,7 +80,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
     map = mountMap(holder, {
       player: s.player,
       places: P.visiblePlaces, placeStatus: P.placeStatus, guideStatus: P.guideStatus,
-      mapPos: () => (placeId && placeById[placeId] ? { x: placeById[placeId].x, y: placeById[placeId].y + 26 } : { x: START.x, y: START.y }),
+      mapPos: () => (placeId && placeById[placeId] ? { x: placeById[placeId].x, y: placeById[placeId].y, beside: true } : { x: START.x, y: START.y }),
       focusPlace: focus,
       enter: (place) => enterPlace(place)
     });

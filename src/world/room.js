@@ -34,7 +34,10 @@ export function mountRoom(container, room, ctx) {
     const el = h('div', { class: 'spr furn' + (it.flip ? ' flip' : ''), 'aria-hidden': 'true' });
     el.innerHTML = `<svg viewBox="0 ${-f.A} ${f.w} ${f.d + f.H + f.A}" width="${f.w}" height="${f.d + f.H + f.A}">${f.svg}</svg>`;
     addSprite(el, it.x, it.y - f.H - f.A, f.flat ? 1 : it.y + f.d);
-    if (f.solid !== false && !f.flat) blocks.push({ x: it.x + (it.inset || 4), y: it.y + 4, w: f.w - 2 * (it.inset || 4), h: f.d + (it.extraDepth || 0) - 2 });
+    if (f.solid !== false && !f.flat) {
+      const fx = f.foot ? f.foot.x : (it.inset || 4), fw = f.foot ? f.foot.w : f.w - 2 * (it.inset || 4);   // foot: only part of it is in the way
+      blocks.push({ x: it.x + fx, y: it.y + 4, w: fw, h: f.d + (it.extraDepth || 0) - 2 });
+    }
   }
   for (const wl of room.walls || []) {
     const f = wallSprite(wl, room);

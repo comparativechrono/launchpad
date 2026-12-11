@@ -214,9 +214,9 @@ export const ROOMS = {
     floor: LINO, wall: { a: '#e2edf2', b: '#c6d9e2' },
     walls: [{ x: 720, y: 152, w: 12, h: 380, H: 96, glass: true }],
     labels: [{ x: 40, y: 826, t: 'RESEARCH LAB' }, { x: 760, y: 826, t: 'TEACHING ROOM' }],
-    wallItems: [{ t: 'window', x: 60, w: 160 }, { t: 'poster', x: 260, kind: 'cell', title: 'Airway cell' }, { t: 'board', x: 392, w: 212, lines: ['CFTR: chloride channel', 'F508del: misfolds', 'G551D: won\'t open'] }, { t: 'screen', x: 800, w: 400, content: 'chart', title: 'Newborn screening' }, { t: 'clock', x: 1320 }],
+    wallItems: [{ t: 'window', x: 60, w: 160 }, { t: 'poster', x: 312, kind: 'cell', title: 'Airway cell' }, { t: 'board', x: 392, w: 212, lines: ['CFTR: chloride channel', 'F508del: misfolds', 'G551D: won\'t open'] }, { t: 'screen', x: 800, w: 400, content: 'chart', title: 'Newborn screening' }, { t: 'clock', x: 1320 }],
     furniture: [
-      { t: 'bench', x: 40, y: 152, w: 340, kit: ['microscope', 'rack', 'pipettes', 'tubes'] }, { t: 'sink', x: 40, y: 560, w: 80 },
+      { t: 'bench', x: 40, y: 152, w: 262, kit: ['microscope', 'rack', 'pipettes', 'tubes'] }, { t: 'sink', x: 40, y: 560, w: 80 },
       { t: 'bench', x: 60, y: 440, w: 330, kit: ['plate', 'centrifuge', 'laptop'] }, { t: 'freezer', x: 624, y: 152 },
       { t: 'table', x: 860, y: 360, w: 340, d: 120, kit: ['laptop', 'papers', 'gap', 'mug'] },
       { t: 'chair', x: 900, y: 320 }, { t: 'chair', x: 1000, y: 320 }, { t: 'chair', x: 1100, y: 320 },
@@ -382,7 +382,7 @@ export const ROOMS = {
     ],
     people: [
       { label: 'A visitor', path: [[300, 520], [1400, 540]], colour: 3, seed: 161 }, { label: 'A visitor', path: [[1200, 760], [500, 780]], colour: 6, seed: 163 },
-      { label: 'A careers adviser', path: [[860, 560]], colour: 1, seed: 167, lines: ['Not sure where to start? Have a look round the four tents, or answer five quick questions at the quiz board and I\'ll suggest three people to visit.'] }
+      { label: 'A careers adviser', path: [[990, 560]], colour: 1, seed: 167, lines: ['Not sure where to start? Have a look round the four tents, or answer five quick questions at the quiz board and I\'ll suggest three people to visit.'] }
     ],
     objects: [
       { id: 'tent-earn', x: 210, y: 410, label: 'The apprenticeships tent', route: 'earn', lines: [] },
