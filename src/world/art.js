@@ -1,0 +1,371 @@
+/* The things in the rooms, drawn as flat vector shapes in the course's colours.
+   Projection: the floor is seen from above and heights rise straight up the screen, so a box with a footprint
+   w by d and a height H shows its top face (w by d) above its front face (w by H). Each sprite is drawn in local
+   coordinates: the top face starts at (0, 0), the front face ends at y = d + H, and anything standing on top of it
+   (a monitor, a rack of tubes) may rise above y = 0 into the headroom A.
+   House style, from the Launchpad animation brief: a sequencer is a plain grey-blue box with a screen and a drawer;
+   a genomics lab has pipettes, racks, a centrifuge, a thermal cycler and computers, not bubbling flasks; any double
+   helix is right-handed. No logos. */
+import { shade, rng, escapeHtml } from '../core/util.js';
+
+export const C = {
+  ink: '#13223b', ink2: '#44546f', ink3: '#6b7a92', paper: '#fbfdff', panel: '#eef4fa', panel2: '#e2ecf6', line: '#d3dfeb',
+  disc: '#65c9ff', discSoft: '#dcf2ff', link: '#0b5fa5', red: '#c8102e',
+  A: '#17803a', Cb: '#1f5fd1', G: '#e08a00', T: '#c8102e', violet: '#6b46c1',
+  steel: '#9cb0c6', steelD: '#7d93ab', steelDD: '#5f7590', white: '#f7f9fc', bench: '#e7edf4', benchF: '#cfd9e5', benchFF: '#b9c6d6',
+  wood: '#e6d3ad', woodF: '#ccb284', woodD: '#a98a5a', screen: '#13223b', leaf: '#2f9e55', leafD: '#17803a', leafL: '#5cb87a', pot: '#c98d5a', potD: '#a8703f',
+  fabric: '#4a6fa5', fabricD: '#3a5a8a', glass: '#cfeaf9'
+};
+const BASES = [C.A, C.Cb, C.G, C.T];
+
+const r = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+const rr = (x, y, w, h, rx, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+const circ = (x, y, rad, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fill}" ${extra}/>`;
+const ell = (x, y, rx, ry, fill, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const txt = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="Recursive, sans-serif" font-weight="700" ${extra}>${escapeHtml(s)}</text>`;
+/** A box: top face, then front face, with a thin highlight on the front edge of the top. */
+function box(w, d, H, top, front, opts = {}) {
+  const rad = opts.rx ?? 4;
+  return rr(0, 0, w, d + H, rad, front) + rr(0, 0, w, d, rad, top) + r(rad, d - 2, w - 2 * rad, 2, shade(top, -0.08));
+}
+const shadowUnder = (w, d, H) => ell(w / 2, d + H - 1, w * 0.52, 7, 'rgba(19,34,59,.10)');
+
+/* ---------- small things that stand on benches and desks (drawn above a surface at y = sy) ---------- */
+const KIT = {
+  monitor(x, sy, col = '#1f3b63', code = 'genome') {
+    let screen = '';
+    const R = rng(Math.round(x * 7 + sy));
+    if (code === 'genome') for (let i = 0; i < 6; i++) screen += r(x + 6 + i * 8, sy - 40, 6, 4 + R() * 10, BASES[i % 4], 'opacity=".9"');
+    else if (code === 'code') for (let i = 0; i < 5; i++) screen += r(x + 6 + (i % 2) * 6, sy - 44 + i * 6, 14 + R() * 26, 3, i % 3 ? '#65c9ff' : '#e08a00');
+    else if (code === 'mol') screen += `<path d="M${x + 12} ${sy - 30} q 8 -14 16 0 t 16 0 t 14 -6" fill="none" stroke="#65c9ff" stroke-width="3"/>` + circ(x + 28, sy - 34, 4, '#e08a00');
+    else if (code === 'chart') screen += `<path d="M${x + 6} ${sy - 20} L ${x + 18} ${sy - 26} L ${x + 30} ${sy - 24} L ${x + 44} ${sy - 42}" fill="none" stroke="#65c9ff" stroke-width="3"/>`;
+    else if (code === 'table') for (let i = 0; i < 4; i++) screen += r(x + 6, sy - 46 + i * 8, 46, 2, '#9fb4cc');
+    return rr(x, sy - 52, 58, 38, 3, col) + rr(x + 3, sy - 49, 52, 32, 2, '#0e1a2e') + screen + r(x + 25, sy - 14, 8, 8, C.steelD) + rr(x + 15, sy - 7, 28, 5, 2, C.steelDD);
+  },
+  laptop(x, sy) { return `<path d="M${x} ${sy - 4} h44 l4 6 h-52 z" fill="${C.steelD}"/>` + rr(x + 2, sy - 30, 40, 26, 2, '#33475f') + r(x + 5, sy - 27, 34, 20, '#0e1a2e') + r(x + 8, sy - 22, 18, 3, C.disc) + r(x + 8, sy - 16, 24, 3, '#e08a00'); },
+  rack(x, sy, n = 6) {
+    let s = rr(x, sy - 12, n * 9 + 6, 12, 2, '#dfe7f0') + r(x, sy - 4, n * 9 + 6, 4, C.benchFF);
+    for (let i = 0; i < n; i++) s += rr(x + 4 + i * 9, sy - 26, 6, 18, 2, '#ffffffcc', 'stroke="#b9c6d6"') + rr(x + 3 + i * 9, sy - 30, 8, 6, 2, BASES[i % 4]);
+    return s;
+  },
+  pipettes(x, sy) {
+    let s = rr(x, sy - 6, 40, 6, 2, C.steelD) + r(x + 18, sy - 58, 4, 52, C.steelDD);
+    [[4, '#1f5fd1'], [14, '#e08a00'], [26, '#17803a'], [34, '#c8102e']].forEach(([dx, c], i) => {
+      s += `<path d="M${x + dx} ${sy - 50 + (i % 2) * 4} l3 0 l1 30 l-2 10 l-2 -10 z" fill="${c}"/>` + rr(x + dx - 1, sy - 56 + (i % 2) * 4, 6, 8, 2, '#e6ecf3');
+    });
+    return s;
+  },
+  cycler(x, sy) { return rr(x, sy - 34, 70, 34, 5, '#dde5ee') + r(x, sy - 8, 70, 8, '#c3cfdc') + rr(x + 6, sy - 30, 34, 16, 3, '#b2c1d2') + rr(x + 46, sy - 30, 18, 10, 2, '#0e1a2e') + r(x + 49, sy - 27, 12, 3, '#65c9ff') + circ(x + 55, sy - 16, 3, '#17803a'); },
+  centrifuge(x, sy) { return ell(x + 26, sy - 6, 26, 8, '#c3cfdc') + rr(x, sy - 30, 52, 24, 10, '#e3eaf2') + ell(x + 26, sy - 30, 24, 9, '#f3f6fa', 'stroke="#b9c6d6"') + ell(x + 26, sy - 30, 9, 4, '#b9c6d6'); },
+  gel(x, sy) { return rr(x, sy - 16, 66, 16, 3, '#bfe3f7', 'stroke="#8fb9d6"') + r(x + 8, sy - 13, 50, 9, '#9fd0ec') + [0, 1, 2, 3, 4].map((i) => r(x + 11 + i * 10, sy - 12, 5, 2, '#13223b')).join('') + rr(x + 70, sy - 22, 26, 22, 3, '#3a4a60') + circ(x + 77, sy - 12, 2.5, C.red) + circ(x + 89, sy - 12, 2.5, '#111'); },
+  imager(x, sy) { return rr(x, sy - 44, 56, 44, 4, '#2c3a52') + rr(x + 6, sy - 38, 44, 20, 3, '#4b6b93') + r(x + 6, sy - 12, 44, 4, '#1c2638'); },
+  microscope(x, sy) { return rr(x + 4, sy - 6, 34, 6, 2, '#3a4a60') + `<path d="M${x + 26} ${sy - 6} v-30 q 0 -10 -10 -12 l-6 14" fill="none" stroke="#3a4a60" stroke-width="7" stroke-linecap="round"/>` + rr(x + 6, sy - 22, 22, 5, 2, '#5f7590') + rr(x + 6, sy - 56, 10, 16, 3, '#2c3a52'); },
+  plate(x, sy) { let s = rr(x, sy - 8, 42, 8, 2, '#eef2f7', 'stroke="#c3cfdc"'); for (let i = 0; i < 6; i++) s += circ(x + 5 + i * 6.4, sy - 4, 1.8, BASES[i % 4]); return s; },
+  tubes(x, sy) { return [0, 1, 2].map((i) => rr(x + i * 9, sy - 22, 6, 22, 3, ['#ffe1e6', '#ffecc2', '#d9f2ff'][i], 'stroke="#b9c6d6"')).join(''); },
+  flask(x, sy) { return `<path d="M${x + 8} ${sy - 30} h8 v10 l10 18 q 2 4 -3 4 h-22 q -5 0 -3 -4 l10 -18 z" fill="#e4f2fb" stroke="#9fb4cc" stroke-width="1.5"/>` + `<path d="M${x + 3} ${sy - 6} h18 l2 4 h-22 z" fill="#8fd4a8"/>`; },
+  beakers(x, sy) { return rr(x, sy - 22, 16, 22, 2, '#e4f2fb', 'stroke="#9fb4cc"') + r(x + 1, sy - 10, 14, 9, '#ffd59a') + rr(x + 20, sy - 16, 14, 16, 2, '#e4f2fb', 'stroke="#9fb4cc"') + r(x + 21, sy - 8, 12, 7, '#b9e3f7'); },
+  nanopore(x, sy) { return rr(x, sy - 8, 30, 8, 3, '#2c3a52') + rr(x + 4, sy - 12, 22, 5, 2, '#5f7590') + KIT.laptop(x + 36, sy); },
+  papers(x, sy) { return `<g transform="rotate(-6 ${x + 20} ${sy - 4})">${r(x, sy - 6, 40, 6, '#ffffff', 'stroke="#d3dfeb"')}${r(x + 4, sy - 10, 36, 5, '#f6f8fb', 'stroke="#d3dfeb"')}</g>`; },
+  mug(x, sy, c = C.red) { return rr(x, sy - 14, 12, 14, 3, c) + `<path d="M${x + 12} ${sy - 11} q 6 0 6 4 q 0 4 -6 4" fill="none" stroke="${c}" stroke-width="2"/>`; },
+  tissues(x, sy) { return rr(x, sy - 12, 26, 12, 2, '#9fd0ec') + `<path d="M${x + 9} ${sy - 12} q 4 -8 8 0 z" fill="#fff"/>`; },
+  phone(x, sy) { return rr(x, sy - 10, 30, 10, 3, '#2c3a52') + rr(x + 4, sy - 16, 14, 8, 3, '#3a4a60'); },
+  robot(x, sy) { return rr(x, sy - 46, 96, 46, 4, '#e3eaf2', 'stroke="#c3cfdc"') + r(x + 6, sy - 40, 84, 26, '#cfeaf9') + r(x + 14, sy - 40, 6, 22, '#7d93ab') + KIT.plate(x + 30, sy - 16) + r(x + 6, sy - 12, 84, 6, '#c3cfdc'); },
+  model(x, sy) { // a right-handed DNA model on a stand
+    let s = rr(x, sy - 6, 34, 6, 2, '#3a4a60') + r(x + 16, sy - 70, 2, 64, '#5f7590');
+    for (let i = 0; i < 8; i++) {
+      const y = sy - 12 - i * 7.5, a = i * 0.8, dx = Math.sin(a) * 12;
+      s += `<line x1="${x + 17 - dx}" y1="${y}" x2="${x + 17 + dx}" y2="${y}" stroke="${BASES[i % 4]}" stroke-width="2.5"/>`;
+      s += circ(x + 17 - dx, y, 2.6, C.red) + circ(x + 17 + dx, y, 2.6, C.link);
+    }
+    return s;
+  }
+};
+
+/* ---------- furniture ---------- */
+export const FURN = {
+  desk({ w = 150, kit = ['monitor'], screen = 'genome', col } = {}) {
+    const d = 66, H = 40, A = 62;
+    let s = shadowUnder(w, d, H) + rr(6, d, 8, H, 2, C.woodD) + rr(w - 14, d, 8, H, 2, C.woodD) + rr(0, 0, w, d, 4, col || C.wood) + r(0, d - 8, w, 10, C.woodF);
+    let x = 12;
+    for (const k of kit) {
+      if (k === 'monitor') { s += KIT.monitor(x, 30, undefined, screen); x += 66; }
+      else if (k === 'laptop') { s += KIT.laptop(x, 40); x += 56; }
+      else if (KIT[k]) { s += KIT[k](x, 36); x += 46; }
+    }
+    return { w, d, H, A, svg: s };
+  },
+  chair({ col = '#3a4f6e' } = {}) {
+    const w = 40, d = 32, H = 30, A = 30;
+    return { w, d, H, A, solid: false, svg: ell(20, d + H - 2, 18, 5, 'rgba(19,34,59,.12)') + r(18, d + 8, 4, H - 10, '#5f7590') + rr(2, 6, 36, 24, 8, col) + rr(6, -26, 28, 34, 8, shade(col, -0.15)) };
+  },
+  stool() { const w = 30, d = 26, H = 34; return { w, d, H, A: 0, solid: false, svg: ell(15, d + H - 2, 14, 4, 'rgba(19,34,59,.12)') + r(13, 14, 4, H + d - 16, '#7d93ab') + ell(15, 12, 14, 9, '#3a4f6e') }; },
+  bench({ w = 320, kit = ['rack', 'pipettes', 'cycler'], top = C.bench, front = C.benchF, d = 70 } = {}) {
+    const H = 52, A = 66;
+    let s = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 4, front) + rr(0, 0, w, d, 4, top) + r(0, d - 3, w, 3, C.benchFF);
+    const doors = Math.max(1, Math.round(w / 80));
+    for (let i = 0; i < doors; i++) { const dw = w / doors; s += rr(i * dw + 5, d + 6, dw - 10, H - 12, 3, shade(front, 0.08)) + r(i * dw + dw / 2 - 9, d + 12, 18, 3, C.benchFF); }
+    let x = 14;
+    for (const k of kit) {
+      if (k === 'gap') { x += 40; continue; }
+      if (k === 'monitor') { s += KIT.monitor(x, 34, undefined, 'genome'); x += 70; continue; }
+      if (KIT[k]) { s += KIT[k](x, 40); x += ({ cycler: 82, gel: 104, robot: 108, rack: 66, pipettes: 52, centrifuge: 62, imager: 64, laptop: 58, nanopore: 90 }[k] || 46); }
+    }
+    return { w, d, H, A, svg: s };
+  },
+  sink({ w = 90 } = {}) { const d = 60, H = 52, A = 30; return { w, d, H, A, svg: box(w, d, H, C.bench, C.benchF) + rr(14, 10, w - 28, 34, 8, '#c9d6e3') + `<path d="M${w / 2} 10 v-20 q 0 -8 10 -8" fill="none" stroke="${C.steelD}" stroke-width="5" stroke-linecap="round"/>` + rr(w - 26, -16, 14, 20, 3, '#ffffff', 'stroke="#b9c6d6"') }; },
+  sequencer({ kind = 'big' } = {}) { // a plain grey-blue box with a screen and a drawer
+    if (kind === 'big') {
+      const w = 120, d = 76, H = 112;
+      return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#b6c6d8', C.steelD) + rr(12, d + 12, 56, 34, 4, '#0e1a2e') + r(18, d + 18, 26, 4, C.disc) + r(18, d + 26, 38, 4, '#e08a00') + r(18, d + 34, 18, 4, C.A) + rr(12, d + 60, w - 24, 14, 3, C.steelDD) + r(w / 2 - 12, d + 65, 24, 4, '#c3cfdc') + circ(w - 20, d + 26, 6, C.A) };
+    }
+    const w = 96, d = 66, H = 80;
+    return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#c3d0de', '#9aaec4') + rr(10, d + 10, 44, 26, 4, '#0e1a2e') + [0, 1, 2, 3].map((i) => r(14 + i * 9, d + 16, 6, 14, BASES[i])).join('') + rr(10, d + 46, w - 20, 12, 3, '#7d93ab') };
+  },
+  freezer() { const w = 80, d = 66, H = 136; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + rr(w - 16, d + 20, 6, 50, 3, C.steelD) + rr(10, d + 14, 40, 18, 3, '#0e1a2e') + txt(14, d + 27, '−80 °C', 11, '#65c9ff') + r(0, d + 90, w, 2, C.benchFF) }; },
+  fridge({ label = '4 °C' } = {}) { const w = 70, d = 62, H = 118; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + r(0, d + 42, w, 2, C.benchFF) + rr(w - 14, d + 14, 5, 22, 2, C.steelD) + rr(w - 14, d + 52, 5, 40, 2, C.steelD) + txt(8, d + 30, label, label.length > 6 ? 8 : 10, C.ink3) }; },
+  fumehood({ label = 'FUME HOOD', contents = 'chem' } = {}) {
+    const w = 170, d = 80, H = 150;
+    const inside = contents === 'culture'
+      ? [0, 1, 2].map((i) => `<path d="M${30 + i * 38} ${d + 72} h26 l4 -18 h-34 z" fill="#ffe1e6" stroke="#c9a3ab"/>` + rr(30 + i * 38, d + 50, 30, 6, 2, '#f4c9d0')).join('') + KIT.pipettes(128, d + 72)
+      : KIT.flask(36, d + 72) + KIT.beakers(78, d + 72);
+    return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#dfe6ee', '#cfd9e5') + rr(10, d + 8, w - 20, 86, 3, '#9fc2d8') + rr(14, d + 12, w - 28, 62, 2, C.glass, 'opacity=".9"') +
+      inside + r(10, d + 94, w - 20, 8, C.steelD) + rr(10, d + 108, w - 20, H - 116, 3, '#e6ecf3') + txt(w / 2 - label.length * 3.6, 18, label, 11, C.ink3) };
+  },
+  shelf({ w = 120, books = true } = {}) {
+    const d = 30, H = 130, R = rng(w * 13);
+    let s = shadowUnder(w, d, H) + box(w, d, H, C.woodF, C.wood);
+    for (let row = 0; row < 3; row++) {
+      const y = d + 8 + row * 40;
+      s += r(6, y + 32, w - 12, 4, C.woodD);
+      if (books) { let x = 10; while (x < w - 16) { const bw = 6 + R() * 7, bh = 20 + R() * 10; s += r(x, y + 32 - bh, bw, bh, [C.A, C.Cb, C.G, C.T, C.violet, '#44546f', '#d3dfeb'][Math.floor(R() * 7)]); x += bw + 1.5; } }
+    }
+    return { w, d, H, A: 0, svg: s };
+  },
+  cabinet({ w = 60 } = {}) { const d = 40, H = 78; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#cfd9e5', '#b9c6d6') + [0, 1, 2].map((i) => rr(6, d + 6 + i * 24, w - 12, 20, 2, '#c3cfdc') + r(w / 2 - 8, d + 14 + i * 24, 16, 3, C.steelDD)).join('') }; },
+  plant({ big = false } = {}) {
+    const w = big ? 56 : 40, d = 36, H = 30, A = big ? 80 : 50;
+    const cx = w / 2;
+    let leaves = '';
+    const L = big ? [[-18, -60, -30], [16, -66, 30], [-4, -78, -6], [22, -40, 50], [-24, -36, -50], [4, -52, 10]] : [[-12, -40, -30], [12, -44, 30], [0, -50, 0], [-16, -24, -60], [16, -22, 60]];
+    L.forEach(([dx, dy, rot], i) => { leaves += `<ellipse cx="${cx + dx}" cy="${10 + dy}" rx="${big ? 10 : 7}" ry="${big ? 22 : 15}" fill="${[C.leaf, C.leafD, C.leafL][i % 3]}" transform="rotate(${rot} ${cx + dx} ${10 + dy})"/>`; });
+    return { w, d, H, A, svg: ell(cx, d + H - 2, w * 0.45, 6, 'rgba(19,34,59,.12)') + leaves + `<path d="M${cx - w * 0.36} 4 h${w * 0.72} l-6 ${d + H - 8} h-${w * 0.72 - 12} z" fill="${C.pot}"/>` + r(cx - w * 0.38, 2, w * 0.76, 8, C.potD) };
+  },
+  sofa({ w = 170, col = '#4a6fa5' } = {}) { const d = 64, H = 44, A = 26; return { w, d, H, A, svg: shadowUnder(w, d, H) + rr(0, -22, w, 54, 14, shade(col, -0.12)) + rr(0, 18, w, d + H - 18, 12, col) + rr(-2, 4, 26, d + H - 8, 12, shade(col, -0.2)) + rr(w - 24, 4, 26, d + H - 8, 12, shade(col, -0.2)) + rr(28, 22, (w - 60) / 2, 34, 10, shade(col, 0.12)) + rr(32 + (w - 60) / 2, 22, (w - 60) / 2, 34, 10, shade(col, 0.12)) }; },
+  armchair({ col = '#6b7fa8' } = {}) { const w = 76, d = 60, H = 44, A = 26; return { w, d, H, A, svg: shadowUnder(w, d, H) + rr(4, -22, w - 8, 50, 14, shade(col, -0.12)) + rr(0, 16, w, d + H - 16, 12, col) + rr(-2, 4, 18, d + H - 8, 9, shade(col, -0.2)) + rr(w - 16, 4, 18, d + H - 8, 9, shade(col, -0.2)) + rr(18, 22, w - 36, 32, 10, shade(col, 0.12)) }; },
+  lowtable({ w = 100, kit = ['tissues'] } = {}) { const d = 50, H = 22, A = 20; let s = shadowUnder(w, d, H) + box(w, d, H, C.wood, C.woodF); let x = 12; for (const k of kit) { if (KIT[k]) { s += KIT[k](x, 30); x += 40; } } return { w, d, H, A, svg: s }; },
+  table({ w = 240, d = 110, kit = [], col } = {}) { const H = 38, A = 60; let s = shadowUnder(w, d, H) + rr(10, d, 10, H, 2, C.woodD) + rr(w - 20, d, 10, H, 2, C.woodD) + rr(0, 0, w, d, 8, col || C.wood) + r(0, d - 8, w, 10, C.woodF); let x = 16; for (const k of kit) { if (k === 'gap') { x += 40; continue; } if (k === 'monitor') { s += KIT.monitor(x, 40, undefined, 'genome'); x += 70; } else if (KIT[k]) { s += KIT[k](x, 44); x += 50; } } return { w, d, H, A, svg: s }; },
+  roundtable({ size = 96 } = {}) { const w = size, d = size * 0.7, H = 34, A = 20; return { w, d, H, A, svg: shadowUnder(w, d, H) + r(w / 2 - 5, d / 2, 10, H + d / 2 - 4, C.woodD) + ell(w / 2, d / 2, w / 2, d / 2, C.wood) + ell(w / 2, d / 2 + 4, w / 2 - 2, d / 2 - 4, 'none', `stroke="${C.woodF}" stroke-width="3"`) + KIT.mug(w / 2 - 6, d / 2 + 2, C.Cb) }; },
+  servers({ w = 70 } = {}) {
+    const d = 64, H = 150, R = rng(w * 5 + 3);
+    let s = shadowUnder(w, d, H) + box(w, d, H, '#2c3a52', '#1f2b40');
+    for (let i = 0; i < 10; i++) { s += r(8, d + 8 + i * 13, w - 16, 9, '#2c3a52'); for (let j = 0; j < 4; j++) if (R() > 0.4) s += circ(14 + j * 7, d + 12.5 + i * 13, 1.8, BASES[Math.floor(R() * 4)]); }
+    return { w, d, H, A: 0, svg: s };
+  },
+  boardstand({ w = 150, lines = [] } = {}) {
+    const d = 22, H = 120;
+    let s = shadowUnder(w, d, H) + r(10, d + 60, 6, H - 60, C.steelD) + r(w - 16, d + 60, 6, H - 60, C.steelD) + rr(0, 0, w, 92, 4, '#ffffff', `stroke="${C.steelD}" stroke-width="4"`);
+    lines.forEach((l, i) => { s += txt(10, 22 + i * 18, l, 13, [C.Cb, C.red, C.A, C.ink][i % 4], 'font-weight="600"'); });
+    return { w, d, H, A: 0, svg: s };
+  },
+  lectern() { const w = 64, d = 40, H = 70; return { w, d, H, A: 10, svg: shadowUnder(w, d, H) + `<path d="M6 ${d + H} l6 -${H} h40 l6 ${H} z" fill="${C.woodF}"/>` + `<path d="M0 ${d} l6 -${d} h52 l6 ${d} z" fill="${C.wood}"/>` + KIT.laptop(10, d - 2) }; },
+  seats({ w = 400, col = '#3a5a8a' } = {}) {
+    const d = 46, H = 30, A = 24; const n = Math.floor(w / 40);
+    let s = rr(0, 22, w, d + H - 22, 4, C.woodF) + r(0, 22, w, 8, C.wood);
+    for (let i = 0; i < n; i++) s += rr(i * 40 + 4, -18, 32, 34, 8, shade(col, -0.1)) + rr(i * 40 + 4, 10, 32, 18, 6, col);
+    return { w, d, H, A, svg: s };
+  },
+  camera() { const w = 60, d = 50, H = 100; return { w, d, H, A: 10, svg: ell(30, d + H - 2, 28, 7, 'rgba(19,34,59,.12)') + `<path d="M30 70 L 6 ${d + H - 2} M30 70 L 54 ${d + H - 2} M30 70 L 30 ${d + H - 2}" stroke="#2c3a52" stroke-width="4"/>` + rr(4, 26, 52, 32, 6, '#2c3a52') + circ(56, 42, 11, '#13223b', 'stroke="#5f7590" stroke-width="3"') + rr(10, 16, 18, 10, 2, '#3a4a60') + circ(16, 34, 3, C.red) }; },
+  light() { const w = 50, d = 44, H = 120; return { w, d, H, A: 10, svg: ell(25, d + H - 2, 22, 6, 'rgba(19,34,59,.12)') + `<path d="M25 40 L 6 ${d + H - 2} M25 40 L 44 ${d + H - 2} M25 40 V ${d + H - 2}" stroke="#2c3a52" stroke-width="3.5"/>` + `<path d="M2 0 h46 l-8 40 h-30 z" fill="#3a4a60"/>` + `<path d="M8 4 h34 l-6 30 h-22 z" fill="#fff7d6"/>` }; },
+  newsdesk({ w = 220 } = {}) { const d = 66, H = 50, A = 50; return { w, d, H, A, svg: shadowUnder(w, d, H) + box(w, d, H, '#e8eef5', '#1f3b63') + r(20, d + 18, w - 40, 6, C.disc) + txt(28, d + 42, 'EVENING NEWS', 13, '#ffffff') + KIT.laptop(20, 40) + KIT.mug(w - 40, 40, C.G) }; },
+  stall({ w = 170, banner = 'DNA', col = '#6b46c1', kit = ['microscope', 'model'] } = {}) {
+    const d = 66, H = 46, A = 120;
+    let s = shadowUnder(w, d, H) + r(8, -110, 5, 120, C.steelD) + r(w - 13, -110, 5, 120, C.steelD) + `<path d="M0 -116 h${w} l-10 22 h-${w - 20} z" fill="${col}"/>`;
+    for (let i = 0; i < Math.floor(w / 20); i++) s += `<path d="M${i * 20 + 4} -94 l8 14 l8 -14 z" fill="${[C.disc, C.G, C.A, C.T][i % 4]}"/>`;
+    const fs = Math.min(14, (w - 44) / (banner.length * 0.66));
+    s += rr(14, -70, w - 28, 26, 4, '#ffffff') + txt(w / 2, -52, banner, fs.toFixed(1), col, 'text-anchor="middle"');
+    s += box(w, d, H, '#ffffff', shade(col, 0.6));
+    let x = 16; for (const k of kit) { if (KIT[k]) { s += KIT[k](x, 40); x += 56; } }
+    return { w, d, H, A, svg: s };
+  },
+  coolbox() { const w = 60, d = 36, H = 34; return { w, d, H, A: 0, svg: shadowUnder(w, d, H) + box(w, d, H, '#f4f7fb', C.Cb) + r(0, d - 4, w, 6, '#d3dfeb') + rr(7, d + 9, w - 14, 14, 2, '#ffffff') + txt(11, d + 20, 'SAMPLES', 8, C.Cb) }; },
+  cooler() { const w = 36, d = 32, H = 92; return { w, d, H, A: 30, svg: shadowUnder(w, d, H) + box(w, d, H, '#f2f5f9', '#e1e8f0') + rr(4, -28, 28, 32, 8, '#bfe3f7', 'opacity=".9"') + r(14, d + 12, 8, 6, C.Cb) }; },
+  kitchen({ w = 160 } = {}) { const d = 60, H = 54, A = 50; return { w, d, H, A, svg: shadowUnder(w, d, H) + box(w, d, H, '#f0e7d7', '#d8cbb4') + rr(14, -34, 40, 46, 5, '#2c3a52') + rr(20, -26, 28, 12, 3, '#13223b') + KIT.mug(26, 30, C.red) + KIT.mug(70, 30, C.Cb) + KIT.mug(90, 30, C.A) + rr(110, 8, 36, 26, 6, '#c9d6e3') }; },
+  printer() { const w = 60, d = 46, H = 50; return { w, d, H, A: 10, svg: shadowUnder(w, d, H) + box(w, d, H, '#e3eaf2', '#cfd9e5') + r(10, -6, 40, 14, '#ffffff', 'stroke="#d3dfeb"') + r(10, d + 14, 40, 6, '#2c3a52') }; },
+  bin() { const w = 26, d = 22, H = 30; return { w, d, H, A: 0, solid: false, svg: ell(13, d + H - 2, 12, 4, 'rgba(19,34,59,.12)') + `<path d="M2 6 h22 l-3 ${d + H - 8} h-16 z" fill="#7d93ab"/>` + ell(13, 6, 11, 5, '#5f7590') }; },
+  reception({ w = 220 } = {}) {
+    const d = 56, H = 64, A = 40;
+    let s = shadowUnder(w, d, H) + box(w, d, H, '#e9eef4', '#c3d0de') + r(0, d + 10, w, 4, C.disc);
+    for (let i = 0; i < 3; i++) s += rr(16 + i * 46, -6, 38, 26, 3, ['#ffffff', '#f2e9ff', '#e7f6ec'][i], 'stroke="#b9c6d6"') + r(22 + i * 46, 2, 26, 3, BASES[i]);
+    s += KIT.monitor(w - 72, 34, undefined, 'table');
+    return { w, d, H, A, svg: s };
+  },
+  model() { const w = 40, d = 34, H = 20; return { w, d, H, A: 70, svg: shadowUnder(w, d, H) + box(w, d, H, '#3a4a60', '#2c3a52') + KIT.model(3, 22) }; },
+  heartmodel() { const w = 46, d = 36, H = 70, A = 34; return { w, d, H, A, svg: shadowUnder(w, d, H) + r(20, 0, 6, d + H, '#5f7590') + rr(6, d + H - 8, 34, 8, 3, '#3a4a60') + `<path d="M23 -26 c -14 -14 -30 4 -16 18 l16 16 l16 -16 c 14 -14 -2 -32 -16 -18 z" fill="#d9707f"/>` + `<path d="M8 -6 q -8 10 -2 22 q 8 4 12 -6 z M38 -6 q 8 10 2 22 q -8 4 -12 -6 z" fill="#f0a3ad"/>` }; },
+  tree({ size = 1 } = {}) { const w = 110 * size, d = 50 * size, H = 20, A = 130 * size; const cx = w / 2; return { w, d, H, A, svg: ell(cx, d + H - 6, w * 0.46, 12 * size, 'rgba(19,34,59,.14)') + r(cx - 7 * size, -30 * size, 14 * size, d + H - 4 + 30 * size, '#8c6239') + circ(cx - 26 * size, -46 * size, 36 * size, '#3f8f56') + circ(cx + 24 * size, -56 * size, 40 * size, '#5aa86c') + circ(cx, -90 * size, 38 * size, '#2f7d48') + circ(cx + 6 * size, -60 * size, 30 * size, '#4f9e63') }; },
+  hedge({ w = 160 } = {}) { const d = 34, H = 40, A = 10; let s = shadowUnder(w, d, H) + rr(0, -6, w, d + H + 6, 16, '#3f8f56'); for (let i = 0; i < w / 30; i++) s += circ(16 + i * 30, 2, 16, '#4f9e63'); return { w, d, H, A, svg: s }; },
+  parkbench({ w = 110 } = {}) { const d = 30, H = 28, A = 26; return { w, d, H, A, svg: ell(w / 2, d + H - 2, w * 0.45, 5, 'rgba(19,34,59,.12)') + r(8, 10, 6, d + H - 12, '#3a4a60') + r(w - 14, 10, 6, d + H - 12, '#3a4a60') + rr(0, -22, w, 8, 2, '#a8703f') + rr(0, -10, w, 8, 2, '#a8703f') + rr(0, 6, w, 14, 3, '#c98d5a') }; },
+  bikes({ n = 3 } = {}) {
+    const w = n * 46 + 10, d = 30, H = 34, A = 0;
+    let s = r(4, d + 6, w - 8, 4, '#7d93ab');
+    for (let i = 0; i < n; i++) { const x = 10 + i * 46, col = [C.red, C.Cb, C.A, C.G][i % 4]; s += `<g fill="none" stroke="${col}" stroke-width="3"><circle cx="${x + 4}" cy="${d + 24}" r="10"/><circle cx="${x + 34}" cy="${d + 24}" r="10"/><path d="M${x + 4} ${d + 24} L${x + 14} ${d + 8} L${x + 28} ${d + 8} L${x + 34} ${d + 24} M${x + 14} ${d + 8} L${x + 19} ${d + 24} L${x + 28} ${d + 8}"/></g>`; }
+    return { w, d, H, A, svg: s };
+  },
+  lamppost() { const w = 30, d = 20, H = 20, A = 150; return { w, d, H, A, svg: ell(15, d + H - 2, 12, 4, 'rgba(19,34,59,.14)') + r(12, -140, 6, d + H + 138, '#2c3a52') + rr(4, -150, 22, 14, 4, '#2c3a52') + r(8, -138, 14, 6, '#ffe9a8') }; },
+  signpost({ lines = [] } = {}) { const w = 120, d = 20, H = 20, A = 110; let s = ell(60, d + H - 2, 14, 4, 'rgba(19,34,59,.14)') + r(57, -100, 6, d + H + 98, '#5f7590'); lines.forEach((l, i) => { s += rr(4, -100 + i * 26, 112, 22, 3, C.ink) + txt(10, -84 + i * 26, l, 11, '#fff'); }); return { w, d, H, A, svg: s }; },
+  tent({ w = 220, col = '#0b5fa5', label = '' } = {}) {
+    const d = 120, H = 10, A = 90;
+    let s = ell(w / 2, d + H, w * 0.5, 12, 'rgba(19,34,59,.12)') + `<path d="M0 ${d} L ${w * 0.1} -70 L ${w * 0.9} -70 L ${w} ${d} Z" fill="#ffffff" stroke="${col}" stroke-width="3"/>`;
+    for (let i = 0; i < 6; i++) s += `<path d="M${w * 0.1 + i * w * 0.8 / 6} -70 l${w * 0.8 / 12} 18 l${w * 0.8 / 12} -18 z" fill="${i % 2 ? col : C.disc}"/>`;
+    s += `<path d="M${w * 0.35} ${d} L ${w * 0.4} 10 h ${w * 0.2} L ${w * 0.65} ${d} z" fill="${shade(col, 0.75)}"/>`;
+    if (label) s += rr(w * 0.14, -36, w * 0.72, 30, 4, col) + txt(w / 2, -15, label, Math.min(15, (w * 0.72 - 18) / (label.length * 0.68)).toFixed(1), '#fff', 'text-anchor="middle"');
+    return { w, d, H, A, svg: s };
+  },
+  doormat({ w = 120 } = {}) { return { w, d: 40, H: 0, A: 0, solid: false, flat: true, svg: rr(0, 0, w, 40, 6, '#b9c6d6') + rr(6, 6, w - 12, 28, 4, '#a5b5c8') }; }
+};
+
+/** Return a furniture sprite description, filled in from its type. */
+export function furniture(item) {
+  const f = FURN[item.t];
+  if (!f) throw new Error('Unknown furniture ' + item.t);
+  const out = f(item);
+  return Object.assign({ A: 0, solid: true }, out);
+}
+
+/* ---------- the room itself: floor, walls, windows and the things hung on the back wall ---------- */
+const FLOORS = {
+  lino(w, h, f) { let s = r(0, 0, w, h, f.a); for (let y = 0; y < h; y += 80) for (let x = ((y / 80) % 2) * 40; x < w; x += 80) s += r(x, y, 40, 40, f.b, 'opacity=".55"'); return s; },
+  tiles(w, h, f) { let s = r(0, 0, w, h, f.a); for (let x = 0; x < w; x += 60) s += r(x, 0, 1.5, h, f.b); for (let y = 0; y < h; y += 60) s += r(0, y, w, 1.5, f.b); return s; },
+  wood(w, h, f) { const R = rng(w + h); let s = r(0, 0, w, h, f.a); for (let y = 0; y < h; y += 28) { s += r(0, y, w, 1.5, f.b); let x = -R() * 160; while (x < w) { s += r(x, y, 1.5, 28, f.b); x += 140 + R() * 80; } } return s; },
+  carpet(w, h, f) { let s = r(0, 0, w, h, f.a); for (let y = 12; y < h; y += 24) for (let x = 12 + ((y / 24) % 2) * 12; x < w; x += 24) s += circ(x, y, 1.6, f.b); return s; },
+  paving(w, h, f) { const R = rng(w * 3 + h); let s = r(0, 0, w, h, f.a); for (let y = 0; y < h; y += 50) { s += r(0, y, w, 2, f.b); for (let x = (y / 50) % 2 * 35; x < w; x += 70) s += r(x, y, 2, 50, f.b); } for (let i = 0; i < 40; i++) s += r(R() * w, R() * h, 70, 50, f.c || f.b, 'opacity=".25"'); return s; },
+  grass(w, h, f) { const R = rng(w * 7 + h); let s = r(0, 0, w, h, f.a); for (let i = 0; i < (w * h) / 2600; i++) { const x = R() * w, y = R() * h; s += `<path d="M${x} ${y} l3 -9 l3 9 M${x + 5} ${y} l3 -7 l2 7" stroke="${f.b}" stroke-width="2" fill="none"/>`; } return s; }
+};
+
+const WALL_ITEMS = {
+  window(it, wallH) {
+    const w = it.w || 180, y = 26, hh = wallH - 60;
+    return rr(it.x - 6, y - 6, w + 12, hh + 16, 4, '#ffffff') + r(it.x, y, w, hh, '#cfeaff') +
+      `<path d="M${it.x} ${y + hh - 16} q ${w * 0.18} -22 ${w * 0.35} -6 q ${w * 0.2} -26 ${w * 0.4} -4 q ${w * 0.12} -10 ${w * 0.25} 2 V ${y + hh} H ${it.x} Z" fill="#b6d6ec"/>` +
+      ell(it.x + w * 0.3, y + 20, 22, 7, '#ffffff', 'opacity=".9"') + r(it.x + w / 2 - 2, y, 4, hh, '#ffffff') + r(it.x, y + hh / 2 - 2, w, 4, '#ffffff') + r(it.x - 10, y + hh + 6, w + 20, 6, '#e6edf5');
+  },
+  door(it, wallH) {
+    const w = it.w || 90, top = wallH - 128;
+    return r(it.x - 8, top - 8, w + 16, 136, '#c3cfdc') + r(it.x, top, w, 128, it.col || '#7d93ab') + r(it.x + w / 2 - 1, top, 2, 128, shade(it.col || '#7d93ab', -0.2)) +
+      rr(it.x + 12, top + 18, w / 2 - 22, 34, 3, '#cfeaff') + rr(it.x + w / 2 + 10, top + 18, w / 2 - 22, 34, 3, '#cfeaff') + r(it.x + w / 2 - 10, top + 70, 6, 16, '#e8eef4') + r(it.x + w / 2 + 4, top + 70, 6, 16, '#e8eef4') +
+      (it.label ? rr(it.x - 10, top - 34, w + 20, 22, 4, C.ink) + txt(it.x - 2, top - 18, it.label, 11, '#ffffff') : '');
+  },
+  poster(it, wallH) {
+    const w = it.w || 70, hh = it.h || 90, y = it.y || 30, x = it.x;
+    let s = rr(x, y, w, hh, 3, '#ffffff', 'stroke="#d3dfeb" stroke-width="2"');
+    const k = it.kind || 'helix';
+    if (k === 'helix') { for (let i = 0; i < (it.title ? 8 : 9); i++) { const yy = y + 12 + i * (it.title ? 7.6 : 8.5), a = i * 0.75, dx = Math.sin(a) * 16; s += `<line x1="${x + w / 2 + dx}" y1="${yy}" x2="${x + w / 2 - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2.5"/>` + circ(x + w / 2 + dx, yy, 2.5, C.red) + circ(x + w / 2 - dx, yy, 2.5, C.link); } }
+    else if (k === 'cell') s += ell(x + w / 2, y + hh / 2, w * 0.38, hh * 0.36, '#e2f3e7', 'stroke="#17803a" stroke-width="2"') + circ(x + w / 2, y + hh / 2, 11, '#9cd3ad');
+    else if (k === 'codons') { for (let i = 0; i < 4; i++) s += `<path d="M${x + w / 2} ${y + hh / 2} L ${x + w / 2 + 26 * Math.cos(i * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin(i * Math.PI / 2)} A 26 26 0 0 1 ${x + w / 2 + 26 * Math.cos((i + 1) * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin((i + 1) * Math.PI / 2)} Z" fill="${BASES[i]}"/>`; s += circ(x + w / 2, y + hh / 2, 10, '#fff'); }
+    else if (k === 'chart') s += `<path d="M${x + 10} ${y + hh - 14} H ${x + w - 8} M${x + 10} ${y + hh - 14} V ${y + 12}" stroke="${C.ink}" stroke-width="2"/><path d="M${x + 12} ${y + hh - 18} Q ${x + w / 2} ${y + hh - 22} ${x + w - 12} ${y + 16}" fill="none" stroke="${C.red}" stroke-width="3"/>`;
+    else if (k === 'family') s += `<path d="M${x + 20} ${y + 24} h30 M${x + 35} ${y + 24} v20 M${x + 22} ${y + 44} h26 M${x + 22} ${y + 44} v12 M${x + 48} ${y + 44} v12" stroke="${C.ink}" stroke-width="2"/>` + r(x + 13, y + 17, 14, 14, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 50, y + 24, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + r(x + 15, y + 56, 14, 14, C.ink) + circ(x + 48, y + 63, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 48, y + 63, 2.5, C.ink);
+    else if (k === 'table') { for (let i = 0; i < 5; i++) s += r(x + 8, y + 14 + i * 13, w - 16, 3, i ? '#b9c6d6' : C.link); }
+    else if (k === 'hands') s += txt(x + 8, y + 26, 'WASH', 12, C.Cb) + txt(x + 8, y + 42, 'YOUR', 12, C.Cb) + txt(x + 8, y + 58, 'HANDS', 12, C.Cb);
+    else if (k === 'molecule') s += `<path d="M${x + 16} ${y + 60} l14 -10 l14 8 l14 -12" stroke="${C.ink}" stroke-width="3" fill="none"/>` + circ(x + 16, y + 60, 6, C.red) + circ(x + 30, y + 50, 6, C.ink3) + circ(x + 44, y + 58, 6, C.Cb) + circ(x + 58, y + 46, 6, C.ink3);
+    if (it.title) s += txt(x + 6, y + hh - 6, it.title, 9, C.ink2);
+    return s;
+  },
+  board(it) {
+    const w = it.w || 220, hh = it.h || 96, y = it.y || 24;
+    let s = rr(it.x - 5, y - 5, w + 10, hh + 10, 4, C.steelD) + r(it.x, y, w, hh, '#ffffff');
+    (it.lines || []).forEach((l, i) => { s += txt(it.x + 12, y + 22 + i * 19, l, 14, [C.Cb, C.red, C.A, C.ink][i % 4], 'font-weight="600"'); });
+    if (it.helix) for (let i = 0; i < 7; i++) { const yy = y + 14 + i * 11, dx = Math.sin(i * 0.8) * 14, xx = it.x + w - 40; s += `<line x1="${xx + dx}" y1="${yy}" x2="${xx - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2"/>`; }
+    return s + r(it.x + 10, y + hh + 2, w - 20, 5, '#b9c6d6');
+  },
+  notice(it) {
+    const w = it.w || 120, hh = 80, y = 34, R = rng(it.x);
+    let s = rr(it.x, y, w, hh, 3, '#d9b98a', 'stroke="#b08d5c" stroke-width="3"');
+    for (let i = 0; i < 5; i++) s += `<rect x="${it.x + 8 + (i % 3) * (w / 3 - 2)}" y="${y + 8 + Math.floor(i / 3) * 34}" width="${w / 3 - 12}" height="28" fill="${['#ffffff', '#fff3d6', '#dcf2ff', '#e2f3e7', '#eee8fb'][i]}" transform="rotate(${(R() - 0.5) * 8} ${it.x + 20} ${y + 20})"/>` + circ(it.x + 20 + (i % 3) * (w / 3 - 2), y + 11 + Math.floor(i / 3) * 34, 2.5, C.red);
+    return s;
+  },
+  clock(it) { const y = it.y || 40; return circ(it.x, y, 18, '#ffffff', `stroke="${C.ink}" stroke-width="3"`) + `<path d="M${it.x} ${y} V ${y - 11} M${it.x} ${y} L ${it.x + 8} ${y + 4}" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/>`; },
+  screen(it, wallH) {
+    const w = it.w || 300, hh = it.h || wallH - 40, y = it.y || 14;
+    let s = rr(it.x - 4, y - 4, w + 8, hh + 8, 4, '#2c3a52') + r(it.x, y, w, hh, it.bg || '#ffffff');
+    if (it.content === 'epidemic') s += `<path d="M${it.x + 20} ${y + hh - 16} H ${it.x + w - 14} M${it.x + 20} ${y + hh - 16} V ${y + 14}" stroke="${C.ink}" stroke-width="2"/><path d="M${it.x + 22} ${y + hh - 18} C ${it.x + w * 0.3} ${y + hh - 20} ${it.x + w * 0.4} ${y + 16} ${it.x + w * 0.55} ${y + 18} S ${it.x + w * 0.8} ${y + hh - 20} ${it.x + w - 16} ${y + hh - 18}" fill="none" stroke="${C.red}" stroke-width="4"/>`;
+    if (it.content === 'zoom') { [[0.12, 30, C.ink3], [0.32, 22, C.A], [0.52, 16, C.Cb], [0.72, 10, C.G]].forEach(([f, rad, c]) => { s += circ(it.x + w * f, y + hh / 2 + 4, rad, 'none', `stroke="${c}" stroke-width="3"`); }); s += txt(it.x + 14, y + hh - 8, 'From body to base pair', 13, C.ink); }
+    if (it.content === 'genome') { for (let i = 0; i < 18; i++) s += r(it.x + 14 + i * ((w - 28) / 18), y + (it.title ? 32 : 20) + (i % 5) * (it.title ? 10 : 12), (w - 28) / 18 - 3, 8, BASES[i % 4]); s += r(it.x + 14, y + hh - 22, w - 28, 6, '#9fb4cc'); }
+    if (it.content === 'protein') s += `<path d="M${it.x + 30} ${y + hh / 2} c 20 -40 40 40 60 0 s 40 -40 60 0 s 40 40 60 0" fill="none" stroke="#7d93ab" stroke-width="10" stroke-linecap="round"/>` + circ(it.x + w * 0.6, y + hh / 2 - 6, 12, C.G);
+    if (it.content === 'chart') { // a falling bar chart, as on a teaching slide
+      const n = 6, bw = (w - 48) / n;
+      [0.8, 0.55, 0.4, 0.28, 0.18, 0.1].forEach((f, i) => { const bh = f * (hh - 46); s += r(it.x + 26 + i * bw, y + hh - 16 - bh, bw - 10, bh, [C.Cb, C.A, C.G, C.red, C.violet, C.ink3][i]); });
+      s += `<path d="M${it.x + 18} ${y + hh - 15} H ${it.x + w - 16}" stroke="${C.ink}" stroke-width="2"/>`;
+    }
+    if (it.title) s += txt(it.x + 12, y + 20, it.title, 13, C.ink);
+    return s;
+  },
+  banner(it) { const w = it.w || 260, y = it.y || 18; return `<path d="M${it.x} ${y} h${w} v30 l-12 8 h-${w - 24} l-12 -8 z" fill="${it.col || C.violet}"/>` + txt(it.x + 16, y + 21, it.text || '', 15, '#ffffff'); },
+  sign(it) { const w = it.w || 160, y = it.y || 30; return rr(it.x, y, w, 28, 5, it.col || C.ink) + txt(it.x + 10, y + 19, it.text || '', 12, '#ffffff'); },
+  shelfwall(it) { const w = it.w || 160, y = it.y || 40, R = rng(it.x); let s = r(it.x, y + 36, w, 5, C.woodD); let x = it.x + 6; while (x < it.x + w - 12) { const bw = 6 + R() * 6, bh = 18 + R() * 14; s += r(x, y + 36 - bh, bw, bh, [C.A, C.Cb, C.G, C.T, C.violet, '#44546f'][Math.floor(R() * 6)]); x += bw + 1.5; } return s; },
+  facade(it, wallH) { // for outdoor scenes: the front of a building along the top edge
+    const w = it.w || 400, hh = wallH, col = it.col || '#e8dcc6';
+    let s = r(it.x, 0, w, hh, col) + r(it.x, hh - 14, w, 14, shade(col, -0.15));
+    for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, 44, 40, 40, '#cfeaff', `stroke="${shade(col, -0.25)}" stroke-width="4"`);
+    if (it.label) { const lw = Math.max(160, it.label.length * 8.6 + 28); s += rr(it.x + w / 2 - lw / 2, 8, lw, 26, 4, C.ink) + txt(it.x + w / 2, 26, it.label, 12, '#ffffff', 'text-anchor="middle" letter-spacing="1"'); }
+    return s;
+  }
+};
+
+/** The background of a room, as one SVG string: floor, walls, windows and wall items. */
+export function roomBackground(room) {
+  const { w, h } = room;
+  const wallH = room.wallH ?? 150, side = room.outdoor ? 0 : 18;
+  const f = room.floor || { kind: 'lino', a: '#e9eff5', b: '#dde6ef' };
+  const wall = room.wall || { a: '#dbe7f2', b: '#c7d6e6' };
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="room-bg" aria-hidden="true">`;
+  s += `<g transform="translate(0 ${wallH})">${FLOORS[f.kind](w, h - wallH, f)}</g>`;
+  for (const z of room.zones || []) { // painted areas on the floor: rugs, a stage, a path
+    s += rr(z.x, z.y, z.w, z.h, z.rx ?? 10, z.col, z.stroke ? `stroke="${z.stroke}" stroke-width="3" stroke-dasharray="${z.dash || ''}"` : '');
+    if (z.label) s += txt(z.x + 12, z.labelBottom ? z.y + z.h - 12 : z.y + 22, z.label, 12, z.labelCol || C.ink3, 'letter-spacing="2"');
+  }
+  if (room.outdoor) {
+    s += r(0, 0, w, wallH, wall.sky || '#cfeaff');
+  } else {
+    s += r(0, 0, w, wallH, wall.a) + r(0, wallH - 12, w, 12, wall.b) + r(0, 0, w, 10, shade(wall.a, -0.08));
+  }
+  for (const it of room.wallItems || []) if (WALL_ITEMS[it.t]) s += WALL_ITEMS[it.t](it, wallH);
+  for (const lbl of room.labels || []) s += txt(lbl.x, lbl.y, lbl.t, 12, 'rgba(19,34,59,.38)', 'letter-spacing="3"');
+  if (!room.outdoor) {
+    const wallTop = shade(wall.b, -0.3);
+    s += r(0, 0, side, h, wallTop) + r(w - side, 0, side, h, wallTop);
+    // the near wall is drawn low, with gaps where the doors are
+    let x = 0;
+    const gaps = (room.exits || []).filter((e) => e.side !== 'back').map((e) => [e.x - e.w / 2, e.x + e.w / 2]).sort((a, b) => a[0] - b[0]);
+    for (const [a, b] of gaps) { if (a > x) s += r(x, h - 18, a - x, 18, wallTop); x = b; }
+    if (x < w) s += r(x, h - 18, w - x, 18, wallTop);
+  }
+  return s + '</svg>';
+}
+
+/** Interior walls are sprites, so that people can walk behind them. */
+export function wallSprite(wl, room) {
+  const wall = room.wall || { a: '#dbe7f2', b: '#c7d6e6' };
+  const H = wl.H ?? 90, top = shade(wall.b, -0.3);
+  if (wl.glass) return { w: wl.w, d: wl.h, H, A: 0, svg: r(0, 0, wl.w, wl.h, '#9fc2d8') + r(0, wl.h, wl.w, H, '#cfeaf9', 'opacity=".55"') + r(0, wl.h, wl.w, 3, '#9fc2d8') + r(0, wl.h + H - 3, wl.w, 3, '#9fc2d8') };
+  return { w: wl.w, d: wl.h, H, A: 0, svg: r(0, 0, wl.w, wl.h, top) + r(0, wl.h, wl.w, H, wall.a) + r(0, wl.h + H - 8, wl.w, 8, wall.b) };
+}
+
+/* ---------- people who are not guides ---------- */
+/** A simple figure with no face, as the course draws patients, visitors and other staff. */
+export function extraSvg(col, coat = false, hair = '#44546f', seed = 1) {
+  const R = rng(seed * 97 + 11);
+  const skin = ['#f3d2b8', '#e0a372', '#c68642', '#8d5524', '#6c4f34'][Math.floor(R() * 5)];
+  const style = Math.floor(R() * 3);
+  const hairPath = style === 0 ? '<path d="M128 112 q 52 -70 104 0 q -52 -26 -104 0 z" fill="HAIR"/>'
+    : style === 1 ? '<path d="M126 120 q 54 -86 108 0 v 70 q -10 10 -16 0 v -56 q -38 -24 -76 0 v 56 q -6 10 -16 0 z" fill="HAIR"/>'
+      : '<circle cx="180" cy="76" r="22" fill="HAIR"/><path d="M128 112 q 52 -64 104 0 q -52 -22 -104 0 z" fill="HAIR"/>';
+  const body = coat ? '#f4f6f9' : col[0];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540" class="av av-full extra" aria-hidden="true"><g class="av-body">` +
+    `<g class="av-legs"><g class="av-leg av-leg-l" style="transform-origin:160px 362px"><rect x="146" y="350" width="28" height="140" rx="13" fill="${col[1]}"/><path d="M136 492 q0 -15 16 -15 h14 q16 0 16 15 v7 h-46z" fill="#2c3142"/></g>` +
+    `<g class="av-leg av-leg-r" style="transform-origin:200px 362px"><rect x="186" y="350" width="28" height="140" rx="13" fill="${col[1]}"/><path d="M184 492 q0 -15 16 -15 h14 q16 0 16 15 v7 h-46z" fill="#2c3142"/></g></g>` +
+    `<g class="av-arm av-arm-l" style="transform-origin:102px 292px"><path d="M102 286 C 80 300 74 340 76 384 L 98 386 C 98 352 104 322 118 306 Z" fill="${body}"/><circle cx="87" cy="394" r="16" fill="${skin}"/></g>` +
+    `<g class="av-arm av-arm-r" style="transform-origin:258px 292px"><path d="M258 286 C 280 300 286 340 284 384 L 262 386 C 262 352 256 322 242 306 Z" fill="${body}"/><circle cx="273" cy="394" r="16" fill="${skin}"/></g>` +
+    `<path d="M96 300 Q 180 236 264 300 L 270 ${coat ? 430 : 372} Q 180 ${coat ? 444 : 386} 90 ${coat ? 430 : 372} Z" fill="${body}"/>` +
+    (coat ? '<path d="M176 290 h8 v150 h-8z" fill="#e3e9f0"/>' : '') +
+    `<rect x="160" y="210" width="40" height="44" fill="${skin}"/><ellipse cx="180" cy="150" rx="62" ry="72" fill="${skin}"/>` +
+    hairPath.replace(/HAIR/g, hair) + '</g></svg>';
+}

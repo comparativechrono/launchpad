@@ -1,0 +1,125 @@
+/* Launchpad: Cambridge. The design tokens, type and controls, taken from the Launchpad website (assets/css/site.css)
+   so that the game and the course look like one thing. Colour: ink and paper are cool, like a lab; the sky blue is
+   the disc behind every avatar; the four sciences take the colours genome browsers give the four bases (A green,
+   C blue, G orange, T red) and ethics is violet. Type: Recursive for headings and DNA, Atkinson Hyperlegible Next
+   for reading. Taken from the course website under its MIT licence, © 2026 University of Cambridge (see
+   THIRD_PARTY.md).
+*/
+
+@font-face { font-family: 'Recursive'; src: url('../../assets/fonts/recursive-latin-full.woff2') format('woff2-variations'), url('../../assets/fonts/recursive-latin-full.woff2') format('woff2');
+  font-weight: 300 1000; font-style: oblique 0deg 15deg; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../../assets/fonts/atkinson-hyperlegible-next.woff2') format('woff2-variations'), url('../../assets/fonts/atkinson-hyperlegible-next.woff2') format('woff2');
+  font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../../assets/fonts/atkinson-hyperlegible-next-italic.woff2') format('woff2-variations'), url('../../assets/fonts/atkinson-hyperlegible-next-italic.woff2') format('woff2');
+  font-weight: 200 800; font-style: italic; font-display: swap; }
+
+:root {
+  --ink: #13223b; --ink-2: #44546f; --ink-3: #6b7a92;
+  --paper: #fbfdff; --panel: #eef4fa; --panel-2: #e2ecf6; --line: #d3dfeb;
+  --disc: #65c9ff; --disc-soft: #dcf2ff; --link: #0b5fa5;
+  --strand-a: #c8102e; --strand-b: #0b5fa5;
+  --bio: #17803a; --bio-soft: #e2f3e7;
+  --chem: #1f5fd1; --chem-soft: #e4ecfc;
+  --cs: #9a5300; --cs-soft: #fbecd9; --cs-bright: #e08a00;
+  --maths: #c8102e; --maths-soft: #fbe4e7;
+  --ethics: #6b46c1; --ethics-soft: #eee8fb;
+  --good: #17803a; --good-soft: #e2f3e7;
+  --bad: #b3261e; --bad-soft: #fbe5e3;
+  --warn: #8a5a00; --warn-soft: #fff3d6;
+  --base-a: #17803a; --base-c: #1f5fd1; --base-g: #e08a00; --base-t: #c8102e;
+  --r-s: 6px; --r-m: 10px; --r-l: 18px;
+  --body: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --display: 'Recursive', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Recursive', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --focus: 0 0 0 3px #fff, 0 0 0 6px #0b5fa5;
+  --text-scale: 1;
+  --hud-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: calc(16px * var(--text-scale)); }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.0625rem; line-height: 1.55;
+  font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; overflow: hidden; }
+img, svg { max-width: 100%; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+::selection { background: var(--disc); color: var(--ink); }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button { font: inherit; color: inherit; }
+
+h1, h2, h3, h4 { font-family: var(--display); font-variation-settings: 'CASL' 0.5, 'MONO' 0; color: var(--ink); line-height: 1.12; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 820; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); font-weight: 780; letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; font-weight: 720; }
+h4 { font-size: 1rem; font-weight: 720; }
+p, ul, ol { margin: 0 0 1em; }
+.muted { color: var(--ink-2); }
+.small { font-size: .889rem; }
+code, kbd, .seq, .mono { font-family: var(--mono); font-variation-settings: 'MONO' 1, 'CASL' 0; }
+code { background: var(--panel); border-radius: 4px; padding: .06em .3em; font-size: .92em; }
+kbd { display: inline-block; min-width: 1.6em; padding: .05em .4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: #fff; font-size: .85em; text-align: center; }
+.seq { letter-spacing: .06em; word-break: break-all; font-weight: 600; }
+.b-A, .seq .A { color: var(--base-a); } .b-C, .seq .C { color: var(--base-c); } .b-G, .seq .G { color: var(--base-g); } .b-T, .b-U, .seq .T, .seq .U { color: var(--base-t); }
+
+/* Buttons: one shape, two weights, as on the site. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .55rem 1.15rem; border-radius: 999px;
+  border: 2px solid var(--ink); background: var(--ink); color: #fff; font: 700 1rem/1.2 var(--body); text-decoration: none; cursor: pointer;
+  transition: background .15s, color .15s, transform .15s, box-shadow .15s; }
+.btn:hover { background: #0d1a2f; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--panel); }
+.btn.disc { background: var(--disc); border-color: var(--disc); color: var(--ink); }
+.btn.disc:hover { background: #4dbdf7; }
+.btn.small { min-height: 36px; padding: .3rem .85rem; font-size: .92rem; }
+.btn.tiny { min-height: 30px; padding: .2rem .65rem; font-size: .85rem; border-width: 1.5px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.on-dark { border-color: #fff; background: #fff; color: var(--ink); }
+.btn.on-dark:hover { background: var(--disc-soft); }
+.btn.on-dark.ghost { background: transparent; color: #fff; }
+.btn.on-dark.ghost:hover { background: rgba(255,255,255,.1); }
+.linkish { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; font: inherit; }
+
+/* Strand chips. */
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .55rem .1rem .4rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  line-height: 1.5; background: var(--panel); color: var(--ink); white-space: nowrap; }
+.chip::before { content: ''; width: .6rem; height: .6rem; border-radius: 2px; background: currentColor; }
+.chip.bio { background: var(--bio-soft); color: var(--bio); } .chip.chem { background: var(--chem-soft); color: var(--chem); }
+.chip.cs { background: var(--cs-soft); color: var(--cs); } .chip.maths { background: var(--maths-soft); color: var(--maths); }
+.chip.ethics { background: var(--ethics-soft); color: var(--ethics); } .chip.ethics::before { border-radius: 50%; }
+.chip.plain::before { display: none; }
+
+/* Notes. */
+.note { border-radius: var(--r-m); padding: .8rem 1rem; margin: .9rem 0; background: var(--panel); border-left: 5px solid var(--ink-3); }
+.note > :last-child { margin-bottom: 0; }
+.note.good { background: var(--good-soft); border-color: var(--good); }
+.note.bad { background: var(--bad-soft); border-color: var(--bad); }
+.note.warn { background: var(--warn-soft); border-color: #d99a00; }
+.note.career { background: var(--disc-soft); border-color: var(--disc); }
+.note.ethics { background: var(--ethics-soft); border-color: var(--ethics); }
+
+/* Forms. */
+input[type="text"], input[type="number"], input[type="search"], select, textarea { font: inherit; color: var(--ink); background: #fff;
+  border: 1.5px solid #b8c7d8; border-radius: var(--r-s); padding: .45rem .6rem; min-height: 44px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--link); box-shadow: 0 0 0 3px rgba(11, 95, 165, .25); }
+textarea { width: 100%; min-height: 6rem; resize: vertical; line-height: 1.45; }
+label { font-weight: 600; }
+
+/* Tables. */
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+th { font-weight: 700; background: var(--panel); }
+
+/* The Launchpad mark and wordmark. */
+.wordmark { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); text-decoration: none; font-family: var(--mono);
+  font-variation-settings: 'MONO' 1, 'CASL' 0; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; white-space: nowrap; }
+.wordmark .mark { display: inline-block; width: 1.6rem; height: 1.6rem; flex: none; }
+.wordmark .sub { font-family: var(--display); font-variation-settings: 'MONO' 0, 'CASL' .5; font-weight: 640; font-size: .9rem; color: var(--ink-2); letter-spacing: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

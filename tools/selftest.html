@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../">
+<title>Launchpad: Cambridge · self-test</title>
+<link rel="stylesheet" href="src/styles/base.css">
+<link rel="stylesheet" href="src/styles/game.css">
+<style>
+  body { padding: 1rem 1.25rem; }
+  #log { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; background: var(--panel); padding: .8rem; border-radius: 10px; max-height: 60vh; overflow: auto; }
+  .bad { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Self-test</h1>
+<p>Plays every task in the game by itself, choosing the right answers, and reports any task that can't be finished. It
+does not touch your saved game. Add <code>?only=m5-</code> to the address to test some tasks, or <code>?slow</code> to watch.</p>
+<p><button class="btn" id="go" type="button">Run every task</button></p>
+<pre id="log" aria-live="polite"></pre>
+<div id="modal-root"></div><div id="toasts" aria-live="polite"></div>
+<script type="module" src="tools/selftest.js"></script>
+</body>
+</html>

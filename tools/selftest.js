@@ -1,0 +1,189 @@
+/* The self-test: opens every task in turn and plays it, choosing the right answer at every step, then reports any
+   step that could not be finished. It checks the content (a right answer that the marking turns down, a missing
+   question) and the step widgets together. Your saved game is not touched: saving is switched off while it runs. */
+import { TASKS } from '../src/data/tasks/index.js';
+import { QUESTIONS } from '../src/data/course.js';
+import { game } from '../src/core/state.js';
+import { runTask } from '../src/ui/challenge.js';
+import { CODE } from '../src/ui/challenges/molecular.js';
+
+const q = new URLSearchParams(location.search);
+const only = q.get('only') || '';
+const slow = q.has('slow');
+const log = document.getElementById('log');
+const say = (s, bad) => { const line = document.createElement('div'); line.textContent = s; if (bad) line.className = 'bad'; log.append(line); log.scrollTop = log.scrollHeight; };
+const wait = (ms) => new Promise((r) => setTimeout(r, slow ? ms * 6 : ms));
+const textOf = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim().replace(/\s+/g, ' '); };
+const norm = (s) => s.trim().replace(/\s+/g, ' ');
+
+// Answers for the few short-answer questions (their marking is a pattern, so the test can't work one out).
+const SHORT = { 'm1-sperm': '23', 'm4-rc': 'CAGATGCACCAT', 'm11-regex': 'NGG' };
+
+game.persist = () => true;   // never write to the browser's storage while testing
+game.save = game.newGame();
+game.save.player = { name: 'Test', fav: 'bio', look: {} };
+game.save.flags.intro = true;
+
+function click(el) { if (!el) throw new Error('nothing to click'); el.click(); }
+const visible = (el) => el && !el.hidden && el.offsetParent !== null;
+
+async function solveChoice(box, options) {
+  const want = options.filter((o) => o.correct).map((o) => textOf(o.text));
+  for (const b of box.querySelectorAll('.opt')) if (want.includes(norm(b.querySelector('.opt-t').textContent))) click(b);
+  await wait(10);
+  click([...box.querySelectorAll('button.btn')].find((b) => /^Check/.test(b.textContent) && !b.hidden));
+}
+async function solveTyped(box, qq, id) {
+  const inp = box.querySelector('input');
+  const val = qq.type === 'num' ? String(qq.answer) : SHORT[id];
+  if (val === undefined) throw new Error('no test answer for short question ' + id);
+  inp.value = val;
+  click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Check'));
+}
+
+const SOLVERS = {
+  async q(box, st) {
+    const qq = QUESTIONS[st.q];
+    if (qq.type === 'mcq' || qq.type === 'multi') return solveChoice(box, qq.options);
+    if (qq.type === 'num' || qq.type === 'short') return solveTyped(box, qq, st.q);
+    // a written question: nothing to mark
+  },
+  mcq: (box, st) => solveChoice(box, st.options),
+  multi: (box, st) => solveChoice(box, st.options),
+  num: (box, st) => solveTyped(box, st, st.id),
+  short: (box, st) => solveTyped(box, st, st.id),
+  info() {},
+  async order(box, st) {
+    const want = st.items.map(textOf);
+    for (let k = 0; k < want.length; k++) {
+      for (let guard = 0; guard < 50; guard++) {
+        const now = [...box.querySelectorAll('.order-item .order-t')].map((e) => norm(e.textContent));
+        const p = now.indexOf(want[k]);
+        if (p < 0) throw new Error('order item not found: ' + want[k]);
+        if (p === k) break;
+        click(box.querySelectorAll('.order-item')[p].querySelector('.mv'));
+        await wait(5);
+      }
+    }
+    click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Check the order'));
+  },
+  async sort(box, st) {
+    for (const row of box.querySelectorAll('.sort-row')) {
+      const t = norm(row.querySelector('.sort-t').textContent);
+      const it = st.items.find((x) => textOf(x.text) === t);
+      if (!it) throw new Error('sort item not found: ' + t);
+      click([...row.querySelectorAll('.seg-b')].find((b) => b.textContent === it.bin));
+    }
+    click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Check'));
+  },
+  async strand(box, st) {
+    const COMP = st.rna ? { A: 'U', T: 'A', C: 'G', G: 'C' } : { A: 'T', T: 'A', C: 'G', G: 'C' };
+    for (const c of st.template.toUpperCase()) { click(box.querySelector(`.basekey.${COMP[c]}`)); await wait(2); }
+  },
+  async codons(box, st) {
+    for (const c of st.mrna.replace(/\s+/g, '').match(/.{3}/g)) {
+      const aa = CODE[c];
+      click([...box.querySelectorAll('.codon-choices button')].find((b) => b.textContent === aa || b.textContent.startsWith(aa + ' (')));
+      await wait(2);
+    }
+  },
+  gel: (box, st) => solveChoice(box, st.ask.options),
+  async tap(box, st) {
+    const btns = box.querySelectorAll('.tap-row:not(.ref) button.nt');
+    for (const t of st.targets) { click(btns[t]); await wait(2); }
+  },
+  async sql(box, st) {
+    box.querySelector('textarea').value = st.model;
+    click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Run the query'));
+  },
+  async filter(box, st) {
+    // try every combination of the three conditions until one sends a list that is short and still holds the cause
+    const inputs = [...box.querySelectorAll('.filter-opt input')];
+    const send = [...box.querySelectorAll('button')].find((b) => b.textContent === 'Send the short list');
+    for (let m = 1; m < 8; m++) {
+      inputs.forEach((inp, i) => { const want = !!(m & (1 << i)); if (inp.checked !== want) { inp.checked = want; inp.dispatchEvent(new Event('change')); } });
+      await wait(2);
+      click(send); await wait(2);
+      if (send.hidden) return;
+    }
+  },
+  async punnett(box, st) {
+    const [m1, m2] = st.mum, [d1, d2] = st.dad;
+    const nrm = (a, b) => [a, b].sort((x, y) => (x === x.toUpperCase() ? -1 : 1) - (y === y.toUpperCase() ? -1 : 1) || x.localeCompare(y)).join('');
+    const cells = [[d1, m1], [d1, m2], [d2, m1], [d2, m2]].map(([a, b]) => nrm(a, b));
+    [...box.querySelectorAll('.pc.cell')].forEach((cell, i) => click([...cell.querySelectorAll('.seg-b')].find((b) => b.textContent === cells[i])));
+    click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Check'));
+  },
+  async ethics(box, st) {
+    click(box.querySelector('.eth-choices button'));
+    await wait(5);
+    const lenses = box.querySelectorAll('.lens-b');
+    click(lenses[0]); click(lenses[1] || lenses[0]);
+    await wait(5);
+    if (st.check) {
+      const want = { utilitarian: 'Utilitarianism', kant: 'Kantian ethics', virtue: 'Virtue ethics', principles: 'The four principles', naturallaw: 'Natural law', situation: 'Situation ethics' }[st.check.answer];
+      click([...box.querySelectorAll('.eth-check .opt')].find((b) => norm(b.querySelector('.opt-t').textContent) === want));
+      click([...box.querySelectorAll('.eth-check button.btn')].find((b) => /^Check/.test(b.textContent)));
+    }
+  }
+};
+
+// Text that should never be on screen: a sign that something null was put into the page.
+function stray(root, where) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/^(null|undefined|NaN|\[object Object\])$/.test(n.data.trim())) say(`  ✗ ${where}: the page shows "${n.data.trim()}"`, true);
+}
+
+async function play(task) {
+  const res = runTask(task);
+  await wait(30);
+  const modal = () => [...document.querySelectorAll('.task-modal')].pop();
+  const foot = () => modal().querySelector('.task-foot');
+  stray(modal(), `${task.id} brief`);
+  const start = [...foot().querySelectorAll('button')].find((b) => !b.hidden);
+  if (start && !task.noBrief) click(start);
+  for (let i = 0; i < task.steps.length; i++) {
+    await wait(20);
+    const st = task.steps[i];
+    const box = modal().querySelector('.step');
+    const type = st.q ? 'q' : st.type;
+    try { await SOLVERS[type](box, st); } catch (e) { say(`  ✗ ${task.id} step ${i + 1} (${type}${st.q ? ' ' + st.q : ''}): ${e.message}`, true); document.querySelector('.modal-x')?.click(); return false; }
+    await wait(20);
+    stray(modal(), `${task.id} step ${i + 1}`);
+    const next = [...foot().querySelectorAll('button')].find((b) => visible(b));
+    if (!next) {
+      const v = box.querySelector('.verdict');
+      say(`  ✗ ${task.id} step ${i + 1} (${type}${st.q ? ' ' + st.q : ''}) didn't finish${v ? ': "' + v.textContent + '"' : ''}`, true);
+      document.querySelector('.modal-x')?.click();
+      return false;
+    }
+    click(next);
+  }
+  await wait(20);
+  stray(modal(), `${task.id} finish`);
+  const carry = [...foot().querySelectorAll('button')].find((b) => b.textContent === 'Carry on');
+  if (!carry) { say(`  ✗ ${task.id}: no "Carry on" at the end`, true); return false; }
+  const first = game.save.done[task.id] && game.save.done[task.id].first;
+  click(carry);
+  await res;
+  await wait(200);
+  say(`  ✓ ${task.id}${first ? '' : '  (not first time: a step was marked wrong first)'}`);
+  return true;
+}
+
+async function runAll() {
+  log.textContent = '';
+  const errors = [];
+  const onErr = (e) => errors.push(String(e.message || e.reason || e));
+  window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
+  const list = TASKS.filter((t) => t.id.startsWith(only));
+  say(`Playing ${list.length} tasks…`);
+  let ok = 0, bad = [];
+  for (const t of list) { if (await play(t)) ok++; else bad.push(t.id); }
+  say(`\n${ok} of ${list.length} tasks finished.` + (bad.length ? ` These weren't: ${bad.join(', ')}.` : ''), bad.length > 0);
+  if (errors.length) say('Errors in the page:\n  ' + errors.join('\n  '), true);
+  window.__selftest = { ok, total: list.length, bad, errors, bp: game.save.bp };
+  say(`Base pairs earned: ${game.save.bp.toLocaleString('en-GB')}.`);
+}
+document.getElementById('go').addEventListener('click', runAll);
+if (q.has('auto')) runAll();
