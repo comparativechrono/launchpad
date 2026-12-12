@@ -10,6 +10,11 @@ do. Every task is built on the course's own questions and shows the A-level spec
 Finish a guide's tasks to unlock their career file, follow five cases across the city, and finish with the whole
 team in one meeting, deciding which change in a child's genome explains her condition.
 
+Between tasks you can explore the city: the punt jam on the Backs, a cricket match on Parker's Piece, Newnham
+College, the Old Cavendish Laboratory and the Department of Genetics, where boards, exhibits and short activities
+tell the early history of genetics in Cambridge, from William Bateson and Edith Saunders to Rosalind Franklin,
+Francis Crick and James Watson.
+
 It is a second way into the same material as the course, not a replacement for it.
 
 ## Play it
@@ -32,8 +37,10 @@ Nothing needs installing or building, and the game makes no network requests of 
 | | |
 |---|---|
 | **12 guides** | The twelve avatars from the course, as people you can talk to, each where they would really work. They have no names: they are called by their job, as in the course. |
-| **10 places** | On a hand-drawn map of Cambridge, from the station to Hinxton. Two of them only appear when a case needs them. |
-| **16 rooms** | Lecture theatre, four laboratory rooms off one corridor, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting. |
+| **14 places** | On a map of Cambridge drawn from OpenStreetMap, from the station to Hinxton, with insets for the Science Park, the Biomedical Campus and the Genome Campus. Four are places to explore, with no tasks; two only appear when a case needs them. |
+| **22 rooms** | Lecture theatre, four laboratory rooms off one corridor, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting; and to explore, the Downing Site and the Department of Genetics, the Old Cavendish, the Backs with its punts, Newnham College and a cricket match on Parker's Piece. |
+| **6 landmarks** | King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs, the Fitzwilliam Museum and the Botanic Garden, each with a card about it on the map. |
+| **6 activities** | Just for interest, with no base pairs: Bateson, Saunders and Punnett's sweet peas; who did what in early genetics; a hundred years of the Cavendish; pairing bases as Watson and Crick did; women in Cambridge science, from Newnham's first students to degrees in 1948; the scorer's sums at the cricket. |
 | **83 tasks** | 150 of the course's 209 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square. |
 | **5 cases** | A family's question about their new baby; an unusual haemoglobin, from heel-prick test to gene therapy; a teenager's chest infection and the medicines that treat cystic fibrosis; a new virus, live on the evening news; and a diagnosis for Maya, which opens once you have worked with eight guides. |
 | **Your notebook** | Career files, every word you have met from the course glossary, and your saved game. |
@@ -67,14 +74,17 @@ src/
   main.js               starts the game and moves between screens
   core/                 state.js (saving), audio.js (sounds made in the browser), util.js
   avatar/               the avatar parts and drawing code (GPL-3.0, see below), and the twelve guides' looks
-  world/                art.js (rooms, furniture, people), room.js (walking about), map.js and mapart.js (the city)
+  world/                art.js (rooms, furniture, people), room.js (walking about), map.js and mapart.js (the city),
+                        mapdata.js (made by tools/build_map.py: frames, names and where they go)
   ui/                   title.js, builder.js (make yourself), quiz.js, game.js (the game screen),
                         dialogue.js, challenge.js (a task), challenges/ (every kind of step), views/ (the tabs)
   data/                 course.js (made from the course), tasks/ (one file per module), cases.js, rooms.js,
-                        places.js, guides.js, progress.js (what is open and what comes next), fair.js
+                        places.js, guides.js, progress.js (what is open and what comes next), fair.js,
+                        landmarks.js, activities.js (things to do just for interest)
   styles/               base.css (the course's design tokens and components), game.css
-assets/                 fonts, the twelve avatars and the department logo, all from the course
-tools/                  import_course.py, check.mjs, selftest.html
+assets/                 fonts, the twelve avatars and the department logo, all from the course;
+                        map/cambridge.svg, the drawing of the map (made by tools/build_map.py)
+tools/                  import_course.py, build_map.py, check.mjs, selftest.html, mappreview.html
 docs/                   DESIGN.md: how the game looks and why
 ```
 
@@ -94,6 +104,27 @@ its guide.
 
 **A room** lives in `src/data/rooms.js`: its size, floor and walls, wall decorations, furniture, people (with the
 points they walk between), things you can look at, and its doors.
+
+**A place** lives in `src/data/places.js`, at its longitude and latitude (and the inset it is drawn in, if it isn't
+in the city). A place with `explore: true` has no tasks: just people to talk to and things to read. **A landmark**
+lives in `src/data/landmarks.js`, and **an activity** (a task just for interest, which earns no base pairs and is
+not recorded) in `src/data/activities.js`, on a thing in a room.
+
+**The map** is drawn from OpenStreetMap by `tools/build_map.py`, which writes `assets/map/cambridge.svg` (the
+drawing, with no words) and `src/world/mapdata.js` (the frames, and every name with where it goes). The game prints
+the names, landmarks and pins on top, and hides a name while a pin covers it. To draw it again, for instance after
+moving a place, adding a landmark or changing the colours (this needs Python 3 with `pyosmium` and `shapely`, and
+the Cambridge extract from [BBBike](https://download.bbbike.org/osm/bbbike/Cambridge/)):
+
+```sh
+pip install osmium shapely
+python3 -I tools/build_map.py path/to/Cambridge.osm.pbf
+```
+
+The builder keeps the map's own names away from pins and landmarks, so run it again whenever one moves. The
+extract doesn't reach Hinxton, so that inset is drawn from shapes traced by hand (`HINXTON` in the builder).
+`http://localhost:8000/tools/mappreview.html?s=1&x=800&y=600` shows the map at any scale and position, with every
+name.
 
 **The course content** in `src/data/course.js` is generated from the course website: the questions, model
 answers, glossary, ethics labs, career pages and specification points. Don't edit it by hand. When the course
@@ -150,6 +181,9 @@ have to be replaced first: they are confined to `src/avatar/parts.js`.
 - Pieces of code copied from the course website (the number marking in `src/ui/challenges/questions.js`, and the
   design tokens and components in `src/styles/base.css`) were MIT-licensed there and keep that notice.
 - The fonts are under the SIL Open Font Licence, and the department logo is not licensed for reuse.
+- **Map data** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
+  [Open Database Licence](https://opendatacommons.org/licenses/odbl/). `assets/map/cambridge.svg` and
+  `src/world/mapdata.js` are made from it, and the data in them stays under the ODbL.
 
 `THIRD_PARTY.md` lists everything that came from someone else.
 

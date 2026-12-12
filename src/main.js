@@ -32,7 +32,7 @@ async function boot() {
   await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]);
   // Open straight into the game with ?continue, which is handy when testing.
   const q = new URLSearchParams(location.search);
-  if (q.has('continue') && game.hasSave()) show('game', { room: q.get('room') || null });
+  if (q.has('continue') && game.hasSave()) show('game', { room: q.get('room') || null, zoom: +q.get('zoom') || null });
   else show('title');
 }
 

@@ -26,12 +26,15 @@ export function specList(spec) {
 /** Open a task. Resolves with { done: bool, bp } when the dialog closes. */
 export function runTask(task, { onDone } = {}) {
   return new Promise((resolve) => {
-    const { bp, boost } = rewardFor(task);
-    const already = game.isDone(task.id);
+    // an activity (in a place to explore) is played the same way, but earns nothing and is never recorded
+    const act = !!task.activity;
+    const { bp, boost } = act ? { bp: 0, boost: false } : rewardFor(task);
+    const already = !act && game.isDone(task.id);
     const head = h('header', { class: 'task-head' },
       h('p', { class: 'eyebrow' }, task.kicker || (task.guide ? 'With the ' + guideTitle(task.guide, true) : 'Task')),
       h('h2', null, task.title),
-      h('div', { class: 'task-meta' }, chips(task.strands), h('span', { class: 'bp-pill' + (boost ? ' boost' : '') }, `+${fmt(bp)} bp`, boost ? h('span', { class: 'small' }, ' favourite subject') : null)));
+      h('div', { class: 'task-meta' }, chips(task.strands), act ? h('span', { class: 'bp-pill activity' }, 'Just for interest: no base pairs')
+        : h('span', { class: 'bp-pill' + (boost ? ' boost' : '') }, `+${fmt(bp)} bp`, boost ? h('span', { class: 'small' }, ' favourite subject') : null)));
     const body = h('div', { class: 'task-body' });
     const foot = h('footer', { class: 'task-foot' });
     const wrap = h('div', { class: 'task' }, head, body, foot);
@@ -68,7 +71,11 @@ export function runTask(task, { onDone } = {}) {
     function finish() {
       body.innerHTML = ''; foot.innerHTML = '';
       let res = null;
-      if (!already) {
+      if (act) {
+        finished = true; sfx('right');
+        body.append(h('div', { class: 'task-done' }, h('h3', null, 'Well done'), task.after ? rich('p', task.after) : null,
+          h('p', { class: 'muted small' }, 'Activities don\'t count towards your genome. Try them again whenever you like.')));
+      } else if (!already) {
         const total = bp + (firstTry ? FIRST_TRY_BONUS : 0);
         res = game.complete(task, total, firstTry);
         finished = true;

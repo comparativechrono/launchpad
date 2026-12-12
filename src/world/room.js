@@ -42,10 +42,12 @@ export function mountRoom(container, room, ctx) {
   for (const wl of room.walls || []) {
     const f = wallSprite(wl, room);
     const el = h('div', { class: 'spr wall', 'aria-hidden': 'true' });
-    el.innerHTML = `<svg viewBox="0 0 ${f.w} ${f.d + f.H}" width="${f.w}" height="${f.d + f.H}">${f.svg}</svg>`;
-    addSprite(el, wl.x, wl.y - f.H, wl.y + wl.h);
+    el.innerHTML = `<svg viewBox="0 ${-f.A} ${f.w} ${f.d + f.H + f.A}" width="${f.w}" height="${f.d + f.H + f.A}">${f.svg}</svg>`;
+    addSprite(el, wl.x, wl.y - f.H - f.A, wl.y + wl.h);
     blocks.push({ x: wl.x, y: wl.y, w: wl.w, h: wl.h });
   }
+
+  for (const b of room.blocks || []) blocks.push(b);   // places you can't walk that have nothing drawn on them: water, a cricket square
 
   /* ---------- the walkable area and routes ---------- */
   const side = room.outdoor ? 6 : 22, top = (room.wallH ?? 150) + 8, bottom = room.h - 22;
@@ -274,7 +276,7 @@ export function mountRoom(container, room, ctx) {
   }
   function draw(a, now) {
     a.el.style.transform = `translate3d(${(a.x - SPR_W / 2).toFixed(1)}px, ${(a.y - SPR_H).toFixed(1)}px, 0)`;
-    a.el.style.zIndex = String(Math.round(a.y) + 1);
+    a.el.style.zIndex = String(Math.round(a.y) + (a.def && a.def.aboard ? 60 : 1));   // someone in a punt is drawn in front of it
     a.el.classList.toggle('walking', a.moving && !reducedMotion());
     a.el.classList.toggle('left', a.facing < 0);
     if (now > a.blinkAt) { a.el.classList.add('blink'); if (now > a.blinkAt + 140) { a.el.classList.remove('blink'); a.blinkAt = now + 2500 + Math.random() * 3500; } }

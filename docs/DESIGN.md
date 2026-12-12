@@ -32,13 +32,42 @@ clinic or a desk. You choose a favourite subject: tasks that use it earn 20% mor
 
 **A five-question quiz** (which you can skip) suggests three guides to start with. Their places get a star.
 
-**The map** is a drawing of Cambridge, made for the game: the Cam with its punts and cows, the Backs, Jesus Green,
-Midsummer Common, Parker's Piece and Coe Fen, the station, the Biomedical Campus with its chimney, the Science Park
-in the north and the road to Hinxton, ten miles south. You can drag and zoom it. Each place shows who works there,
-how many tasks are ready, and whether a case continues there; choose one and you travel there. The map opens on
-the city and the campuses with every label in view, and can always be panned far enough to bring a label at the
-edge into view. Labels keep their size as you zoom, so each one goes below its building if there's room and
-otherwise beside or above it, wherever it covers nothing else; zoomed right out, the guides' faces are left off.
+**The map** is drawn from OpenStreetMap by `tools/build_map.py`, so every street, building, college, green and
+stretch of river is where it really is: the city at 800 pixels to the kilometre with north at the top, and three
+insets on cards beside it, each at its own scale with its own scale bar and north arrow: the Science Park, the
+Biomedical Campus (drawn larger, with its own roads named) and the Genome Campus at Hinxton, which the extract
+doesn't reach and is traced by hand from the OpenStreetMap map. The drawing has no words in it; the game prints
+the names on top in the course's fonts, in three tiers that appear as you zoom in (river, commons, districts and
+the station first; then colleges, parks and main roads; then every named street). The builder places each name
+where it fits without touching another, keeps it clear of pins, landmarks and inset scale bars, and never prints
+the same street name twice close together. College buildings are drawn in stone, the hospital in lilac, churches
+darker, and the rest of the city in grey-blue, each with a little wall below so the streets have depth. Trees,
+punts on the Cam, cows on Midsummer Common and Coe Fen, and a train at the station make it feel lived in. A key
+card under the insets explains the symbols and carries the OpenStreetMap credit, which also sits in the corner of
+the map at every zoom.
+
+You can drag and zoom it. Each place shows who works there, how many tasks are ready, and whether a case continues
+there; choose one and you travel there. The map opens on the city and the campuses with every label in view, and
+can always be panned far enough to bring a label at the edge into view. Labels keep their size as you zoom, so each
+one goes below its building if there's room and otherwise beside or above it, wherever it touches nothing else;
+zoomed right out, the guides' faces are left off. A map name or landmark that a pin would cover at the current
+zoom fades out until you zoom in far enough for both to fit.
+
+**Places to explore** have a round violet badge instead of a building: the punt jam on the Backs (back from
+Datascape), a cricket match on Parker's Piece (also from Datascape), Newnham College and the Old Cavendish
+Laboratory. They have no tasks: just people to talk to and boards and exhibits to read. **Landmarks** are badges
+printed on the map (King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs, the Fitzwilliam
+Museum and the Botanic Garden); choose one for a card about it. The Downing Site leads to the Medical School and to
+the Department of Genetics, whose boards tell its early history: William Bateson, who named genetics in 1905, Edith
+Saunders, and Reginald Punnett, its first professor in 1912. At Newnham the boards are about Saunders, who studied
+and taught there, and Rosalind Franklin, a student there from 1938; the Old Cavendish has the electron, the
+neutron, the split atom, Photo 51 and the double helix of 1953.
+
+**Activities** are short tasks on things in those places, just for interest: Bateson, Saunders and Punnett's
+sweet pea counts, who did what, a hundred years of the Cavendish in order, pairing bases on the big model, women in
+Cambridge science, and the scorer's sums at the cricket. They earn no base pairs and aren't recorded, so the core
+game is unchanged. History is told through boards and exhibits: the people you meet there are invented present-day
+staff and visitors, and no real person is drawn.
 
 **Words in the rooms** are fitted to what they are written on: the browser measures each sign, poster title
 and board line in the real font, so door signs and fingerposts grow to hold their words, a poster's title wraps
@@ -86,7 +115,8 @@ that tell a story, a notebook) and changed almost everything else:
 - the content is the course's, task by task, with its specification points, instead of an apprenticeship
   standard;
 - the places are where the twelve guides would really be found, and two appear only when a story needs them;
-- the map is a hand-drawn SVG with travel and zoom instead of a grid of buttons;
+- the map is drawn from OpenStreetMap, with travel, zoom and landmarks, instead of a grid of buttons; the punt jam
+  and the cricket on Parker's Piece came across as places to explore;
 - rooms are walkable scenes with depth and a dozen kinds of furniture, instead of backdrops;
 - people are drawn in the course's avatar style, full length, blinking and talking, and you build yourself in
   the same style;

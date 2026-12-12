@@ -11,6 +11,9 @@ import { CASES } from '../src/data/cases.js';
 import { ROOMS } from '../src/data/rooms.js';
 import { PLACES } from '../src/data/places.js';
 import { GUIDE_HOME } from '../src/data/guides.js';
+import { ACTIVITIES } from '../src/data/activities.js';
+import { LANDMARKS } from '../src/data/landmarks.js';
+import { FRAMES } from '../src/world/mapdata.js';
 import { FURN, furniture, roomBackground } from '../src/world/art.js';
 import { STEP_TYPES_LIST } from './step-types.mjs';
 
@@ -41,6 +44,24 @@ for (const t of TASKS) {
     if (st.type === 'ethics' && st.check && !st.check.theories.includes(st.check.answer)) bad(`${t.id}: ethics check answer not among the theories offered`);
   }
 }
+// activities in the places to explore: the same checks as tasks, and never on an object that offers a task
+for (const a of ACTIVITIES) {
+  if (ids.has(a.id)) bad(`activity id ${a.id} is used twice`);
+  ids.add(a.id);
+  if (!objects.has(a.at)) bad(`${a.id}: no object ${a.at} in any room`);
+  if (TASKS.some((t) => t.at === a.at)) bad(`${a.id}: object ${a.at} already offers a task`);
+  for (const [k] of a.spec || []) if (!SPECS[k]) bad(`${a.id}: unknown specification ${k}`);
+  for (const st of a.steps || []) {
+    if (!STEP_TYPES_LIST.includes(st.type)) bad(`${a.id}: unknown step type ${st.type}`);
+    if ((st.type === 'mcq' || st.type === 'multi') && !(st.options || []).some((o) => o.correct)) bad(`${a.id}: a ${st.type} step with no correct option`);
+  }
+}
+// places and landmarks must sit inside a frame of the map
+const inFrame = (lon, lat, f) => f && lon >= f.west && lon <= f.east && lat <= f.north && lat >= f.south;
+for (const p of PLACES) if (!inFrame(p.lon, p.lat, FRAMES[p.frame || 'city'])) bad(`place ${p.id} is outside its frame of the map`);
+for (const l of LANDMARKS) if (!inFrame(l.lon, l.lat, FRAMES.city)) bad(`landmark ${l.id} is outside the city map`);
+for (const p of PLACES) if (p.explore && TASKS.some((t) => t.at && (ROOMS[p.room].objects || []).some((o) => o.id === t.at))) bad(`place ${p.id} is for exploring but has a task`);
+
 for (const c of CASES) for (const s of c.steps) {
   if (!taskById[s]) bad(`case ${c.id}: no task ${s}`);
   else if (taskById[s].case !== c.id) bad(`case ${c.id}: task ${s} doesn't say it belongs to the case`);
@@ -66,7 +87,9 @@ for (const [rid, r] of Object.entries(ROOMS)) {
   const inBlock = (x, y) => blocks.find((b) => x + 10 > b.x && x - 10 < b.x + b.w && y + 5 > b.y && y - 5 < b.y + b.h);
   for (const p of r.people || []) for (const [x, y] of p.path) {
     const b = inBlock(x, y);
-    if (b) bad(`${rid}: ${p.guide || p.label} stands at ${x},${y}, inside a ${b.t}`);
+    // people marked aboard are meant to be in something: a punt on the river
+    if (b && !(p.aboard && b.t === p.aboard)) bad(`${rid}: ${p.guide || p.label} stands at ${x},${y}, inside a ${b.t}`);
+    if (p.aboard && (!b || b.t !== p.aboard)) bad(`${rid}: ${p.guide || p.label} should be aboard a ${p.aboard} at ${x},${y}`);
     if (y < (r.wallH ?? 150) + 8) bad(`${rid}: ${p.guide || p.label} stands in the back wall at ${x},${y}`);
   }
   const sp = r.spawn; if (sp && inBlock(sp[0], sp[1])) bad(`${rid}: the spawn point is inside furniture`);

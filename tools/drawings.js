@@ -3,7 +3,7 @@
    src/world/text.js); this draws everything off-screen and compares what the browser drew with that box. */
 import { ROOMS } from '../src/data/rooms.js';
 import { roomBackground, furniture } from '../src/world/art.js';
-import { mapSvg } from '../src/world/mapart.js';
+import { mapOverlaySvg } from '../src/world/mapart.js';
 import { ICON } from '../src/world/map.js';
 
 export async function checkDrawings() {
@@ -32,9 +32,9 @@ export async function checkDrawings() {
       check(`<svg viewBox="0 ${-f.A} ${f.w} ${f.d + f.H + f.A}" width="${f.w}" height="${f.d + f.H + f.A}">${f.svg}</svg>`, `${id} ${it.t}`);
     }
   }
-  // the map's own text is printed on the ground, not on signs, except the road sign, which has a box
-  host.innerHTML = mapSvg();
-  for (const t of host.querySelectorAll('text[data-box]')) { count++; const [x0, , x1] = t.getAttribute('data-box').split(' ').map(Number); const b = t.getBBox(); if (b.x < x0 - 0.75 || b.x + b.width > x1 + 0.75) problems.push(`map: "${t.textContent}" doesn't fit its sign`); }
+  // the map's names are printed on the ground, not on signs; its titles and key have boxes
+  host.innerHTML = mapOverlaySvg();
+  for (const t of host.querySelectorAll('text[data-box]')) { count++; const [x0, , x1] = t.getAttribute('data-box').split(' ').map(Number); const b = t.getBBox(); if (b.x < x0 - 0.75 || b.x + b.width > x1 + 0.75) problems.push(`map: "${t.textContent}" doesn't fit its box`); }
   for (const [k, svg] of Object.entries(ICON)) check(svg, `map building ${k}`);
   host.remove();
   return { problems, count };

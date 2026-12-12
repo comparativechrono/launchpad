@@ -37,8 +37,211 @@ export const ROOMS = {
       { id: 'microscope', x: 120, y: 296, label: 'The microscope', lines: ['A cheek cell, stained so you can see its nucleus. Inside that nucleus, about two metres of DNA.'] },
       { id: 'heart', x: 500, y: 236, label: 'The heart and lungs model', lines: ['A teaching model of the heart and lungs. Every doctor learns anatomy first; genomics comes later, and in every specialty.'] }
     ],
-    exits: [{ to: 'map', x: 400, w: 160, label: 'Out to Downing Street' }],
+    exits: [{ to: 'downing', x: 400, w: 160, label: 'Out to the Downing Site', spawnAt: [345, 300] }],
     spawn: [400, 830]
+  },
+
+  /* ---------------- the Downing Site: the Medical School and the Department of Genetics ---------------- */
+  downing: {
+    name: 'The Downing Site', sub: 'The Medical School, the Department of Genetics and their neighbours', place: 'medschool', w: 1500, h: 860, wallH: 230, outdoor: true, info: true,
+    floor: { kind: 'paving', a: '#e7e3dc', b: '#d6d0c6', c: '#cdc6ba' }, wall: { sky: '#d6ecfb' },
+    zones: [{ x: 560, y: 470, w: 380, h: 190, col: '#cfe6c4', rx: 30 }],
+    wallItems: [{ t: 'facade', x: 20, w: 660, label: 'THE MEDICAL SCHOOL', col: '#efe3c8' }, { t: 'facade', x: 820, w: 660, label: 'DEPARTMENT OF GENETICS', col: '#e6d2bd' },
+      { t: 'door', x: 300, w: 90, col: '#5f4a2e' }, { t: 'door', x: 1105, w: 90, col: '#0b5fa5' }],
+    furniture: [
+      { t: 'bikes', x: 60, y: 300, n: 4 }, { t: 'bikes', x: 1250, y: 300, n: 4 }, { t: 'bikes', x: 470, y: 300, n: 3 },
+      { t: 'tree', x: 590, y: 480, size: 0.75 }, { t: 'tree', x: 820, y: 500, size: 0.65 }, { t: 'parkbench', x: 600, y: 700 }, { t: 'parkbench', x: 800, y: 700 },
+      { t: 'lamppost', x: 520, y: 420 }, { t: 'lamppost', x: 960, y: 420 },
+      { t: 'signpost', x: 690, y: 300, lines: ['← Medical School', 'Genetics →'] },
+      { t: 'boardstand', x: 300, y: 560, w: 170, lines: ['The Downing Site', 'Anatomy, Physiology', 'Genetics, Pathology', 'and more'] },
+      { t: 'boardstand', x: 1080, y: 560, w: 170, lines: ['Round the corner:', 'the Balfour Lab', 'for Women', '1884 – 1914'] },
+      { t: 'hedge', x: 40, y: 760, w: 200 }, { t: 'hedge', x: 1260, y: 760, w: 200 }
+    ],
+    people: [
+      { label: 'The site custodian', path: [[1300, 680]], colour: 1, seed: 201, lines: ['Morning! This is the Downing Site: anatomy, physiology, pathology, genetics, zoology and more, all on one block in the middle of town.', 'The Medical School is the door on the left. Genetics is on the right. Mind the bikes.'] },
+      { label: 'A medical student', path: [[200, 520], [480, 540]], colour: 3, seed: 205, pause: [2500, 5000] },
+      { label: 'A researcher', coat: true, path: [[1040, 440], [1280, 470]], colour: 6, seed: 207 },
+      { label: 'A cyclist', path: [[90, 820], [1410, 820]], colour: 4, seed: 209, speed: 150 }
+    ],
+    objects: [
+      { id: 'site-board', x: 385, y: 556, label: 'The site map', lines: ['The Downing Site has been the home of University science departments since the early 1900s. Today: anatomy, physiology, pathology, pharmacology, genetics, psychology, zoology, the earth sciences and more.', 'The Department of Genetics moved into its building here, the old School of Agriculture, in 1976.'] },
+      { id: 'balfour', x: 1165, y: 556, label: 'The Balfour Laboratory board', lines: ['Round the corner on Downing Place, a former chapel was the Balfour Biological Laboratory for Women from 1884 to 1914. Women from Newnham and Girton were taught practical science there, a few minutes\' walk from the men\'s laboratories.', 'Edith Saunders was in charge of it for years. It closed in 1914, when women could at last go to every practical class.'] }
+    ],
+    exits: [{ to: 'lecture', side: 'back', x: 345, label: 'Into the Medical School' }, { to: 'genetics', side: 'back', x: 1150, label: 'Into the Department of Genetics' },
+      { to: 'map', x: 750, w: 260, label: 'Out to Downing Street' }],
+    spawn: [345, 300]
+  },
+
+  genetics: {
+    name: 'The Department of Genetics', sub: 'Downing Site · a working department, with its history on the walls', place: 'medschool', w: 1400, h: 860, wallH: 150, info: true,
+    floor: { kind: 'wood', a: '#efe3cc', b: '#dfcfae' }, wall: { a: '#eef0f4', b: '#d6dae4' },
+    walls: [{ x: 760, y: 152, w: 12, h: 360, H: 96, glass: true }],
+    labels: [{ x: 40, y: 826, t: 'THE HISTORY WALL' }, { x: 800, y: 826, t: 'THE FLY ROOM' }],
+    wallItems: [
+      { t: 'board', x: 30, w: 200, lines: ['William Bateson', 'names "genetics"', '1905'] }, { t: 'poster', x: 250, kind: 'peas', title: 'Sweet peas' },
+      { t: 'board', x: 340, w: 200, lines: ['Edith Saunders', 'and the Balfour Lab', '1884 – 1914'] }, { t: 'poster', x: 560, kind: 'punnett', title: 'Punnett square' },
+      { t: 'window', x: 820, w: 170 }, { t: 'poster', x: 1100, kind: 'chart', title: 'This week\'s crosses' }, { t: 'clock', x: 1360 }
+    ],
+    furniture: [
+      { t: 'vitrine', x: 60, y: 330, w: 200, items: ['notebook', 'notebook', 'notebook'], label: 'SWEET PEA NOTEBOOKS' },
+      { t: 'table', x: 330, y: 330, w: 240, d: 100, kit: ['peas', 'gap', 'papers'] },
+      { t: 'shelf', x: 650, y: 152, w: 100 }, { t: 'plant', x: 690, y: 760, big: true }, { t: 'sofa', x: 120, y: 640, w: 170, col: '#6b7fa8' },
+      { t: 'bench', x: 800, y: 152, w: 280, kit: ['microscope', 'vials', 'vials'] }, { t: 'fridge', x: 1190, y: 152, label: '25 °C · FLIES' }, { t: 'fridge', x: 1270, y: 152, label: '18 °C · FLIES' },
+      { t: 'bench', x: 860, y: 460, w: 300, kit: ['microscope', 'vials', 'laptop'] }, { t: 'stool', x: 940, y: 570 }, { t: 'stool', x: 1060, y: 570 },
+      { t: 'desk', x: 1180, y: 600, w: 160, kit: ['monitor'], screen: 'genome' }, { t: 'chair', x: 1240, y: 680 }
+    ],
+    people: [
+      { label: 'The department\'s historian', path: [[300, 520], [560, 560], [420, 600]], colour: 2, seed: 221, pause: [3000, 6000], lines: ['I\'m writing the department\'s history. It began in 1912, when a permanent chair of genetics was set up and Reginald Punnett became its first professor.', 'But the story starts earlier. William Bateson, Edith Saunders and Punnett were crossing sweet peas, stocks and chickens in Cambridge from about 1900, to test the rules Mendel had found in peas.', 'Have a look at the history wall and the sweet peas. There\'s something to try at each.'] },
+      { label: 'A PhD student', coat: true, path: [[900, 360], [1100, 400]], colour: 5, seed: 223, lines: ['We still do crosses, but mostly with fruit flies. At 25 °C there\'s a new generation every ten days or so, which is why geneticists have used them for more than a century.'] },
+      { label: 'A technician', coat: true, path: [[1240, 330]], colour: 0, seed: 227 }
+    ],
+    objects: [
+      { id: 'notebooks', x: 160, y: 318, label: 'The sweet pea notebooks', lines: ['Bateson had begun crossing sweet peas by 1903 and kept the records in a series of forty notebooks. They are now in the University Library, and many of them can be read online.'] },
+      { id: 'sweetpeas', x: 450, y: 318, label: 'The sweet peas', lines: ['Sweet peas with purple or red flowers, and long or round pollen. In 1905 crosses like these did something Mendel\'s rules said they shouldn\'t.'] },
+      { id: 'genetics-wall', x: 240, y: 150, label: 'The history wall', lines: ['William Bateson championed Mendel\'s work in Britain and, in a letter of April 1905, suggested a name for the new science: genetics. He first used it in public in 1906.',
+        'Edith Saunders was his first collaborator. Between 1902 and 1908 they published four reports on their breeding experiments for the Royal Society\'s Evolution Committee, the later ones with Punnett.',
+        'In 1912 Reginald Punnett became the first Arthur Balfour Professor of Genetics. The department\'s first home was a house on Storey\'s Way; it moved to this site in 1976.'] },
+      { id: 'flies', x: 950, y: 196, label: 'The fly vials', lines: ['Each vial holds fruit flies and their food. Their eye colour, wing shape and body colour follow Mendel\'s rules, and you can see a cross through in a few weeks.'] }
+    ],
+    exits: [{ to: 'downing', x: 400, w: 160, label: 'Out to the Downing Site', spawnAt: [1150, 300] }],
+    spawn: [400, 810]
+  },
+
+  /* ---------------- the Old Cavendish Laboratory ---------------- */
+  cavendish: {
+    name: 'The Old Cavendish Laboratory', sub: 'Free School Lane · the University\'s physics laboratory from 1874 to 1974', place: 'cavendish', w: 1500, h: 880, wallH: 160,
+    floor: { kind: 'wood', a: '#e8d9bd', b: '#d6c29e' }, wall: { a: '#efe8da', b: '#d8ccb4' },
+    zones: [{ x: 1060, y: 470, w: 400, h: 340, col: '#dcd3c2', label: 'MAXWELL LECTURE THEATRE', labelBottom: true, rx: 0 }],
+    wallItems: [{ t: 'window', x: 50, w: 150 }, { t: 'board', x: 230, w: 250, lines: ['Cavendish Laboratory', '1874 – 1974', 'A hundred years', 'of physics'] },
+      { t: 'poster', x: 510, kind: 'atom', title: 'The electron, 1897' }, { t: 'poster', x: 600, kind: 'atom', title: 'The neutron, 1932' },
+      { t: 'poster', x: 860, kind: 'xray', title: 'Photo 51, 1952' }, { t: 'poster', x: 950, kind: 'helix', title: 'The model, 1953' },
+      { t: 'window', x: 1180, w: 160 }, { t: 'clock', x: 1420 }],
+    furniture: [
+      { t: 'bench', x: 60, y: 300, w: 300, kit: ['cathode', 'gap', 'papers'], top: '#e6d3ad', front: '#ccb284' },
+      { t: 'vitrine', x: 430, y: 330, w: 170, items: ['notebook', 'notebook'], label: '1932' },
+      { t: 'bigmodel', x: 760, y: 390 },
+      { t: 'seats', x: 1090, y: 520, w: 340, col: '#7a4a2e' }, { t: 'seats', x: 1090, y: 620, w: 340, col: '#7a4a2e' }, { t: 'lectern', x: 1220, y: 410 },
+      { t: 'boardstand', x: 300, y: 600, w: 170, lines: ['1874 – 1974', 'What happened', 'when?'] },
+      { t: 'plant', x: 40, y: 760, big: true }, { t: 'shelf', x: 1040, y: 152, w: 110 }
+    ],
+    people: [
+      { label: 'A tour guide', path: [[640, 620], [900, 660]], colour: 2, seed: 241, pause: [3000, 6000], lines: ['Welcome to the Old Cavendish. The laboratory opened here in 1874, with James Clerk Maxwell as its first professor, and stayed for a hundred years before moving to West Cambridge in 1974.',
+        'The electron was discovered here, and the neutron. The atom was split here. And in 1953 Francis Crick and James Watson built their model of DNA here, from X-ray results that Rosalind Franklin and Maurice Wilkins had made at King\'s College London.',
+        'Round the corner is the Eagle, where Crick is said to have announced it at lunch. It\'s on the map.'] },
+      { label: 'A visitor', path: [[1150, 590]], colour: 5, seed: 243 }, { label: 'A visitor', path: [[1290, 600]], colour: 0, seed: 245 },
+      { label: 'A physics student', path: [[200, 520], [520, 500]], colour: 7, seed: 247 }
+    ],
+    objects: [
+      { id: 'electron', x: 140, y: 290, label: 'The discharge tube', lines: ['In 1897 J. J. Thomson, the third Cavendish Professor, showed that the rays in glass tubes like this are streams of tiny charged particles, far smaller than atoms: electrons.'] },
+      { id: 'split', x: 515, y: 318, label: 'The 1932 case', lines: ['In 1932 James Chadwick discovered the neutron here. In the same year John Cockcroft and Ernest Walton split an atomic nucleus with a particle accelerator, the first time anyone had done it in a controlled way.'] },
+      { id: 'dna-model-big', x: 795, y: 300, label: 'The model of DNA', lines: ['Early in 1953 Francis Crick and James Watson built a model of DNA here from metal plates and rods: two strands winding round each other, with the bases paired inside.',
+        'Their paper was published in Nature in April 1953, alongside papers by Maurice Wilkins and his colleagues and by Rosalind Franklin and Raymond Gosling, from King\'s College London, whose X-ray results the model depended on.'] },
+      { id: 'photo51', x: 900, y: 140, label: 'The X-ray poster', lines: ['A drawing of the kind of pattern in Photo 51, taken in May 1952 at King\'s College London by Raymond Gosling, a PhD student working with Rosalind Franklin. The X shape is the sign of a helix.',
+        'Early in 1953 Maurice Wilkins showed the photograph to James Watson, without Franklin\'s knowledge. It helped him and Crick build their model.'] },
+      { id: 'cav-timeline', x: 385, y: 590, label: 'The timeline', lines: ['A hundred years of physics in one building, and a few things that happened nearby.'] }
+    ],
+    exits: [{ to: 'map', x: 300, w: 170, label: 'Out to Free School Lane' }],
+    spawn: [300, 830]
+  },
+
+  /* ---------------- the punt jam on the Backs ---------------- */
+  punts: {
+    name: 'The punt jam', sub: 'The Backs, between King\'s College Bridge and Clare Bridge', place: 'punts', w: 1600, h: 900, wallH: 190, outdoor: true,
+    floor: { kind: 'grass', a: '#cfe6c4', b: '#aed3a0' }, wall: { sky: '#d6ecfb' },
+    zones: [{ kind: 'water', x: 0, y: 320, w: 1600, h: 320 }, { x: 0, y: 690, w: 1600, h: 70, col: '#e8e2d2', rx: 0 },
+      { kind: 'bridge', x: 256, y: 300, w: 128, h: 360, col: '#e3d6bb' }, { kind: 'bridge', x: 1146, y: 300, w: 150, h: 360, col: '#e9dcc0' }],
+    blocks: [{ x: 0, y: 330, w: 256, h: 304 }, { x: 384, y: 330, w: 762, h: 304 }, { x: 1296, y: 330, w: 304, h: 304 }],
+    walls: [{ x: 256, y: 300, w: 10, h: 350, H: 26, col: '#d9c7a4' }, { x: 374, y: 300, w: 10, h: 350, H: 26, col: '#d9c7a4' }, { x: 1146, y: 300, w: 12, h: 350, H: 30, col: '#e3d3b0', balls: 7 }, { x: 1284, y: 300, w: 12, h: 350, H: 30, col: '#e3d3b0', balls: 7 }],
+    wallItems: [{ t: 'chapel', x: 120, w: 620, col: '#e8dcc4' }, { t: 'facade', x: 860, w: 700, col: '#eadfc6' }],
+    furniture: [
+      { t: 'tree', x: 790, y: 200, size: 0.8 }, { t: 'tree', x: 1460, y: 210, size: 0.7 },
+      { t: 'punt', x: 420, y: 350 }, { t: 'punt', x: 650, y: 340, flip: true }, { t: 'punt', x: 880, y: 360 },
+      { t: 'punt', x: 450, y: 450, flip: true }, { t: 'punt', x: 690, y: 460 }, { t: 'punt', x: 920, y: 440, flip: true },
+      { t: 'punt', x: 430, y: 550 }, { t: 'punt', x: 680, y: 560, flip: true }, { t: 'punt', x: 920, y: 560 },
+      { t: 'punt', x: 30, y: 430, flip: true }, { t: 'punt', x: 1360, y: 500 },
+      { t: 'pole', x: 470, y: 770 }, { t: 'parkbench', x: 1380, y: 780 }, { t: 'lamppost', x: 1110, y: 700 }
+    ],
+    people: [
+      { label: 'A punt chauffeur', path: [[700, 720]], colour: 4, seed: 261, lines: ['Forty punts and nobody moving. Someone tried to turn round under the bridge, and now we\'re all stuck.',
+        'A tip while you wait: in Cambridge we stand on the till, the flat deck at the back, and punt with the open end in front. In Oxford they stand in the boat and go the other way round. Both sides think the other is wrong.',
+        'That\'s King\'s College Bridge on the left. The stone one on the right is Clare Bridge.'] },
+      { label: 'A stuck visitor', aboard: 'punt', path: [[790, 488]], colour: 6, seed: 263, lines: ['We\'ve been here twenty minutes! Is it always like this?'] },
+      { label: 'A punt chauffeur, stuck', aboard: 'punt', path: [[598, 380]], colour: 1, seed: 265 }, { label: 'A punter', aboard: 'punt', path: [[1100, 470]], colour: 3, seed: 267 }, { label: 'A punter', aboard: 'punt', path: [[478, 580]], colour: 7, seed: 269 },
+      { label: 'A student', path: [[140, 250], [1380, 245]], colour: 5, seed: 271, pause: [4000, 7000] }
+    ],
+    objects: [
+      { id: 'clare-bridge', x: 1222, y: 290, label: 'Clare Bridge', lines: ['Built in 1639 and 1640 by Thomas Grumbold, Clare Bridge is the oldest bridge in Cambridge.', 'Count the stone balls along its sides: there are fourteen, and one has a wedge missing. Nobody is quite sure why.'] },
+      { id: 'kings-bridge', x: 320, y: 290, label: 'King\'s College Bridge', lines: ['The path from King\'s College crosses here to the lawns and meadows of the Backs.', 'From the far bank you get the view of King\'s College Chapel on all the postcards.'] },
+      { id: 'punt-pole', x: 550, y: 760, label: 'A punt pole', lines: ['A punt pole, about five metres long, left on the bank. You push it down to the river bed and walk your hands up it. If it sticks in the mud, let go of the pole, not the punt.'] },
+      { id: 'backs', x: 1460, y: 680, label: 'The Backs', lines: ['The Backs are the backs of the colleges: King\'s, Clare, Trinity Hall, Trinity and St John\'s look across the river at their lawns and meadows here.'] }
+    ],
+    exits: [{ to: 'map', x: 1000, w: 260, label: 'Back to the map' }],
+    spawn: [1000, 850]
+  },
+
+  /* ---------------- Newnham College ---------------- */
+  newnham: {
+    name: 'Newnham College', sub: 'Sidgwick Avenue · the gardens, on an open day', place: 'newnham', w: 1500, h: 860, wallH: 230, outdoor: true,
+    floor: { kind: 'grass', a: '#cfe6c4', b: '#aed3a0' }, wall: { sky: '#d6ecfb' },
+    zones: [{ x: 0, y: 560, w: 1500, h: 70, col: '#ece4d2', rx: 0 }, { x: 700, y: 240, w: 100, h: 330, col: '#ece4d2', rx: 0 }],
+    wallItems: [{ t: 'facade', x: 20, w: 660, col: '#d9a48f', trim: '#ffffff', gables: true }, { t: 'facade', x: 820, w: 660, col: '#d9a48f', trim: '#ffffff', gables: true }],
+    furniture: [
+      { t: 'flowers', x: 60, y: 270, w: 220 }, { t: 'flowers', x: 1220, y: 270, w: 220 },
+      { t: 'boardstand', x: 160, y: 400, w: 170, lines: ['Edith Saunders', '1865 – 1945'] },
+      { t: 'boardstand', x: 420, y: 400, w: 170, lines: ['Rosalind Franklin', '1920 – 1958'] },
+      { t: 'boardstand', x: 940, y: 400, w: 170, lines: ['Women in science', 'at Cambridge', 'a timeline'] },
+      { t: 'tree', x: 1180, y: 680, size: 0.9 }, { t: 'tree', x: 1380, y: 640, size: 0.75 }, { t: 'parkbench', x: 280, y: 700 }, { t: 'parkbench', x: 900, y: 700 },
+      { t: 'signpost', x: 690, y: 690, lines: ['← Sidgwick Avenue', 'Gardens →'] }, { t: 'hedge', x: 1260, y: 420, w: 200 }
+    ],
+    people: [
+      { label: 'The college archivist', path: [[660, 500]], colour: 2, seed: 281, lines: ['Welcome to Newnham. The college began in 1871 with five students in a rented house on Regent Street, and its first building on this site went up in 1875.',
+        'Women studied here and sat the same exams as men for decades before the University would give them degrees. That only changed in 1948.',
+        'Today\'s exhibition is about two of our scientists. And there\'s a timeline to put in order, if you like a puzzle.'] },
+      { label: 'A student', path: [[330, 760]], colour: 7, seed: 283, lines: ['I\'m reading Natural Sciences, like Rosalind Franklin did. She came here in 1938 to study chemistry. There\'s a building named after her by the main gate.'] },
+      { label: 'A gardener', path: [[1180, 470], [1380, 520]], colour: 0, seed: 285, lines: ['Mind the flower beds! The gardens are at their best in June.'] },
+      { label: 'A visitor', path: [[820, 600], [1050, 620]], colour: 5, seed: 287 }
+    ],
+    objects: [
+      { id: 'saunders', x: 245, y: 396, label: 'The Edith Saunders board', lines: ['Edith Saunders came to Newnham in 1884 on a scholarship from Birmingham. In 1888 her exam results reached the level of a first-class degree, but as a woman she could not be given one.',
+        'She stayed to teach and research, was put in charge of the Balfour Biological Laboratory for Women, and became William Bateson\'s first collaborator. The geneticist J. B. S. Haldane called her the mother of British plant genetics.'] },
+      { id: 'franklin', x: 505, y: 396, label: 'The Rosalind Franklin board', lines: ['Rosalind Franklin came to Newnham in 1938 and studied chemistry within Natural Sciences, finishing in 1941. She stayed in Cambridge for a PhD, completed in 1945.',
+        'At King\'s College London her X-ray photographs of DNA, including Photo 51, taken with her student Raymond Gosling in 1952, showed its helical shape. She died in 1958, aged 37.'] },
+      { id: 'nn-timeline', x: 1025, y: 396, label: 'The timeline board', lines: ['A timeline of women in Cambridge science, with the dates covered up.'] }
+    ],
+    exits: [{ to: 'map', x: 750, w: 240, label: 'Out to Sidgwick Avenue' }],
+    spawn: [750, 820]
+  },
+
+  /* ---------------- cricket on Parker's Piece ---------------- */
+  cricket: {
+    name: 'Cricket on Parker\'s Piece', sub: 'A Saturday match, by the Hobbs Pavilion', place: 'cricket', w: 1600, h: 880, wallH: 190, outdoor: true,
+    floor: { kind: 'grass', a: '#cfe6c4', b: '#aed3a0' }, wall: { sky: '#d9f0ff' },
+    zones: [{ x: 640, y: 380, w: 320, h: 90, col: '#dfe6b5', rx: 4 }, { x: 664, y: 380, w: 4, h: 90, col: '#ffffff', rx: 0 }, { x: 932, y: 380, w: 4, h: 90, col: '#ffffff', rx: 0 }],
+    blocks: [{ x: 640, y: 384, w: 320, h: 82 }],
+    wallItems: [{ t: 'facade', x: 40, w: 520, label: 'HOBBS PAVILION', col: '#f1ead8' }, { t: 'facade', x: 760, w: 800, col: '#e8dcc6' }],
+    furniture: [
+      { t: 'stumps', x: 650, y: 404 }, { t: 'stumps', x: 920, y: 404 },
+      { t: 'scoreboard', x: 1250, y: 240, lines: ['TOTAL 142', 'WICKETS 6', 'OVERS 31'] }, { t: 'lowtable', x: 1290, y: 520, w: 90, kit: ['papers'] },
+      { t: 'deckchair', x: 180, y: 690 }, { t: 'deckchair', x: 250, y: 700, col: '#c8102e' }, { t: 'deckchair', x: 330, y: 690, col: '#17803a' },
+      { t: 'monolith', x: 90, y: 400, lines: ['CAMBRIDGE', 'RULES', '1848'] },
+      { t: 'tree', x: 560, y: 690, size: 0.8 }, { t: 'tree', x: 1460, y: 700, size: 0.9 }, { t: 'parkbench', x: 1080, y: 740 }
+    ],
+    people: [
+      { label: 'The club scorer', path: [[1330, 500]], colour: 1, seed: 301, lines: ['Forty-one seasons I\'ve been scoring on Parker\'s Piece. Every run and every wicket, in pencil.',
+        'Jack Hobbs learned his cricket on this grass. He was born in Cambridge in 1882 and practised here before work; he went on to score more first-class runs than anyone in history.',
+        'The pavilion over there is named after him. Want to help me with the averages? The book is on the table.'] },
+      { label: 'The batter', path: [[948, 470]], colour: 3, seed: 303 }, { label: 'The bowler', path: [[630, 470]], colour: 6, seed: 305 },
+      { label: 'A fielder', path: [[480, 320], [540, 360]], colour: 0, seed: 307 }, { label: 'A fielder', path: [[1120, 560]], colour: 5, seed: 309 },
+      { label: 'A spectator', path: [[260, 780]], colour: 7, seed: 311, lines: ['Cricket on Parker\'s Piece on a Saturday: is there anything better? The county and the University played all their big matches here until 1846.'] }
+    ],
+    objects: [
+      { id: 'scorebook', x: 1335, y: 510, label: 'The scorebook', lines: ['Every ball of the innings, in pencil: dots for no runs, numbers for runs, W for a wicket.'] },
+      { id: 'pavilion', x: 300, y: 180, label: 'The Hobbs Pavilion', lines: ['The pavilion was paid for by the public and opened in 1930, with Jack Hobbs there to see it. It is named after him: he grew up in Cambridge and learned to play on Parker\'s Piece.'] },
+      { id: 'rules', x: 135, y: 390, label: 'The Cambridge Rules stone', lines: ['In 1848 University students agreed one set of rules for playing football on Parker\'s Piece, so that players from different schools could play together.',
+        'When the Football Association wrote its own rules in 1863, it drew heavily on them. This granite sculpture remembers them.'] }
+    ],
+    exits: [{ to: 'map', x: 500, w: 220, label: 'Back to the map' }, { to: 'fair', x: 1250, w: 220, label: 'Across the grass to the careers fair', spawnAt: [1450, 820] }],
+    spawn: [500, 830]
   },
 
   /* ---------------- the Genomic Laboratory ---------------- */
@@ -392,7 +595,7 @@ export const ROOMS = {
       { id: 'quizboard', x: 635, y: 664, label: 'The quiz board', quiz: true, lines: ['Answer five quick questions to see which jobs might suit you. There are no right or wrong answers.'] },
       { id: 'checkpoint', x: 856, y: 650, label: 'Reality Checkpoint', lines: ['The lamp post in the middle of Parker\'s Piece has been called Reality Checkpoint for decades. Nobody is quite sure why.'] }
     ],
-    exits: [{ to: 'map', x: 850, w: 240, label: 'Back to the map' }],
+    exits: [{ to: 'map', x: 850, w: 240, label: 'Back to the map' }, { to: 'cricket', x: 1450, w: 200, label: 'Across the grass to the cricket', spawnAt: [1250, 820] }],
     spawn: [850, 840]
   },
 

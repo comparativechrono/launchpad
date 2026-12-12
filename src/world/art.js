@@ -70,6 +70,25 @@ const KIT = {
   tissues(x, sy) { return rr(x, sy - 12, 26, 12, 2, '#9fd0ec') + `<path d="M${x + 9} ${sy - 12} q 4 -8 8 0 z" fill="#fff"/>`; },
   phone(x, sy) { return rr(x, sy - 10, 30, 10, 3, '#2c3a52') + rr(x + 4, sy - 16, 14, 8, 3, '#3a4a60'); },
   robot(x, sy) { return rr(x, sy - 46, 96, 46, 4, '#e3eaf2', 'stroke="#c3cfdc"') + r(x + 6, sy - 40, 84, 26, '#cfeaf9') + r(x + 14, sy - 40, 6, 22, '#7d93ab') + KIT.plate(x + 30, sy - 16) + r(x + 6, sy - 12, 84, 6, '#c3cfdc'); },
+  peas(x, sy) { // sweet peas in pots: purple and red flowers
+    let t = '';
+    [[0, '#7b3fa8'], [24, '#c8102e'], [48, '#7b3fa8']].forEach(([dx, c], i) => {
+      t += `<path d="M${x + dx + 2} ${sy - 14} h16 l-2 14 h-12 z" fill="${C.pot}"/>` + `<path d="M${x + dx + 10} ${sy - 14} q -4 -14 2 -26 q 6 -8 -2 -18" fill="none" stroke="${C.leafD}" stroke-width="2"/>` +
+        circ(x + dx + 6, sy - 30 - i % 2 * 4, 4.5, c) + circ(x + dx + 13, sy - 40, 4, c) + circ(x + dx + 9, sy - 50 + i % 2 * 3, 3.5, c) + ell(x + dx + 4, sy - 22, 4, 2, C.leaf);
+    });
+    return t;
+  },
+  vials(x, sy) { // a rack of fruit fly vials
+    let t = rr(x, sy - 10, 64, 10, 2, '#dfe7f0') + r(x, sy - 3, 64, 3, C.benchFF);
+    for (let i = 0; i < 6; i++) t += rr(x + 4 + i * 10, sy - 30, 7, 22, 2, '#ffffffcc', 'stroke="#b9c6d6"') + r(x + 4 + i * 10, sy - 14, 7, 6, '#f1d27a') + rr(x + 3.5 + i * 10, sy - 33, 8, 5, 2, '#e9dfc9');
+    return t;
+  },
+  cathode(x, sy) { // a glass discharge tube on a wooden stand, with its green glow
+    return rr(x, sy - 6, 70, 6, 2, C.woodD) + r(x + 10, sy - 22, 4, 16, C.woodD) + r(x + 56, sy - 22, 4, 16, C.woodD) +
+      `<path d="M${x + 4} ${sy - 30} q 0 -8 8 -8 h34 q 18 0 20 8 q -2 8 -20 8 h-34 q -8 0 -8 -8 z" fill="#e4f7ec" stroke="#7d93ab" stroke-width="1.5"/>` +
+      ell(x + 54, sy - 30, 9, 6, '#9be3b4', 'opacity=".85"') + r(x - 2, sy - 32, 8, 4, C.steelDD) + r(x + 66, sy - 32, 6, 4, C.steelDD);
+  },
+  notebook(x, sy) { return `<g transform="rotate(-8 ${x + 18} ${sy - 4})">${rr(x, sy - 8, 36, 8, 2, '#7a4a2e')}${r(x + 2, sy - 7, 32, 2, '#efe3cc')}</g>`; },
   model(x, sy) { // a right-handed DNA model on a stand
     let s = rr(x, sy - 6, 34, 6, 2, '#3a4a60') + r(x + 16, sy - 70, 2, 64, '#5f7590');
     for (let i = 0; i < 8; i++) {
@@ -234,6 +253,53 @@ export const FURN = {
     if (label) s += rr(w * 0.14, -36, w * 0.72, 30, 4, col) + boxText(label, [w * 0.14, -36, w * 0.86, -6], { size: 15, min: 9, pad: 9 });
     return { w, d, H, A, svg: s };
   },
+  punt({ w = 200, flip = false } = {}) { // a Cambridge punt, seen from the bank: the till (the deck you stand on) at one end
+    const d = 46, H = 14, A = 10;
+    const till = flip ? 0 : w - 46;
+    let t = ell(w / 2, d + H + 2, w * 0.5, 6, 'rgba(13,60,100,.18)') + rr(0, 0, w, d + H, 6, '#8f6730') + rr(0, 0, w, d, 6, '#b98a4a') + rr(6, 6, w - 12, d - 12, 4, '#a7793f');
+    for (let x = 40; x < w - 50; x += 44) t += r(x, 6, 12, d - 12, '#c9a06a');
+    t += rr(till, 0, 46, d, 6, '#c9a06a') + r(till + (flip ? 44 : 0), 0, 2, d, '#8f6730');
+    for (let x = 4; x < w - 4; x += 16) t += r(x, d + 4, 8, 2, 'rgba(255,255,255,.25)');
+    return { w, d, H, A, svg: t };
+  },
+  pole() { const w = 160, d = 14, H = 2, A = 0; return { w, d, H, A, solid: false, flat: true, svg: rr(0, 4, w, 6, 3, '#c9a06a') + r(0, 4, 10, 6, '#8f6730') }; },
+  parapet({ w = 200, col = '#e3d6bb' } = {}) { const d = 16, H = 26, A = 0; return { w, d, H, A, svg: rr(0, 0, w, d + H, 3, shade(col, -0.18)) + rr(0, 0, w, d, 3, col) + r(0, d + 8, w, 2, shade(col, -0.25)) }; },
+  stumps() { // a wicket: three stumps and two bails
+    const w = 30, d = 10, H = 44, A = 4;
+    return { w, d, H, A, foot: { x: 2, w: 26 }, svg: ell(15, d + H - 2, 14, 3, 'rgba(19,34,59,.12)') + [3, 13, 23].map((x) => rr(x, 2, 4, d + H - 4, 2, '#f3e6c8', 'stroke="#c9b48c" stroke-width="1"')).join('') + rr(2, -1, 12, 3, 1.5, '#d9c7a4') + rr(16, -1, 12, 3, 1.5, '#d9c7a4') };
+  },
+  scoreboard({ lines = ['TOTAL 142', 'WKTS 6', 'OVERS 31'] } = {}) {
+    const w = 170, d = 20, H = 130, A = 0;
+    let t = shadowUnder(w, d, H) + r(16, d + 70, 8, H - 70, C.woodD) + r(w - 24, d + 70, 8, H - 70, C.woodD) + rr(0, 0, w, 100, 4, '#2f5d3a') + rr(0, 0, w, 10, 4, '#244a2e');
+    lines.slice(0, 3).forEach((l, i) => { t += boxText(l, [8, 18 + i * 26, w - 8, 40 + i * 26], { size: 15, min: 10, fill: '#ffffff', align: 'start', pad: 8, weight: 700, baseline: 35 + i * 26 }); });
+    return { w, d, H, A, svg: t };
+  },
+  deckchair({ col = '#1f5fd1' } = {}) { const w = 46, d = 34, H = 26, A = 30; return { w, d, H, A, solid: false, svg: ell(23, d + H - 2, 20, 4, 'rgba(19,34,59,.12)') + `<path d="M6 ${d + H} L14 -20 M40 ${d + H} L32 -20" stroke="${C.woodD}" stroke-width="3"/>` + `<path d="M12 -18 h22 l4 ${d + 8} h-30 z" fill="${col}"/>` + `<path d="M12 -8 h22 M11 4 h24 M10 16 h26" stroke="#ffffff" stroke-width="3" opacity=".8"/>` }; },
+  vitrine({ w = 170, items = ['notebook', 'notebook'], label = '' } = {}) { // a museum's glass display case
+    const d = 56, H = 74, A = 40;
+    let t = shadowUnder(w, d, H) + r(8, d + 30, 8, H - 30, C.steelDD) + r(w - 16, d + 30, 8, H - 30, C.steelDD) + rr(0, 0, w, d + 30, 4, C.woodF) + rr(0, 0, w, d, 4, C.wood);
+    let x = 16; for (const k of items) { if (KIT[k]) { t += KIT[k](x, d - 10); x += k === 'cathode' ? 84 : k === 'peas' ? 76 : k === 'vials' ? 74 : 46; } }
+    t += rr(2, -34, w - 4, d + 30, 6, 'rgba(207,234,249,.35)', `stroke="#9fc2d8" stroke-width="2"`) + r(10, -28, 30, 3, '#ffffff', 'opacity=".8"');
+    if (label) t += rr(w / 2 - 50, d + 6, 100, 18, 3, '#13223b') + boxText(label, [w / 2 - 50, d + 6, w / 2 + 50, d + 24], { size: 10, min: 7, pad: 5 });
+    return { w, d, H, A, svg: t };
+  },
+  bigmodel() { // a tall model of the double helix, in rods and coloured plates, turning to the right
+    const w = 70, d = 50, H = 30, A = 170;
+    let t = shadowUnder(w, d, H) + box(w, d, H, '#3a4a60', '#2c3a52') + r(w / 2 - 2, -160, 4, 170, '#7d93ab');
+    for (let i = 0; i < 18; i++) {
+      const y = 16 - i * 9.5, a = i * 0.62, dx = Math.sin(a) * 24, front = Math.cos(a) > 0;
+      t += `<line x1="${w / 2 - dx}" y1="${y}" x2="${w / 2 + dx}" y2="${y}" stroke="${BASES[i % 4]}" stroke-width="${front ? 5 : 3.5}" stroke-linecap="round" opacity="${front ? 1 : 0.7}"/>`;
+      t += circ(w / 2 - dx, y, 3, '#c8102e') + circ(w / 2 + dx, y, 3, '#0b5fa5');
+    }
+    return { w, d, H, A, svg: t };
+  },
+  monolith({ lines = ['CAMBRIDGE', 'RULES', '1848'] } = {}) { // a granite stone with carved words
+    const w = 90, d = 30, H = 100, A = 0;
+    let t = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 6, '#8d97a3') + rr(0, 0, w, d, 6, '#aab3bd');
+    lines.slice(0, 4).forEach((l, i) => { t += boxText(l, [6, d + 16 + i * 20, w - 6, d + 34 + i * 20], { size: 12, min: 8, fill: '#f2f4f7', weight: 800, ls: 1, baseline: d + 30 + i * 20 }); });
+    return { w, d, H, A, svg: t };
+  },
+  flowers({ w = 160 } = {}) { const d = 40, H = 10, A = 20, R = rng(w * 3); let t = rr(0, 0, w, d + H, 8, '#8a6a46') + rr(0, 0, w, d, 8, '#6f9a52'); for (let i = 0; i < w / 9; i++) { const x = 6 + R() * (w - 12), y = 4 + R() * (d - 8); t += circ(x, y - 4, 4, ['#e08a00', '#c8102e', '#ffffff', '#7b3fa8', '#f2c94c'][Math.floor(R() * 5)]); } return { w, d, H, A, svg: t }; },
   doormat({ w = 120 } = {}) { return { w, d: 40, H: 0, A: 0, solid: false, flat: true, svg: rr(0, 0, w, 40, 6, '#b9c6d6') + rr(6, 6, w - 12, 28, 4, '#a5b5c8') }; }
 };
 
@@ -280,6 +346,10 @@ const WALL_ITEMS = {
     else if (k === 'family') s += `<path d="M${x + 20} ${y + 24} h30 M${x + 35} ${y + 24} v20 M${x + 22} ${y + 44} h26 M${x + 22} ${y + 44} v12 M${x + 48} ${y + 44} v12" stroke="${C.ink}" stroke-width="2"/>` + r(x + 13, y + 17, 14, 14, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 50, y + 24, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + r(x + 15, y + 56, 14, 14, C.ink) + circ(x + 48, y + 63, 7, '#fff', `stroke="${C.ink}" stroke-width="2"`) + circ(x + 48, y + 63, 2.5, C.ink);
     else if (k === 'table') { for (let i = 0; i < 5; i++) s += r(x + 8, y + 14 + i * 13, w - 16, 3, i ? '#b9c6d6' : C.link); }
     else if (k === 'hands') ['WASH', 'YOUR', 'HANDS'].forEach((wd, i) => { s += boxText(wd, [x, y + 12 + i * 16, x + w, y + 30 + i * 16], { size: 12, min: 8, fill: C.Cb, align: 'start', pad: 8, baseline: y + 26 + i * 16 }); });
+    else if (k === 'xray') { for (let i = -4; i <= 4; i++) { if (!i) continue; const yy = y + hh / 2 - 6 + i * 7, dx = Math.abs(i) * 4.2; s += ell(x + w / 2 - dx, yy, 2.4, 1.6, '#13223b') + ell(x + w / 2 + dx, yy, 2.4, 1.6, '#13223b'); } s += ell(x + w / 2, y + 10, 8, 2, '#13223b') + ell(x + w / 2, y + hh - 22, 8, 2, '#13223b'); }
+    else if (k === 'peas') { s += circ(x + 22, y + 26, 8, '#7b3fa8') + circ(x + 30, y + 20, 7, '#9b5fc8') + `<path d="M${x + 26} ${y + 34} q 2 16 -4 30" stroke="${C.leafD}" stroke-width="2" fill="none"/>` + ell(x + 50, y + 30, 8, 4, '#f1d27a') + circ(x + 50, y + 48, 4.5, '#f1d27a'); }
+    else if (k === 'punnett') { const gx = x + w / 2 - 22, gy = y + 16; s += r(gx, gy, 44, 44, '#fff', `stroke="${C.ink}" stroke-width="2"`) + `<path d="M${gx + 22} ${gy} v44 M${gx} ${gy + 22} h44" stroke="${C.ink}" stroke-width="2"/>` + r(gx + 3, gy + 3, 16, 16, C.Cb, 'opacity=".55"') + r(gx + 25, gy + 3, 16, 16, C.Cb, 'opacity=".55"') + r(gx + 3, gy + 25, 16, 16, C.Cb, 'opacity=".55"') + r(gx + 25, gy + 25, 16, 16, C.T, 'opacity=".55"'); }
+    else if (k === 'atom') { s += `<g fill="none" stroke="${C.Cb}" stroke-width="2"><ellipse cx="${x + w / 2}" cy="${y + hh / 2 - 4}" rx="24" ry="9"/><ellipse cx="${x + w / 2}" cy="${y + hh / 2 - 4}" rx="24" ry="9" transform="rotate(60 ${x + w / 2} ${y + hh / 2 - 4})"/><ellipse cx="${x + w / 2}" cy="${y + hh / 2 - 4}" rx="24" ry="9" transform="rotate(-60 ${x + w / 2} ${y + hh / 2 - 4})"/></g>` + circ(x + w / 2, y + hh / 2 - 4, 4, C.red); }
     else if (k === 'molecule') s += `<path d="M${x + 16} ${y + 60} l14 -10 l14 8 l14 -12" stroke="${C.ink}" stroke-width="3" fill="none"/>` + circ(x + 16, y + 60, 6, C.red) + circ(x + 30, y + 50, 6, C.ink3) + circ(x + 44, y + 58, 6, C.Cb) + circ(x + 58, y + 46, 6, C.ink3);
     if (title) title.lines.forEach((l, i) => { s += boxText(l, [x, y + hh - 16 + i * 11, x + w, y + hh - 3 + i * 11], { size: title.size, min: 6, fill: C.ink2, align: 'start', pad: 5, baseline: y + hh - 6 + i * 11 }); });
     return s;
@@ -313,16 +383,34 @@ const WALL_ITEMS = {
     if (it.title) s += boxText(it.title, [it.x, y, it.x + w, y + 26], { size: 13, min: 9, fill: C.ink, align: 'start', pad: 12, baseline: y + 20 });
     return s;
   },
+  plaque(it) { // a round plaque on the wall, its words fitted inside
+    const rad = it.r || 40, cx = it.x + rad, cy = (it.y || 22) + rad, col = it.col || '#1f4f8f';
+    let t = circ(cx, cy + 2, rad, 'rgba(19,34,59,.18)') + circ(cx, cy, rad, col) + circ(cx, cy, rad - 4, 'none', 'stroke="#ffffff" stroke-width="1.5" opacity=".7"');
+    const lines = it.lines || [], lh = 11, top = cy - (lines.length * lh) / 2;
+    lines.forEach((l, i) => { const half = Math.sqrt(Math.max(0, (rad - 8) ** 2 - (top + i * lh + lh / 2 - cy) ** 2)); t += boxText(l, [cx - half, top + i * lh, cx + half, top + (i + 1) * lh], { size: i === 0 ? 10 : 8.5, min: 6, pad: 1, weight: i === 0 ? 800 : 600 }); });
+    return t;
+  },
   banner(it) { const w = it.w || 260, y = it.y || 18; return `<path d="M${it.x} ${y} h${w} v30 l-12 8 h-${w - 24} l-12 -8 z" fill="${it.col || C.violet}"/>` + boxText(it.text || '', [it.x, y, it.x + w, y + 30], { size: 15, min: 10, align: 'start', pad: 16, baseline: y + 21 }); },
   sign(it) { // keeps its width if the words fit at 10 px or more, and grows if they don't
     const y = it.y || 30, t = it.text || '', w = Math.max(it.w || 160, Math.min(boxWidthFor(t, 10, 10), boxWidthFor(t, 12, 10)));
     return rr(it.x, y, w, 28, 5, it.col || C.ink) + boxText(t, [it.x, y, it.x + w, y + 28], { size: 12, min: 10, align: 'start', pad: 10, baseline: y + 19 });
   },
   shelfwall(it) { const w = it.w || 160, y = it.y || 40, R = rng(it.x); let s = r(it.x, y + 36, w, 5, C.woodD); let x = it.x + 6; while (x < it.x + w - 12) { const bw = 6 + R() * 6, bh = 18 + R() * 14; s += r(x, y + 36 - bh, bw, bh, [C.A, C.Cb, C.G, C.T, C.violet, '#44546f'][Math.floor(R() * 6)]); x += bw + 1.5; } return s; },
+  chapel(it, wallH) { // a long late-Gothic chapel across the river: tall windows, buttresses, four corner turrets
+    const w = it.w || 560, x = it.x, base = wallH - 16, top = 60, col = it.col || '#e8dcc4', dark = shade(col, -0.18);
+    let t = r(x, top, w, base - top, col) + r(x, top - 10, w, 12, dark);
+    const n = Math.max(4, Math.round(w / 70));
+    for (let i = 0; i < n; i++) { const wx = x + 26 + i * ((w - 52) / n); t += `<path d="M${wx + 8} ${base - 14} V ${top + 34} q 14 -22 28 0 V ${base - 14} Z" fill="#9fc2d8" stroke="${dark}" stroke-width="2"/>` + r(wx + 21, top + 24, 2, base - top - 38, dark); }
+    for (let i = 0; i <= n; i++) t += r(x + 18 + i * ((w - 52) / n), top - 6, 8, base - top + 6, dark);
+    for (const tx of [x - 6, x + w - 18]) t += r(tx, top - 40, 24, base - top + 40, shade(col, -0.08)) + `<path d="M${tx} ${top - 40} l12 -26 l12 26 Z" fill="${dark}"/>` + r(tx + 9, top - 20, 6, 16, '#9fc2d8');
+    return t;
+  },
   facade(it, wallH) { // for outdoor scenes: the front of a building along the top edge
-    const w = it.w || 400, hh = wallH, col = it.col || '#e8dcc6';
-    let s = r(it.x, 0, w, hh, col) + r(it.x, hh - 14, w, 14, shade(col, -0.15));
-    for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, 44, 40, 40, '#cfeaff', `stroke="${shade(col, -0.25)}" stroke-width="4"`);
+    const w = it.w || 400, hh = wallH, col = it.col || '#e8dcc6', frame = it.trim || shade(col, -0.25);
+    let s = '';
+    if (it.gables) for (let x = it.x + 20; x < it.x + w - 100; x += 210) s += `<path d="M${x} 40 h110 v-16 h-14 v-12 h-14 v-10 h-26 v10 h-14 v12 h-14 v16 z" fill="${col}"/>`;   // Dutch gables on the roofline
+    s += r(it.x, it.gables ? 40 : 0, w, hh - (it.gables ? 40 : 0), col) + r(it.x, hh - 14, w, 14, shade(col, -0.15));
+    for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, 52, 40, 48, '#cfeaff', `stroke="${frame}" stroke-width="4"`) + r(x, 74, 40, 3, frame) + r(x + 18.5, 52, 3, 48, frame);
     if (it.label) { const lw = Math.max(160, boxWidthFor(it.label, 12, 14, { ls: 1 })), lx = it.x + w / 2 - lw / 2; s += rr(lx, 8, lw, 26, 4, C.ink) + boxText(it.label, [lx, 8, lx + lw, 34], { size: 12, min: 9, pad: 14, ls: 1, baseline: 26 }); }
     return s;
   }
@@ -336,7 +424,18 @@ export function roomBackground(room) {
   const wall = room.wall || { a: '#dbe7f2', b: '#c7d6e6' };
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="room-bg" aria-hidden="true">`;
   s += `<g transform="translate(0 ${wallH})">${FLOORS[f.kind](w, h - wallH, f)}</g>`;
-  for (const z of room.zones || []) { // painted areas on the floor: rugs, a stage, a path
+  for (const z of room.zones || []) { // painted areas on the floor: rugs, a stage, a path, a river, a bridge
+    if (z.kind === 'water') {
+      const R = rng(z.x + z.y * 7);
+      s += r(z.x, z.y, z.w, z.h, '#8fd3f7') + r(z.x, z.y, z.w, 10, '#6cc1ee', 'opacity=".6"');
+      for (let i = 0; i < (z.w * z.h) / 5200; i++) { const wx = z.x + R() * (z.w - 60), wy = z.y + 18 + R() * (z.h - 30); s += `<path class="ripple" d="M${wx.toFixed(0)} ${wy.toFixed(0)} q 10 -6 20 0 t 20 0" fill="none" stroke="#d8f1fd" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`; }
+      continue;
+    }
+    if (z.kind === 'bridge') {
+      s += rr(z.x, z.y, z.w, z.h, 4, z.col || '#e3d6bb') + r(z.x, z.y + z.h, z.w, 10, shade(z.col || '#e3d6bb', -0.3));
+      for (let y = z.y + 24; y < z.y + z.h - 4; y += 26) s += r(z.x + 4, y, z.w - 8, 2, shade(z.col || '#e3d6bb', -0.1));   // the deck's stone slabs
+      continue;
+    }
     s += rr(z.x, z.y, z.w, z.h, z.rx ?? 10, z.col, z.stroke ? `stroke="${z.stroke}" stroke-width="3" stroke-dasharray="${z.dash || ''}"` : '');
     if (z.label) { const by = z.labelBottom ? z.y + z.h - 12 : z.y + 22; s += boxText(z.label, [z.x, by - 14, z.x + z.w, by + 4], { size: 12, min: 8, fill: z.labelCol || C.ink3, align: 'start', pad: 12, ls: 2, baseline: by }); }
   }
@@ -362,9 +461,13 @@ export function roomBackground(room) {
 /** Interior walls are sprites, so that people can walk behind them. */
 export function wallSprite(wl, room) {
   const wall = room.wall || { a: '#dbe7f2', b: '#c7d6e6' };
-  const H = wl.H ?? 90, top = shade(wall.b, -0.3);
+  // a wall can have its own colour (a stone parapet on a bridge); outdoors there is no wall colour to borrow
+  const a = wl.col || wall.a || '#e3d6bb', b = wl.col ? shade(wl.col, -0.15) : wall.b || '#c9b48c';
+  const H = wl.H ?? 90, top = wl.col ? shade(wl.col, 0.08) : shade(b, -0.3);
   if (wl.glass) return { w: wl.w, d: wl.h, H, A: 0, svg: r(0, 0, wl.w, wl.h, '#9fc2d8') + r(0, wl.h, wl.w, H, '#cfeaf9', 'opacity=".55"') + r(0, wl.h, wl.w, 3, '#9fc2d8') + r(0, wl.h + H - 3, wl.w, 3, '#9fc2d8') };
-  return { w: wl.w, d: wl.h, H, A: 0, svg: r(0, 0, wl.w, wl.h, top) + r(0, wl.h, wl.w, H, wall.a) + r(0, wl.h + H - 8, wl.w, 8, wall.b) };
+  let balls = '';   // stone balls along the top, as on Clare Bridge
+  if (wl.balls) for (let i = 0; i < wl.balls; i++) { const y = 10 + (i * (wl.h - 20)) / Math.max(1, wl.balls - 1); balls += circ(wl.w / 2, y - 7, 7, shade(a, 0.05), `stroke="${b}" stroke-width="1.5"`) + r(wl.w / 2 - 3, y - 2, 6, 5, b); }
+  return { w: wl.w, d: wl.h, H, A: wl.balls ? 16 : 0, svg: r(0, 0, wl.w, wl.h, top) + r(0, wl.h, wl.w, H, a) + r(0, wl.h + H - 8, wl.w, 8, b) + balls };
 }
 
 /* ---------- people who are not guides ---------- */

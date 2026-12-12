@@ -11,6 +11,7 @@ import { GUIDE_HOME, guideLines, guideTitle, portraitFor, careerById } from '../
 import { taskById } from '../data/tasks/index.js';
 import { CASES, caseById } from '../data/cases.js';
 import { ROUTES } from '../data/fair.js';
+import { activityAt } from '../data/activities.js';
 import * as P from '../data/progress.js';
 import { createDialogue } from './dialogue.js';
 import { runTask, rewardFor, chips } from './challenge.js';
@@ -20,7 +21,7 @@ import { portraitSvg } from '../avatar/avatar.js';
 import { openCareer } from './career.js';
 import { quizWidget, resultCards } from './quiz.js';
 
-export function mount(root, { show, intro, view: startView, room: startRoom }) {
+export function mount(root, { show, intro, view: startView, room: startRoom, zoom: startZoom }) {
   const s = game.save;
   if (!s || !s.player) { show('title'); return {}; }
 
@@ -80,7 +81,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
     map = mountMap(holder, {
       player: s.player,
       places: P.visiblePlaces, placeStatus: P.placeStatus, guideStatus: P.guideStatus,
-      mapPos: () => (placeId && placeById[placeId] ? { x: placeById[placeId].x, y: placeById[placeId].y, beside: true } : { x: START.x, y: START.y }),
+      mapPos: () => (placeId && placeById[placeId] ? { x: placeById[placeId].x, y: placeById[placeId].y, frame: placeById[placeId].frame, beside: true } : { x: START.x, y: START.y, frame: 'city' }),
       focusPlace: focus,
       enter: (place) => enterPlace(place)
     });
@@ -93,10 +94,11 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
   }
   function leaveRoom() { const p = placeId; clearStage(); view = 'map'; setTab('map'); showMap(); if (p) setTimeout(() => map && map.select(p), 50); }
 
-  function enterRoom(id, spawnAt) {
+  function enterRoom(id, spawnAt, zoom) {
     clearStage(); view = 'room'; setTab('room'); roomId = id;
     const def = Object.assign({}, ROOMS[id]);
     if (spawnAt) def.spawnAt = spawnAt;
+    if (zoom) def.zoom = zoom;   // ?continue&room=<id>&zoom=0.6, for looking at a whole room when testing
     stage.classList.add('stage-room');
     const bar2 = h('div', { class: 'room-bar' },
       h('button', { class: 'btn ghost small on-dark-ish', type: 'button', onclick: () => { sfx('click'); leaveRoom(); } }, '← Map'),
@@ -120,7 +122,13 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
       if (room && ROOMS[roomId] && P.guideObjectHints(t.id, ROOMS[roomId]).length) return '';
       return P.careerReady(t.id) ? '✓' : '';
     }
-    if (t.kind === 'object') return P.objectOffers(t.o.id).length ? '!' : (t.o.route || t.o.quiz ? '?' : '');
+    if (t.kind === 'object') {
+      if (P.objectOffers(t.o.id).length) return '!';
+      if (t.o.route || t.o.quiz || activityAt(t.o.id)) return '?';
+      // in a place to explore (or a room full of things to read), everything you can look at says so
+      const R = ROOMS[roomId];
+      return R && (R.info || (placeById[R.place] && placeById[R.place].explore)) ? 'i' : '';
+    }
     if (t.kind === 'extra') return t.def.lines ? '…' : '';
     return '';
   }
@@ -164,7 +172,9 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
     if (o.quiz) { dialogue.open({ speaker: { name: o.label }, lines: o.lines, choices: [{ label: 'Answer the five questions', icon: '?', then: () => { dialogue.close(); runQuiz(); } }, { label: 'Not now', bye: true }] }); return; }
     const offers = P.objectOffers(o.id);
     const choices = offers.map((t) => ({ label: t.title, sub: `+${fmt(rewardFor(t).bp)} bp · with the ${guideTitle(t.guide, true)}`, icon: t.case ? '◆' : '!', task: true, then: () => startTask(t) }));
-    choices.push({ label: offers.length ? 'Not now' : 'OK', bye: true });
+    const act = activityAt(o.id);
+    if (act) choices.push({ label: act.title, sub: 'An activity, just for interest: no base pairs', icon: '?', task: true, then: () => startActivity(act) });
+    choices.push({ label: offers.length || act ? 'Not now' : 'OK', bye: true });
     dialogue.open({ speaker: { name: o.label }, lines: o.lines && o.lines.length ? o.lines : ['Nothing to see here.'], choices, onClose: () => room && room.refresh() });
   }
   function runQuiz() {
@@ -179,6 +189,11 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
   }
 
   /* ---------- tasks ---------- */
+  async function startActivity(a) {
+    dialogue.close();
+    await runTask(a);
+    room && room.refresh();
+  }
   async function startTask(t) {
     dialogue.close();
     const before = { capstone: P.capstoneOpen() };
@@ -228,7 +243,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom }) {
   /* ---------- start ---------- */
   if (s.flags.lastLevel === undefined) { s.flags.lastLevel = game.level; game.persist(); }
   go(startView || 'map');
-  if (startRoom && ROOMS[startRoom]) enterRoom(startRoom); // ?continue&room=<id>, for testing
+  if (startRoom && ROOMS[startRoom]) enterRoom(startRoom, null, startZoom); // ?continue&room=<id>, for testing
   if (intro || !game.hasFlag('intro')) setTimeout(() => welcome(), 250);
 
   function welcome() {

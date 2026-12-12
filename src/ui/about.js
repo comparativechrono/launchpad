@@ -13,7 +13,8 @@ export function openAbout() {
     h('ul', { class: 'credits' },
       h('li', null, 'Course content (the words, the questions and the images made for the project): Launchpad for Next Generation Medicine, ', h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', rel: 'noopener' }, 'CC BY 4.0'), '.'),
       h('li', null, 'Avatars drawn with ', h('a', { href: 'https://github.com/favrora/Avatar-Maker', rel: 'noopener' }, 'Avatar Maker'), ' by favrora, through the Launchpad avatar maker, under the GNU General Public Licence v3. Because the game builds avatars from those drawings, the game\'s code is released under the GPL v3 too.'),
-      h('li', null, 'Game design from Datascape: Cambridge. Map, buildings and rooms drawn for this game.'),
+      h('li', null, 'Map data © ', h('a', { href: 'https://www.openstreetmap.org/copyright', rel: 'noopener' }, 'OpenStreetMap contributors'), ', available under the Open Database Licence. The map is drawn from it for this game; the Genome Campus at Hinxton is traced by hand from the OpenStreetMap map.'),
+      h('li', null, 'Game design from Datascape: Cambridge. Buildings, rooms and landmarks drawn for this game.'),
       h('li', null, 'Type: Recursive (Arrow Type) and Atkinson Hyperlegible Next (Braille Institute), both under the SIL Open Font Licence.')),
     h('p', null, 'The source, with every licence in full, is on ', h('a', { href: 'https://github.com/comparativechrono/launchpad', rel: 'noopener' }, 'GitHub'), '. Corrections are welcome.'),
     h('p', { class: 'about-logo' }, h('img', { src: 'assets/img/brand/ucam-genomic-medicine.png', alt: 'University of Cambridge, Department of Genomic Medicine', width: 300, height: 35 })));

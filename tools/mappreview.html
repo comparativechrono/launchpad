@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="../"><title>Map preview</title>
+<link rel="stylesheet" href="src/styles/base.css"><link rel="stylesheet" href="src/styles/game.css">
+<style>body{margin:0;background:#dfe8ef} #w{position:relative;transform-origin:0 0} #w img,#w svg{position:absolute;left:0;top:0;display:block}</style></head>
+<body><div id="w"></div>
+<script type="module">
+import { MAP_W, MAP_H, MAP_IMG, mapOverlaySvg } from './src/world/mapart.js';
+const q = new URLSearchParams(location.search), sc = +(q.get('s') || 0.5), x = +(q.get('x') || 0), y = +(q.get('y') || 0);
+const w = document.getElementById('w');
+w.className = 'map-world ' + (q.get('z') || 'z2 z3');
+w.style.width = MAP_W + 'px'; w.style.height = MAP_H + 'px';
+w.style.transform = `translate(${-x * sc}px, ${-y * sc}px) scale(${sc})`;
+await document.fonts.load('700 20px Recursive');
+w.innerHTML = `<img src="${MAP_IMG}" width="${MAP_W}" height="${MAP_H}" alt="">` + mapOverlaySvg();
+await new Promise((r) => w.querySelector('img').complete ? r() : w.querySelector('img').addEventListener('load', r));
+document.title = 'READY';
+</script></body></html>

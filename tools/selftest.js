@@ -2,6 +2,7 @@
    step that could not be finished. It checks the content (a right answer that the marking turns down, a missing
    question) and the step widgets together. Your saved game is not touched: saving is switched off while it runs. */
 import { TASKS } from '../src/data/tasks/index.js';
+import { ACTIVITIES } from '../src/data/activities.js';
 import { QUESTIONS } from '../src/data/course.js';
 import { game } from '../src/core/state.js';
 import { runTask } from '../src/ui/challenge.js';
@@ -164,7 +165,7 @@ async function play(task) {
   stray(modal(), `${task.id} finish`);
   const carry = [...foot().querySelectorAll('button')].find((b) => b.textContent === 'Carry on');
   if (!carry) { say(`  ✗ ${task.id}: no "Carry on" at the end`, true); return false; }
-  const first = game.save.done[task.id] && game.save.done[task.id].first;
+  const first = task.activity ? true : game.save.done[task.id] && game.save.done[task.id].first;
   click(carry);
   await res;
   await wait(200);
@@ -186,8 +187,16 @@ async function runAll() {
   let ok = 0, bad = [];
   for (const t of list) { if (await play(t)) ok++; else bad.push(t.id); }
   say(`\n${ok} of ${list.length} tasks finished.` + (bad.length ? ` These weren't: ${bad.join(', ')}.` : ''), bad.length > 0);
+  // the activities in the places to explore: they must play through and earn nothing
+  const bpBefore = game.save.bp, acts = ACTIVITIES.filter((a) => a.id.startsWith(only) || !only);
+  say(`\nPlaying ${acts.length} activities…`);
+  let aok = 0;
+  for (const a of acts) { if (await play(a)) aok++; else bad.push(a.id); }
+  if (game.save.bp !== bpBefore) { say('  ✗ an activity changed the base pairs', true); bad.push('activities-bp'); }
+  if (ACTIVITIES.some((a) => game.save.done[a.id])) { say('  ✗ an activity was recorded as done', true); bad.push('activities-done'); }
+  say(`${aok} of ${acts.length} activities finished, with no base pairs earned.`, aok < acts.length);
   if (errors.length) say('Errors in the page:\n  ' + errors.join('\n  '), true);
-  window.__selftest = { ok, total: list.length, bad, errors, bp: game.save.bp };
+  window.__selftest = { ok, total: list.length, acts: aok, actsTotal: acts.length, bad, errors, bp: game.save.bp };
   say(`Base pairs earned: ${game.save.bp.toLocaleString('en-GB')}.`);
 }
 document.getElementById('go').addEventListener('click', runAll);

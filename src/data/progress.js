@@ -78,8 +78,8 @@ export function placeStatus(place) {
   const nextCases = CASES.filter((c) => { const n = caseNext(c); return n && available(n) && tasks.includes(n); });
   const st = {
     done: d, total: tasks.length, avail, suggested, complete: tasks.length > 0 && d === tasks.length,
-    short: tasks.length ? `${d} of ${tasks.length} tasks` : (place.id === 'fair' ? 'Routes into the work' : ''),
-    label: tasks.length ? `${d} of ${tasks.length} tasks done here${avail ? `, ${avail} ready` : ''}.` : '',
+    short: tasks.length ? `${d} of ${tasks.length} tasks` : place.explore ? 'To explore' : (place.id === 'fair' ? 'Routes into the work' : ''),
+    label: tasks.length ? `${d} of ${tasks.length} tasks done here${avail ? `, ${avail} ready` : ''}.` : place.explore ? 'A place to explore.' : '',
     news: avail ? String(avail) : '',
     here: game.save.lastPlace === place.id,
     caseNote: nextCases.length ? 'Your cases continue here: ' + nextCases.map((c) => c.title).join(', ') + '.' : ''

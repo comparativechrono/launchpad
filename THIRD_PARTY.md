@@ -41,6 +41,16 @@ The MIT licence that covers the last two code items:
 | **Recursive** (variable) | SIL Open Font License 1.1, see `assets/fonts/LICENSE-Recursive.txt` | <https://www.recursive.design/>, by way of the course website |
 | **Atkinson Hyperlegible Next** | SIL Open Font License 1.1, see `assets/fonts/LICENSE-AtkinsonHyperlegibleNext.txt` | Braille Institute of America, by way of the course website |
 
+## Map data
+
+| What | Where it is here | Licence | Where it came from |
+|---|---|---|---|
+| Streets, buildings, rivers, parks, railways, trees and names of Cambridge, the Science Park and the Biomedical Campus | `assets/map/cambridge.svg` (the drawing) and `src/world/mapdata.js` (names and where they go), made by `tools/build_map.py` | © OpenStreetMap contributors, [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/); the data in these files stays under the ODbL | [OpenStreetMap](https://www.openstreetmap.org/copyright), by way of BBBike's Cambridge extract (<https://download.bbbike.org/osm/bbbike/Cambridge/>) |
+| The Genome Campus at Hinxton | `HINXTON` in `tools/build_map.py` | Shapes traced by hand from the standard OpenStreetMap map, so credited the same way | <https://www.openstreetmap.org/> |
+
+The credit "Map data © OpenStreetMap contributors" is shown on the map at every zoom, on the map's key and in the
+About box.
+
 ## Facts and figures
 
 Sequences, numbers and medicines in the tasks are the course's, or are cited in the task where they appear: the
@@ -50,5 +60,6 @@ are never drawn with faces.
 
 ## What is ours
 
-Everything else: the map of Cambridge, the rooms and everything in them, the full-length figures built on the
+Everything else: the way the map is drawn (its colours, insets, landmarks and the placing of its names), the rooms
+and everything in them, the full-length figures built on the
 avatar drawings, the tasks, cases and conversations, the sounds (made in the browser as you play) and the code.
