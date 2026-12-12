@@ -11,7 +11,10 @@ notes (`nextgenmed/video-scripts/02-character-sheet.md` and `03-brand-and-assets
   maths red, and ethics violet. Bases are always A green, C blue, G orange, T and U red.
 - **Type.** Recursive for headings and for DNA sequences, Atkinson Hyperlegible Next for reading.
 - **The helix is right-handed** and its strands run in opposite directions: on the title screen, in the
-  models on the benches and on the posters.
+  models on the benches and on the posters. Every model and poster is drawn by one function, so they all agree:
+  the strand in front rises from lower left to upper right, and each rung is a base pair coloured base by base,
+  A with T and G with C. Where you build a strand yourself, each pair's hydrogen bonds (two for A–T, three for
+  G–C) are drawn exactly between its two bases.
 - **The guides have no names.** They are called by their job, as in the course. Patients and families are
   invented and are never drawn with faces: they are coloured figures, with one of five hair styles (short, a bob,
   a bun, long or curly), chosen for each person or left to chance.

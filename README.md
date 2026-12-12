@@ -149,7 +149,9 @@ node tools/check.mjs   # every question, task, case, room, door, lift and person
 
 Then serve the folder and open `http://localhost:8000/tools/selftest.html`. It checks that the words on every
 sign, poster, board and label fit the shape they are written on, then plays every task in the game, choosing the
-right answers, and lists anything that doesn't fit or can't be finished. It doesn't touch your saved game.
+right answers, and lists anything that doesn't fit or can't be finished. On the way it checks that each base pair's
+hydrogen bonds sit exactly between its two bases (three for G and C, two for A and T), and that two sequences being
+compared line up base for base. It doesn't touch your saved game.
 `check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it, and that from
 every way into a room you can walk to every person, thing and door in it, on the same grid the game uses. While you
 work on a room, `http://localhost:8000/?continue&room=lab-pcr` opens it directly (once you have a saved game).

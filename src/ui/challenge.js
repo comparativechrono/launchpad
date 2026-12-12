@@ -7,7 +7,8 @@ import { SUBJECTS, SPECS } from '../data/course.js';
 import { openModal } from './modal.js';
 import { sfx } from '../core/audio.js';
 import { STEP_TYPES } from './challenges/index.js';
-import { guideTitle, portraitFor } from '../data/guides.js';
+import { guideTitle } from '../data/guides.js';
+import { guidePic } from './portrait.js';
 
 export const FIRST_TRY_BONUS = 20;
 export function rewardFor(task) {
@@ -43,7 +44,7 @@ export function runTask(task, { onDone } = {}) {
 
     function brief() {
       body.innerHTML = ''; foot.innerHTML = '';
-      const who = task.guide ? h('img', { class: 'task-who', src: portraitFor(task.guide), alt: '', width: 96, height: 96 }) : null;
+      const who = task.guide ? guidePic(task.guide, 480, { class: 'task-who', width: 96, height: 96 }) : null;
       body.append(h('div', { class: 'task-brief' }, who, h('div', null, ...[].concat(task.brief || []).map((p) => rich('p', p)))));
       if (task.spec && task.spec.length) body.append(h('details', { class: 'task-spec' }, h('summary', null, 'Where this is in your A levels'), specList(task.spec)));
       if (already) body.append(h('p', { class: 'note good' }, 'You have already done this task. You can do it again for practice, but it won\'t earn base pairs twice.'));
@@ -84,7 +85,7 @@ export function runTask(task, { onDone } = {}) {
           h('div', { class: 'done-burst', 'aria-hidden': 'true' }, '+' + fmt(total)),
           h('h3', null, 'Task done'),
           h('p', null, `Your genome grows by ${fmt(bp)} base pairs` + (firstTry ? `, and ${FIRST_TRY_BONUS} more for getting every step right first time.` : '.')),
-          task.after ? h('div', { class: 'task-after' }, task.guide ? h('img', { src: portraitFor(task.guide), alt: '', width: 64, height: 64 }) : null, rich('p', task.after)) : null,
+          task.after ? h('div', { class: 'task-after' }, task.guide ? guidePic(task.guide, 480, { width: 64, height: 64 }) : null, rich('p', task.after)) : null,
           res && res.levelUp ? h('p', { class: 'note career' }, h('b', null, 'You are now a ' + res.levelUp.name + '. '), res.levelUp.fact) : null));
       } else {
         body.append(h('div', { class: 'task-done' }, h('h3', null, 'Practice done'), task.after ? rich('p', task.after) : null));

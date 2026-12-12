@@ -81,6 +81,14 @@ const SOLVERS = {
   async strand(box, st) {
     const COMP = st.rna ? { A: 'U', T: 'A', C: 'G', G: 'C' } : { A: 'T', T: 'A', C: 'G', G: 'C' };
     for (const c of st.template.toUpperCase()) { click(box.querySelector(`.basekey.${COMP[c]}`)); await wait(2); }
+    // every pair's hydrogen bonds sit between its two bases (to the pixel), three for G and C and two for A and T
+    const tops = box.querySelectorAll('.strand-row.top .nt'), bots = box.querySelectorAll('.strand-row.bottom .nt'), hbs = box.querySelectorAll('.strand-row.bonds .hb');
+    const mid = (e) => { const r = e.getBoundingClientRect(); return r.x + r.width / 2; };
+    [...st.template.toUpperCase()].forEach((c, i) => {
+      if (Math.abs(mid(tops[i]) - mid(bots[i])) > 1 || Math.abs(mid(tops[i]) - mid(hbs[i])) > 1) throw new Error(`pair ${i + 1} is out of line: base ${mid(tops[i]).toFixed(1)}, bonds ${mid(hbs[i]).toFixed(1)}, partner ${mid(bots[i]).toFixed(1)}`);
+      const want = st.rna ? 0 : (c === 'G' || c === 'C' ? 3 : 2);
+      if (hbs[i].children.length !== want) throw new Error(`pair ${i + 1} (${c}) shows ${hbs[i].children.length} hydrogen bonds, not ${want}`);
+    });
   },
   async codons(box, st) {
     for (const c of st.mrna.replace(/\s+/g, '').match(/.{3}/g)) {
@@ -92,6 +100,9 @@ const SOLVERS = {
   gel: (box, st) => solveChoice(box, st.ask.options),
   async tap(box, st) {
     const btns = box.querySelectorAll('.tap-row:not(.ref) button.nt');
+    // two sequences to compare: each base sits under its partner
+    const refs = box.querySelectorAll('.tap-row.ref .nt');
+    refs.forEach((e, i) => { const a = e.getBoundingClientRect(), b = btns[i].getBoundingClientRect(); if (Math.abs((a.x + a.width / 2) - (b.x + b.width / 2)) > 1) throw new Error(`base ${i + 1} of the two sequences is out of line`); });
     for (const t of st.targets) { click(btns[t]); await wait(2); }
   },
   async sql(box, st) {

@@ -19,6 +19,37 @@ export const C = {
 };
 const BASES = [C.A, C.Cb, C.G, C.T];
 
+/* A double helix seen side on, with its axis upright, as every model and poster in the game draws it. It is
+   right-handed: the strand in front rises from lower left to upper right (the same sums as the title screen's helix,
+   where x = cx − R·sin a, the angle grows down the page and the strand with cos a > 0 is in front). Each rung is one
+   base pair, coloured base by base so that A always meets T and G always meets C (the bases are the start of the
+   human beta-globin gene), and the back of each strand is drawn behind the rungs, the front over them. */
+const HELIX_SEQ = 'ATGGTGCATCTGACTCCTGAGGAG';
+const PAIR_OF = { A: 'T', T: 'A', G: 'C', C: 'G' };
+const BASE_COL = { A: C.A, C: C.Cb, G: C.G, T: C.T };
+export function helixSvg(cx, top, bottom, R, { turns = 1, rungs = 8, phase = 0.6, strand = 2.2, rung = 2.2, start = 0, balls = 0, core = '' } = {}) {
+  const ang = (y) => ((y - top) / (bottom - top)) * turns * Math.PI * 2 + phase;
+  const xOf = (a, s) => cx - R * Math.sin(a + s * Math.PI), zOf = (a, s) => Math.cos(a + s * Math.PI);
+  const col = [C.red, C.link];
+  const back = [], front = [];
+  const steps = Math.max(8, Math.round((bottom - top) / 3));
+  for (let s = 0; s < 2; s++) for (let k = 0; k < steps; k++) {
+    const y0 = top + (k * (bottom - top)) / steps, y1 = top + ((k + 1) * (bottom - top)) / steps, am = ang((y0 + y1) / 2);
+    const seg = `<line x1="${xOf(ang(y0), s).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${xOf(ang(y1), s).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${col[s]}" stroke-width="${strand}" stroke-linecap="round"`;
+    if (zOf(am, s) < 0) back.push(seg + ' opacity=".45"/>'); else front.push(seg + '/>');
+  }
+  let mid = '';
+  for (let k = 0; k < rungs; k++) {
+    const y = top + ((k + 0.5) * (bottom - top)) / rungs, a = ang(y);
+    const xa = xOf(a, 0), xb = xOf(a, 1), m = (xa + xb) / 2, gap = Math.min(0.8, Math.abs(xb - xa) / 8) * Math.sign(xb - xa);
+    const b = HELIX_SEQ[(start + k) % HELIX_SEQ.length], p = PAIR_OF[b];
+    mid += `<line x1="${xa.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(m - gap).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${BASE_COL[b]}" stroke-width="${rung}"/>` +
+      `<line x1="${(m + gap).toFixed(1)}" y1="${y.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${BASE_COL[p]}" stroke-width="${rung}"/>`;
+    if (balls) mid += circ(xa.toFixed(1), y.toFixed(1), balls, col[0], zOf(a, 0) < 0 ? 'opacity=".6"' : '') + circ(xb.toFixed(1), y.toFixed(1), balls, col[1], zOf(a, 1) < 0 ? 'opacity=".6"' : '');
+  }
+  return back.join('') + core + mid + front.join('');   // core: a stand's rod up the middle, in front of the back strands
+}
+
 const r = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
 const rr = (x, y, w, h, rx, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const circ = (x, y, rad, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fill}" ${extra}/>`;
@@ -90,13 +121,7 @@ const KIT = {
   },
   notebook(x, sy) { return `<g transform="rotate(-8 ${x + 18} ${sy - 4})">${rr(x, sy - 8, 36, 8, 2, '#7a4a2e')}${r(x + 2, sy - 7, 32, 2, '#efe3cc')}</g>`; },
   model(x, sy) { // a right-handed DNA model on a stand
-    let s = rr(x, sy - 6, 34, 6, 2, '#3a4a60') + r(x + 16, sy - 70, 2, 64, '#5f7590');
-    for (let i = 0; i < 8; i++) {
-      const y = sy - 12 - i * 7.5, a = i * 0.8, dx = Math.sin(a) * 12;
-      s += `<line x1="${x + 17 - dx}" y1="${y}" x2="${x + 17 + dx}" y2="${y}" stroke="${BASES[i % 4]}" stroke-width="2.5"/>`;
-      s += circ(x + 17 - dx, y, 2.6, C.red) + circ(x + 17 + dx, y, 2.6, C.link);
-    }
-    return s;
+    return rr(x, sy - 6, 34, 6, 2, '#3a4a60') + helixSvg(x + 17, sy - 68, sy - 10, 12, { turns: 1, rungs: 8, strand: 2.2, rung: 2.2, balls: 2, core: r(x + 16, sy - 70, 2, 64, '#5f7590') });
   }
 };
 
@@ -293,12 +318,8 @@ export const FURN = {
   },
   bigmodel() { // a tall model of the double helix, in rods and coloured plates, turning to the right
     const w = 70, d = 50, H = 30, A = 170;
-    let t = shadowUnder(w, d, H) + box(w, d, H, '#3a4a60', '#2c3a52') + r(w / 2 - 2, -160, 4, 170, '#7d93ab');
-    for (let i = 0; i < 18; i++) {
-      const y = 16 - i * 9.5, a = i * 0.62, dx = Math.sin(a) * 24, front = Math.cos(a) > 0;
-      t += `<line x1="${w / 2 - dx}" y1="${y}" x2="${w / 2 + dx}" y2="${y}" stroke="${BASES[i % 4]}" stroke-width="${front ? 5 : 3.5}" stroke-linecap="round" opacity="${front ? 1 : 0.7}"/>`;
-      t += circ(w / 2 - dx, y, 3, '#c8102e') + circ(w / 2 + dx, y, 3, '#0b5fa5');
-    }
+    const t = shadowUnder(w, d, H) + box(w, d, H, '#3a4a60', '#2c3a52') +
+      helixSvg(w / 2, -152, 14, 24, { turns: 1.7, rungs: 18, strand: 4, rung: 4.5, balls: 3.2, core: r(w / 2 - 2, -160, 4, 170, '#7d93ab') });
     return { w, d, H, A, svg: t };
   },
   monolith({ lines = ['CAMBRIDGE', 'RULES', '1848'] } = {}) { // a granite stone with carved words
@@ -498,7 +519,7 @@ const WALL_ITEMS = {
     const title = it.title ? wrapText(it.title, 9, w - 10) : null, more = title && title.lines.length > 1 ? 11 : 0;
     let s = rr(x, y, w, hh + more, 3, '#ffffff', 'stroke="#d3dfeb" stroke-width="2"');
     const k = it.kind || 'helix';
-    if (k === 'helix') { for (let i = 0; i < (it.title ? 8 : 9); i++) { const yy = y + 12 + i * (it.title ? 7.6 : 8.5), a = i * 0.75, dx = Math.sin(a) * 16; s += `<line x1="${x + w / 2 + dx}" y1="${yy}" x2="${x + w / 2 - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2.5"/>` + circ(x + w / 2 + dx, yy, 2.5, C.red) + circ(x + w / 2 - dx, yy, 2.5, C.link); } }
+    if (k === 'helix') s += helixSvg(x + w / 2, y + 9, y + (it.title ? 70 : 84), 16, { turns: 1, rungs: it.title ? 8 : 9, strand: 2.2, rung: 2.4, balls: 2.2 });
     else if (k === 'cell') { const cy = y + (title ? hh / 2 - 6 : hh / 2), ry = hh * (title ? 0.3 : 0.36); s += ell(x + w / 2, cy, w * 0.38, ry, '#e2f3e7', 'stroke="#17803a" stroke-width="2"') + circ(x + w / 2, cy, 11, '#9cd3ad'); }
     else if (k === 'codons') { for (let i = 0; i < 4; i++) s += `<path d="M${x + w / 2} ${y + hh / 2} L ${x + w / 2 + 26 * Math.cos(i * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin(i * Math.PI / 2)} A 26 26 0 0 1 ${x + w / 2 + 26 * Math.cos((i + 1) * Math.PI / 2)} ${y + hh / 2 + 26 * Math.sin((i + 1) * Math.PI / 2)} Z" fill="${BASES[i]}"/>`; s += circ(x + w / 2, y + hh / 2, 10, '#fff'); }
     else if (k === 'chart') s += `<path d="M${x + 10} ${y + hh - 14} H ${x + w - 8} M${x + 10} ${y + hh - 14} V ${y + 12}" stroke="${C.ink}" stroke-width="2"/><path d="M${x + 12} ${y + hh - 18} Q ${x + w / 2} ${y + hh - 22} ${x + w - 12} ${y + 16}" fill="none" stroke="${C.red}" stroke-width="3"/>`;
@@ -517,7 +538,7 @@ const WALL_ITEMS = {
     const w = it.w || 220, hh = it.h || 96, y = it.y || 24;
     let s = rr(it.x - 5, y - 5, w + 10, hh + 10, 4, C.steelD) + r(it.x, y, w, hh, '#ffffff');
     (it.lines || []).forEach((l, i) => { s += boxText(l.replace(/^ +/, (m) => '\u00a0'.repeat(m.length)), [it.x, y + 8 + i * 19, it.x + w - (it.helix ? 50 : 0), y + 27 + i * 19], { size: 14, min: 9, fill: [C.Cb, C.red, C.A, C.ink][i % 4], align: 'start', pad: 12, weight: 600, baseline: y + 22 + i * 19 }); });
-    if (it.helix) for (let i = 0; i < 7; i++) { const yy = y + 14 + i * 11, dx = Math.sin(i * 0.8) * 14, xx = it.x + w - 40; s += `<line x1="${xx + dx}" y1="${yy}" x2="${xx - dx}" y2="${yy}" stroke="${BASES[i % 4]}" stroke-width="2"/>`; }
+    if (it.helix) s += helixSvg(it.x + w - 40, y + 10, y + 86, 14, { turns: 0.9, rungs: 7, strand: 2, rung: 2 });
     return s + r(it.x + 10, y + hh + 2, w - 20, 5, '#b9c6d6');
   },
   notice(it) {

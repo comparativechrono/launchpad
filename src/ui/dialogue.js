@@ -80,8 +80,13 @@ export function createDialogue(host) {
     if (state && state.onClose) state.onClose();
     state = { lines: (lines && lines.length) ? lines : [''], i: 0, choices: ch, onClose };
     portrait.innerHTML = '';
-    if (speaker.img) portrait.append(h('img', { src: speaker.img, alt: '', width: 120, height: 120 }));
-    else if (speaker.svg) portrait.innerHTML = speaker.svg;
+    if (speaker.img) {
+      const im = h('img', { src: speaker.img, alt: '', width: 120, height: 120, decoding: 'async' });
+      // if the picture can't be loaded, draw the face instead
+      if (speaker.svg) im.addEventListener('error', () => { if (portrait.contains(im)) portrait.innerHTML = speaker.svg; }, { once: true });
+      portrait.append(im);
+    } else if (speaker.svg) portrait.innerHTML = speaker.svg;
+    document.body.classList.add('in-talk');   // messages move up out of the way while someone is talking
     portrait.classList.toggle('none', !speaker.img && !speaker.svg);
     name.innerHTML = ''; put(name, h('b', null, speaker.name), speaker.sub ? h('span', null, speaker.sub) : null);
     box.hidden = false; box.classList.remove('out');
@@ -98,6 +103,7 @@ export function createDialogue(host) {
     if (!state) return;
     const s = state; state = null;
     box.hidden = true;
+    document.body.classList.remove('in-talk');
     if (s.onClose) s.onClose();
   }
   return { open, say, close, isOpen: () => !!state, refreshChoices: () => { if (state && !state.typing && state.i === state.lines.length - 1) showChoices(); } };

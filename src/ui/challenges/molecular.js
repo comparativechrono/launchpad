@@ -34,7 +34,9 @@ function strand(step, api) {
   function draw() {
     top.innerHTML = [...tpl].map((c) => `<span class="nt ${c}">${c}</span>`).join('');
     bot.innerHTML = want.map((c, i) => (i < pos ? `<span class="nt ${c}">${c}</span>` : `<span class="nt empty${i === pos ? ' cur' : ''}">·</span>`)).join('');
-    bonds.innerHTML = [...tpl].map((c, i) => `<span class="hb">${i < pos ? (rna ? '' : (c === 'G' || c === 'C' ? '┆┆┆' : '┆┆')) : ''}</span>`).join('');
+    // the hydrogen bonds of each finished pair, drawn as dashed lines in a box the same width as a base, so that they
+    // line up with their pair: three between G and C, two between A and T (none for mRNA, which doesn't stay paired)
+    bonds.innerHTML = [...tpl].map((c, i) => `<span class="hb">${i < pos && !rna ? '<i></i>'.repeat(c === 'G' || c === 'C' ? 3 : 2) : ''}</span>`).join('');
     const done = want.slice(0, pos);
     if (!rna) { const n3 = done.filter((c) => c === 'G' || c === 'C').length, n2 = done.length - n3; hb.textContent = `Hydrogen bonds so far: ${n2 * 2 + n3 * 3} (${n2} A–T pairs with two, ${n3} G–C pairs with three).`; }
     else hb.textContent = `${pos} of ${n} bases copied.`;
@@ -108,15 +110,17 @@ export function codonTable() {
 /** A gel: lanes with bands placed by size (on a log scale, as on a real gel), then a question about it. */
 export function gelSvg({ ladder = [1000, 750, 500, 300, 200, 100], lanes = [] }) {
   const all = [{ label: 'Ladder', bands: ladder, ladder: true }, ...lanes];
-  const W = 70 + all.length * 64, Hh = 260;
+  const W = 84 + all.length * 64, Hh = 260;
   const y = (bp) => 40 + (Math.log10(1100) - Math.log10(bp)) / (Math.log10(1100) - Math.log10(80)) * (Hh - 70);
-  let s = `<svg viewBox="0 0 ${W} ${Hh + 40}" class="gel" role="img" aria-label="A gel with ${all.length} lanes"><rect x="20" y="16" width="${W - 30}" height="${Hh - 10}" rx="8" fill="#1b2a49"/>`;
-  s += `<text x="${W - 14}" y="${Hh + 6}" font-size="11" fill="#13223b" text-anchor="end">+ electrode</text><text x="${W - 14}" y="14" font-size="11" fill="#13223b" text-anchor="end">− electrode</text>`;
+  // the gel runs from the negative electrode (top, by the wells) to the positive one (bottom): DNA is negatively
+  // charged, so it moves down, the small pieces furthest; the ladder's sizes are written beside it
+  let s = `<svg viewBox="0 0 ${W} ${Hh + 56}" class="gel" role="img" aria-label="A gel with ${all.length} lanes"><rect x="20" y="16" width="${W - 30}" height="${Hh - 10}" rx="8" fill="#1b2a49"/>`;
+  s += `<text x="${W - 14}" y="12" font-size="11" fill="#13223b" text-anchor="end">− electrode</text><text x="${W - 14}" y="${Hh + 20}" font-size="11" fill="#13223b" text-anchor="end">+ electrode</text>`;
   all.forEach((lane, i) => {
-    const x = 48 + i * 64;
+    const x = 62 + i * 64;
     s += `<rect x="${x}" y="26" width="40" height="8" rx="2" fill="#0e1a2e"/>`;
     for (const bp of lane.bands) s += `<rect x="${x}" y="${y(bp) - 3}" width="40" height="6" rx="2" fill="#65c9ff" opacity="${lane.ladder ? 0.7 : 0.95}"/>` + (lane.ladder ? `<text x="${x - 4}" y="${y(bp) + 4}" font-size="10" fill="#b9c6d8" text-anchor="end">${bp}</text>` : '');
-    s += `<text x="${x + 20}" y="${Hh + 26}" font-size="12" font-weight="700" fill="#13223b" text-anchor="middle">${lane.label}</text>`;
+    s += `<text x="${x + 20}" y="${Hh + 42}" font-size="12" font-weight="700" fill="#13223b" text-anchor="middle">${lane.label}</text>`;
   });
   return s + '</svg>';
 }
@@ -134,7 +138,9 @@ function tap(step, api) {
   const wrap = h('div', { class: 'tapseq' });
   if (step.ref) wrap.append(h('div', { class: 'tap-label' }, step.refLabel || 'Reference'), rich('div', [...step.ref].map((c) => `<span class="nt ${c}">${c}</span>`).join(''), { class: 'tap-row ref seq' }));
   if (step.ref) wrap.append(h('div', { class: 'tap-label' }, step.seqLabel || 'Patient'));
-  const row = h('div', { class: 'tap-row seq', role: 'group', 'aria-label': 'The sequence: choose a base' });
+  // one sequence on its own wraps onto more lines, so that every base is in view; two sequences to compare stay on
+  // one line each, so that each base sits under its partner, and scroll sideways together if they are too long
+  const row = h('div', { class: 'tap-row seq' + (step.ref ? '' : ' wrap'), role: 'group', 'aria-label': 'The sequence: choose a base' });
   [...seq].forEach((c, i) => row.append(h('button', { type: 'button', class: 'nt ' + c, 'aria-label': `Base ${i + 1}: ${c}`, onclick: () => hit(i) }, c)));
   wrap.append(row);
   const count = h('p', { class: 'readout' });
@@ -155,8 +161,10 @@ function tap(step, api) {
       v.className = 'verdict no'; v.textContent = step.missText || 'Not there. Look again.';
     }
   }
-  api.el.append(rich('div', step.text, { class: 'q-text' }), wrap, count, v);
+  const more = h('p', { class: 'small muted', hidden: true }, 'Scroll sideways to see the whole sequence.');
+  api.el.append(rich('div', step.text, { class: 'q-text' }), wrap, more, count, v);
   upd();
+  requestAnimationFrame(() => { more.hidden = wrap.scrollWidth <= wrap.clientWidth + 1; });
 }
 
 export const MOLECULAR_STEPS = { strand, codons, gel, tap };

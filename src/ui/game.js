@@ -18,6 +18,7 @@ import { runTask, rewardFor, chips } from './challenge.js';
 import { openModal, toast, modalOpen } from './modal.js';
 import { openSettings } from './settings.js';
 import { portraitSvg } from '../avatar/avatar.js';
+import { guideSvg, preloadGuides } from './portrait.js';
 import { openCareer } from './career.js';
 import { quizWidget, resultCards } from './quiz.js';
 
@@ -99,6 +100,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     const def = Object.assign({}, ROOMS[id]);
     // some places change once you have helped there: the punt jam clears
     if (def.cleared && game.isDone(def.cleared.when)) Object.assign(def, def.cleared);
+    preloadGuides(def.people);
     if (spawnAt) def.spawnAt = spawnAt;
     if (zoom) def.zoom = zoom;   // ?continue&room=<id>&zoom=0.6, for looking at a whole room when testing
     stage.classList.add('stage-room');
@@ -176,7 +178,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     const g = def.guide, L = guideLines(g), first = !s.met[g];
     game.meet(g);
     const lines = first ? [...L.intro, L.offer] : [pick(L.hello)];
-    dialogue.open({ speaker: { name: guideTitle(g), sub: placeById[GUIDE_HOME[g].place] ? '' : '', img: portraitFor(g) }, lines, choices: () => guideChoices(g), onClose: () => { done(); room && room.refresh(); } });
+    dialogue.open({ speaker: { name: guideTitle(g), img: portraitFor(g), svg: guideSvg(g) }, lines, choices: () => guideChoices(g), onClose: () => { done(); room && room.refresh(); } });
   }
   function guideChoices(g) {
     const L = guideLines(g), out = [];
