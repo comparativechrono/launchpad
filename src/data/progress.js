@@ -88,7 +88,12 @@ export function placeStatus(place) {
     label: place.explore ? (avail ? 'A place to explore, where one of your cases continues.' : 'A place to explore.') : tasks.length ? `${d} of ${tasks.length} tasks done here${avail ? `, ${avail} ready` : ''}.` : '',
     news: avail ? String(avail) : '',
     here: game.save.lastPlace === place.id,
-    caseNote: nextCases.length ? 'Your cases continue here: ' + nextCases.map((c) => c.title).join(', ') + '.' : ''
+    caseNote: nextCases.length ? 'Your cases continue here: ' + nextCases.map((c) => c.title).join(', ') + '.' : '',
+    // a place to explore has no tasks of its own, but cases pass through it: each step here, and how far you are with it
+    caseSteps: place.explore ? tasks.filter((t) => t.case).map((t) => {
+      const c = CASES.find((k) => k.id === t.case);
+      return { id: t.id, title: t.title, caseTitle: c ? c.title : '', colour: c ? c.colour : '', state: done(t.id) ? 'done' : available(t) ? 'ready' : 'later' };
+    }) : []
   };
   return st;
 }

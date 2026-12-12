@@ -159,7 +159,7 @@ export function mountRoom(container, room, ctx) {
     let svg, name, aria;
     if (isPlayer) { svg = fullSvg(ctx.player.look, { label: 'You' }); name = ctx.player.name; }
     else if (def.guide) { svg = fullSvg(GUIDE_LOOKS[def.guide], { gloves: !!def.gloves }); name = ctx.guideTitle(def.guide); aria = `${name}. Press Enter to go and talk.`; }
-    else { const col = EXTRA_PALETTE[(def.colour ?? actors.length) % EXTRA_PALETTE.length]; svg = extraSvg(col, !!def.coat, def.hair || '#44546f', def.seed || actors.length + 3); name = def.label || ''; aria = def.lines ? `${name}. Press Enter to go and talk.` : null; }
+    else { const col = EXTRA_PALETTE[(def.colour ?? actors.length) % EXTRA_PALETTE.length]; svg = extraSvg(col, !!def.coat, def.hair || '#44546f', def.seed || actors.length + 3, def.hairStyle); name = def.label || ''; aria = def.lines ? `${name}. Press Enter to go and talk.` : null; }
     const el = h('div', { class: 'spr actor' + (isPlayer ? ' player' : '') + (def && def.guide ? ' guide' : '') + (def && !def.guide && !isPlayer ? ' extra' : '') });
     el.innerHTML = '<div class="shadow"></div><div class="body">' + svg + '</div>';
     const bubble = h('span', { class: 'bubble', hidden: true, 'aria-hidden': 'true' });

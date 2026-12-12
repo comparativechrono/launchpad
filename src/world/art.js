@@ -735,22 +735,34 @@ export function wallSprite(wl, room) {
 }
 
 /* ---------- people who are not guides ---------- */
-/** A simple figure with no face, as the course draws patients, visitors and other staff. */
-export function extraSvg(col, coat = false, hair = '#44546f', seed = 1) {
+/** A simple figure with no face, as the course draws patients, visitors and other staff. The hair is one of a few
+    styles: short, a bob, a bun, long, or curly; a room can choose one for each person, or leave it to chance. */
+export const HAIR_STYLES = ['short', 'bob', 'bun', 'long', 'curly'];
+export function extraSvg(col, coat = false, hair = '#44546f', seed = 1, style = null) {
   const R = rng(seed * 97 + 11);
   const skin = ['#f3d2b8', '#e0a372', '#c68642', '#8d5524', '#6c4f34'][Math.floor(R() * 5)];
-  const style = Math.floor(R() * 3);
-  const hairPath = style === 0 ? '<path d="M128 112 q 52 -70 104 0 q -52 -26 -104 0 z" fill="HAIR"/>'
-    : style === 1 ? '<path d="M126 120 q 54 -86 108 0 v 70 q -10 10 -16 0 v -56 q -38 -24 -76 0 v 56 q -6 10 -16 0 z" fill="HAIR"/>'
-      : '<circle cx="180" cy="76" r="22" fill="HAIR"/><path d="M128 112 q 52 -64 104 0 q -52 -22 -104 0 z" fill="HAIR"/>';
+  const hs = HAIR_STYLES.includes(style) ? style : HAIR_STYLES[Math.floor(R() * HAIR_STYLES.length)];
+  const cap = '<path d="M128 112 q 52 -70 104 0 q -52 -26 -104 0 z" fill="HAIR"/>';
+  // behind the body: long hair falling down the back, or a halo of curls behind the head
+  const back = hs === 'long' ? '<path d="M110 150 Q 108 58 180 56 Q 252 58 250 150 L 256 300 Q 216 314 180 300 Q 144 314 104 300 Z" fill="HAIR"/>' : '';
+  const halo = hs === 'curly' ? '<ellipse cx="180" cy="126" rx="84" ry="78" fill="HAIR"/>' : '';
+  // in front of the head
+  const front = hs === 'short' ? cap
+    : hs === 'bob' ? '<path d="M126 120 q 54 -86 108 0 v 70 q -10 10 -16 0 v -56 q -38 -24 -76 0 v 56 q -6 10 -16 0 z" fill="HAIR"/>'
+      : hs === 'bun' ? '<circle cx="180" cy="76" r="22" fill="HAIR"/><path d="M128 112 q 52 -64 104 0 q -52 -22 -104 0 z" fill="HAIR"/>'
+        : hs === 'long' ? '<path d="M120 140 Q 124 62 180 60 Q 236 62 240 140 Q 214 98 180 96 Q 146 98 120 140 Z" fill="HAIR"/>' +
+          '<path d="M122 128 Q 106 222 116 320 Q 131 332 146 320 Q 136 232 146 148 Z" fill="HAIR"/><path d="M238 128 Q 254 222 244 320 Q 229 332 214 320 Q 224 232 214 148 Z" fill="HAIR"/>'
+          : '<path d="M118 138 Q 120 62 180 60 Q 240 62 242 138 Q 216 104 180 102 Q 144 104 118 138 Z" fill="HAIR"/>';
   const body = coat ? '#f4f6f9' : col[0];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540" class="av av-full extra" aria-hidden="true"><g class="av-body">` +
     `<g class="av-legs"><g class="av-leg av-leg-l" style="transform-origin:160px 362px"><rect x="146" y="350" width="28" height="140" rx="13" fill="${col[1]}"/><path d="M136 492 q0 -15 16 -15 h14 q16 0 16 15 v7 h-46z" fill="#2c3142"/></g>` +
     `<g class="av-leg av-leg-r" style="transform-origin:200px 362px"><rect x="186" y="350" width="28" height="140" rx="13" fill="${col[1]}"/><path d="M184 492 q0 -15 16 -15 h14 q16 0 16 15 v7 h-46z" fill="#2c3142"/></g></g>` +
+    back.replace(/HAIR/g, hair) +
     `<g class="av-arm av-arm-l" style="transform-origin:102px 292px"><path d="M102 286 C 80 300 74 340 76 384 L 98 386 C 98 352 104 322 118 306 Z" fill="${body}"/><circle cx="87" cy="394" r="16" fill="${skin}"/></g>` +
     `<g class="av-arm av-arm-r" style="transform-origin:258px 292px"><path d="M258 286 C 280 300 286 340 284 384 L 262 386 C 262 352 256 322 242 306 Z" fill="${body}"/><circle cx="273" cy="394" r="16" fill="${skin}"/></g>` +
     `<path d="M96 300 Q 180 236 264 300 L 270 ${coat ? 430 : 372} Q 180 ${coat ? 444 : 386} 90 ${coat ? 430 : 372} Z" fill="${body}"/>` +
     (coat ? '<path d="M176 290 h8 v150 h-8z" fill="#e3e9f0"/>' : '') +
+    halo.replace(/HAIR/g, hair) +
     `<rect x="160" y="210" width="40" height="44" fill="${skin}"/><ellipse cx="180" cy="150" rx="62" ry="72" fill="${skin}"/>` +
-    hairPath.replace(/HAIR/g, hair) + '</g></svg>';
+    front.replace(/HAIR/g, hair) + '</g></svg>';
 }

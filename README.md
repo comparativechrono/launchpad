@@ -103,7 +103,8 @@ step is either a question from the course, `{ q: 'm5-mrna' }`, or one of the ste
 its guide.
 
 **A room** lives in `src/data/rooms.js`: its size, floor and walls, wall decorations, furniture, people (with the
-points they walk between), things you can look at, and its doors. A door can be in the near wall, the back wall
+points they walk between, and for anyone who isn't a guide, a `hairStyle` of short, bob, bun, long or curly if you
+don't want it left to chance), things you can look at, and its doors. A door can be in the near wall, the back wall
 (`side: 'back'`) or a side wall (`side: 'left'` or `'right'`, with a `y` and a height). Water can only be crossed on a
 deck: a bridge, a boardwalk, or a punt marked `deck: true`. A building on several floors has a lift: `LIFTS`, at the
 end of the file, lists its floors from the bottom up, and each floor has lift doors on the wall and a door

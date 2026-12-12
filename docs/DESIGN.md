@@ -13,7 +13,8 @@ notes (`nextgenmed/video-scripts/02-character-sheet.md` and `03-brand-and-assets
 - **The helix is right-handed** and its strands run in opposite directions: on the title screen, in the
   models on the benches and on the posters.
 - **The guides have no names.** They are called by their job, as in the course. Patients and families are
-  invented and are never drawn with faces: they are coloured figures.
+  invented and are never drawn with faces: they are coloured figures, with one of five hair styles (short, a bob,
+  a bun, long or curly), chosen for each person or left to chance.
 - **Labs look like genomics labs.** Gloves at the bench, never at a desk; no lab coats in the clinic; sequencers
   are plain grey-blue boxes with a screen and a drawer; no Petri dishes or bubbling flasks in a genomics lab.
 - **No logos** except Launchpad's and the department's, which is shown white on the dark title screen with clear

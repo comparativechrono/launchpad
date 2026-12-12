@@ -294,6 +294,11 @@
 .card-people li { display: flex; gap: .6rem; align-items: center; }
 .card-people li > span { display: flex; flex-direction: column; line-height: 1.25; }
 .card-go { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin: .8rem 0 0; }
+.card-steps { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .45rem; }
+.card-steps li { display: flex; gap: .55rem; align-items: flex-start; }
+.card-steps li > span { display: flex; flex-direction: column; line-height: 1.25; }
+.card-steps .case-dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; margin-top: .25rem; }
+.card-steps li.ready .small { font-weight: 700; color: var(--ink); }
 @keyframes tipaway { to { opacity: 0; visibility: hidden; } }
 .map-tip { animation: tipaway .6s ease 8s forwards; position: absolute; left: 50%; transform: translateX(-50%); top: .6rem; margin: 0; background: rgba(251,253,255,.92); border: 1px solid var(--line); padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; color: var(--ink-2); pointer-events: none; z-index: 4; max-width: calc(100% - 8rem); text-align: center; }
 @media (max-width: 600px) { .map-tip { display: none; } }

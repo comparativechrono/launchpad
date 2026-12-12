@@ -264,14 +264,14 @@ export const ROOMS = {
       { t: 'parkbench', x: 1300, y: 1120 }, { t: 'parkbench', x: 1676, y: 680 }, { t: 'parkbench', x: 480, y: 760 }, { t: 'parkbench', x: 1960, y: 1000 }
     ],
     people: [
-      { label: 'A student guide', path: [[560, 640], [880, 1000]], colour: 2, seed: 281, pause: [4000, 7000], lines: ['Welcome to Newnham! The college began in 1871 with five students in a rented house on Regent Street. Old Hall, by the Pfeiffer Arch, was its first building here, in 1875.',
+      { label: 'A student guide', hairStyle: 'long', path: [[560, 640], [880, 1000]], colour: 2, seed: 281, pause: [4000, 7000], lines: ['Welcome to Newnham! The college began in 1871 with five students in a rented house on Regent Street. Old Hall, by the Pfeiffer Arch, was its first building here, in 1875.',
         'Women studied here and sat the same exams as men for decades before the University would give them degrees. That only changed in 1948.',
         'Today\'s exhibition is about our scientists, and there\'s a timeline to put in order. The archivist has the original reports in the library: in through the corridor by Clough Hall.'] },
-      { label: 'A student', path: [[300, 1040]], colour: 7, seed: 283, lines: ['I\'m reading Natural Sciences, like Rosalind Franklin did. She came here in 1938 to study chemistry, and there\'s a college building named after her now.'] },
-      { label: 'A gardener', path: [[2200, 540], [2480, 560]], colour: 0, seed: 285, lines: ['White roses, with white foxgloves among them in June: the first thing you see as you come through the arch.', 'The college began planning this garden in 1892. There was an orchard, and for a while the college kept pigs and chickens too.'] },
-      { label: 'A fellow of the college', path: [[2480, 392]], colour: 1, seed: 289, lines: ['That\'s the Pfeiffer Arch, finished in 1893. It was the college\'s main entrance until 1949; now most people come in from Sidgwick Avenue.', 'Through it is Newnham Walk, and the way back into town.'] },
-      { label: 'A student, reading', path: [[1600, 1060]], colour: 4, seed: 291 }, { label: 'A student, reading', path: [[1700, 1050]], colour: 6, seed: 293 },
-      { label: 'A visitor', path: [[820, 620], [1300, 700], [1900, 640]], colour: 5, seed: 287, speed: 85 }
+      { label: 'A student', hairStyle: 'curly', path: [[300, 1040]], colour: 7, seed: 283, lines: ['I\'m reading Natural Sciences, like Rosalind Franklin did. She came here in 1938 to study chemistry, and there\'s a college building named after her now.'] },
+      { label: 'A gardener', hairStyle: 'short', path: [[2200, 540], [2480, 560]], colour: 0, seed: 285, lines: ['White roses, with white foxgloves among them in June: the first thing you see as you come through the arch.', 'The college began planning this garden in 1892. There was an orchard, and for a while the college kept pigs and chickens too.'] },
+      { label: 'A fellow of the college', hairStyle: 'bob', path: [[2480, 392]], colour: 1, seed: 289, lines: ['That\'s the Pfeiffer Arch, finished in 1893. It was the college\'s main entrance until 1949; now most people come in from Sidgwick Avenue.', 'Through it is Newnham Walk, and the way back into town.'] },
+      { label: 'A student, reading', hairStyle: 'long', path: [[1600, 1060]], colour: 4, seed: 291 }, { label: 'A student, reading', hairStyle: 'bun', path: [[1700, 1050]], colour: 6, seed: 293 },
+      { label: 'A visitor', hairStyle: 'long', path: [[820, 620], [1300, 700], [1900, 640]], colour: 5, seed: 287, speed: 85 }
     ],
     objects: [
       { id: 'saunders', x: 265, y: 466, label: 'The Edith Saunders board', lines: ['Edith Saunders came to Newnham in 1884 on a scholarship from Birmingham. In 1888 her exam results reached the level of a first-class degree, but as a woman she could not be given one.',
@@ -306,10 +306,10 @@ export const ROOMS = {
       { t: 'boardstand', x: 1500, y: 380, w: 170, lines: ['The corridor', 'joins the halls,', 'rain or shine'] }
     ],
     people: [
-      { label: 'A student', path: [[200, 300], [3400, 320]], colour: 3, seed: 401, speed: 120 },
-      { label: 'A student', path: [[3300, 420], [600, 430]], colour: 6, seed: 403, speed: 110 },
-      { label: 'A fellow of the college', path: [[2300, 380], [2900, 400]], colour: 1, seed: 405, lines: ['They say this is one of the longest corridors in Europe. It certainly feels like it when you\'re late for supper.'] },
-      { label: 'A student with a cello', path: [[1250, 300]], colour: 0, seed: 407 }
+      { label: 'A student', hairStyle: 'long', path: [[200, 300], [3400, 320]], colour: 3, seed: 401, speed: 120 },
+      { label: 'A student', hairStyle: 'bob', path: [[3300, 420], [600, 430]], colour: 6, seed: 403, speed: 110 },
+      { label: 'A fellow of the college', hairStyle: 'bun', path: [[2300, 380], [2900, 400]], colour: 1, seed: 405, lines: ['They say this is one of the longest corridors in Europe. It certainly feels like it when you\'re late for supper.'] },
+      { label: 'A student with a cello', hairStyle: 'long', path: [[1250, 300]], colour: 0, seed: 407 }
     ],
     objects: [
       { id: 'corridor-board', x: 1585, y: 376, label: 'The corridor board', lines: ['Basil Champneys\' corridor runs through the halls, so students could walk from one to the next without going out in the rain. Anne Clough, the first principal, wanted it for the light and the views of the garden.',
@@ -335,10 +335,10 @@ export const ROOMS = {
       { t: 'plant', x: 40, y: 790, big: true }, { t: 'plant', x: 1720, y: 790, big: true }
     ],
     people: [
-      { label: 'The college archivist', path: [[760, 700], [1040, 720]], colour: 2, seed: 411, pause: [3000, 6000], lines: ['Welcome to the Yates Thompson Library, built in the 1890s and given by Henry Yates Thompson, a great collector of old books and manuscripts. Look up: thirteen of the panels on the ceiling carry the marks of early printers.',
+      { label: 'The college archivist', hairStyle: 'bob', path: [[760, 700], [1040, 720]], colour: 2, seed: 411, pause: [3000, 6000], lines: ['Welcome to the Yates Thompson Library, built in the 1890s and given by Henry Yates Thompson, a great collector of old books and manuscripts. Look up: thirteen of the panels on the ceiling carry the marks of early printers.',
         'The archives keep the college\'s records from its very beginning. In the case today: the 1902 report to the Royal Society\'s Evolution Committee, by W. Bateson and Miss E. R. Saunders, "Lecturer, Newnham College".'] },
-      { label: 'A librarian', path: [[1600, 520], [1620, 760]], colour: 5, seed: 413 },
-      { label: 'A student, reading', path: [[360, 420]], colour: 7, seed: 415 }, { label: 'A student, reading', path: [[1440, 560]], colour: 3, seed: 417 }
+      { label: 'A librarian', hairStyle: 'short', path: [[1600, 520], [1620, 760]], colour: 5, seed: 413 },
+      { label: 'A student, reading', hairStyle: 'long', path: [[360, 420]], colour: 7, seed: 415 }, { label: 'A student, reading', hairStyle: 'curly', path: [[1440, 560]], colour: 3, seed: 417 }
     ],
     objects: [
       { id: 'report-1902', x: 905, y: 548, label: 'The 1902 report', lines: ['Reports to the Evolution Committee of the Royal Society, Report I: experiments by W. Bateson and Miss E. R. Saunders, presented in December 1901 and printed in 1902.',
@@ -361,9 +361,9 @@ export const ROOMS = {
       { t: 'plant', x: 40, y: 790, big: true }, { t: 'plant', x: 1920, y: 790, big: true }
     ],
     people: [
-      { label: 'A member of the kitchen staff', path: [[1000, 620], [1000, 800], [300, 820], [1700, 820]], colour: 4, seed: 421, lines: ['Lunch is at half past twelve. The soup today is leek and potato, and there\'s a cake for someone\'s birthday.'] },
-      { label: 'A student', path: [[930, 440]], colour: 2, seed: 423 }, { label: 'A student', path: [[1060, 610]], colour: 6, seed: 425 }, { label: 'A student', path: [[120, 640]], colour: 0, seed: 427 },
-      { label: 'A fellow of the college', path: [[640, 420], [1360, 430]], colour: 1, seed: 429 }
+      { label: 'A member of the kitchen staff', hairStyle: 'bun', path: [[1000, 620], [1000, 800], [300, 820], [1700, 820]], colour: 4, seed: 421, lines: ['Lunch is at half past twelve. The soup today is leek and potato, and there\'s a cake for someone\'s birthday.'] },
+      { label: 'A student', hairStyle: 'long', path: [[930, 440]], colour: 2, seed: 423 }, { label: 'A student', hairStyle: 'curly', path: [[1060, 610]], colour: 6, seed: 425 }, { label: 'A student', hairStyle: 'long', path: [[120, 640]], colour: 0, seed: 427 },
+      { label: 'A fellow of the college', hairStyle: 'short', path: [[640, 420], [1360, 430]], colour: 1, seed: 429 }
     ],
     objects: [
       { id: 'clough-hall', x: 1000, y: 296, label: 'Clough Hall', lines: ['Clough Hall, the dining hall, built in the 1880s by Basil Champneys and named after Anne Jemima Clough, Newnham\'s first principal.'] }

@@ -14,7 +14,7 @@ import { GUIDE_HOME } from '../src/data/guides.js';
 import { ACTIVITIES } from '../src/data/activities.js';
 import { LANDMARKS } from '../src/data/landmarks.js';
 import { FRAMES } from '../src/world/mapdata.js';
-import { FURN, furniture, roomBackground } from '../src/world/art.js';
+import { FURN, furniture, roomBackground, HAIR_STYLES } from '../src/world/art.js';
 import { STEP_TYPES_LIST } from './step-types.mjs';
 
 const problems = [];
@@ -139,6 +139,7 @@ for (const [rid, r0] of Object.entries(ROOMS)) {
       const f = furniture(it);
       if (it.x < 0 || it.x + f.w > r.w || it.y + f.d > r.h) bad(`${rid}${tag}: ${it.t} at ${it.x},${it.y} sticks out of the room`);
     }
+    for (const p of r.people || []) if (p.hairStyle && !HAIR_STYLES.includes(p.hairStyle)) bad(`${rid}${tag}: ${p.label} has an unknown hair style, ${p.hairStyle}`);
     for (const p of r.people || []) for (const [x, y] of p.path) {
       const b = inBlock(x, y), who = p.guide || p.label;
       // people marked aboard are meant to be in something: a punt on the river

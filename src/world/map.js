@@ -98,7 +98,7 @@ export function mountMap(container, ctx) {
       const discs = h('span', { class: 'pin-discs' }, ...place.guides.slice(0, 4).map((g) => h('img', { src: portraitFor(g, 160), alt: '', width: 44, height: 44, title: guideTitle(g) })));
       const label = h('span', { class: 'pin-label' }, h('b', null, place.name), st.short ? h('span', null, st.short) : null);
       const el = h('button', { type: 'button', class: 'pin' + (explore ? ' explore' : '') + (place.guides.length ? ' has-discs' : '') + (st.locked ? ' locked' : '') + (st.complete ? ' complete' : '') + (place.event ? ' event' : '') + (place.capstone ? ' capstone' : ''),
-        'aria-label': `${place.name}, ${place.area}. ${explore ? 'A place to explore.' : st.label}` },
+        'aria-label': `${place.name}, ${place.area}. ${st.label}` },
         h('span', { class: 'pin-art', html: ICON[place.art] || ICON.lab }),
         place.guides.length ? discs : null,
         label,
@@ -361,6 +361,7 @@ export function mountMap(container, ctx) {
   });
 
   /* ---------- the place card ---------- */
+  const STEP_STATE = { done: 'done', ready: 'ready now', later: 'later in the case' };
   let selected = null;
   function clearSel() { for (const p of pins) p.el.classList.remove('sel'); for (const m of landmarks) m.el.classList.remove('sel'); }
   function select(place) {
@@ -379,9 +380,13 @@ export function mountMap(container, ctx) {
     put(card, h('button', { class: 'modal-x', type: 'button', 'aria-label': 'Close', onclick: closeCard }, '×'),
       h('p', { class: 'eyebrow' }, place.area), h('h2', null, place.name), h('p', null, place.blurb),
       place.guides.length ? people : null,
-      place.explore ? h('p', { class: 'note explore' }, 'A place to explore: there are no tasks here, just people to talk to and things to find out.') : null,
+      place.explore ? h('p', { class: 'note explore' }, 'A place to explore, with people to talk to, things to find out and activities to try.' +
+        (st.caseSteps.length === 1 ? ' One of the cases comes here too.' : st.caseSteps.length > 1 ? ' Some of the cases come here too.' : '')) : null,
+      st.caseSteps.length ? h('ul', { class: 'card-steps' }, ...st.caseSteps.map((c) => h('li', { class: c.state },
+        h('i', { class: 'case-dot', style: `background:${c.colour}`, 'aria-hidden': 'true' }),
+        h('span', null, h('b', null, c.title), h('span', { class: 'small muted' }, `${c.caseTitle} · ${STEP_STATE[c.state]}`))))) : null,
       st.locked ? h('p', { class: 'note' }, st.lockText) : null,
-      st.caseNote ? h('p', { class: 'note career' }, st.caseNote) : null,
+      st.caseNote && !place.explore ? h('p', { class: 'note career' }, st.caseNote) : null,
       h('p', { class: 'card-go' }, go, h('span', { class: 'small muted' }, st.label)));
     card.hidden = false;
     go.focus({ preventScroll: true });
