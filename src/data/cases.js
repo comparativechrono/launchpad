@@ -46,6 +46,61 @@ export const CASE_TASKS = [
         { text: 'Because the machines can\'t read handwriting', why: 'The barcode is for the machines; the rule is about being certain whose sample it is.' }] }],
     after: 'Delivered to the lab, with two tubes flagged for a fresh sample. The PCR can go ahead on the rest.' },
 
+  { id: 'c1-recessive', guide: 'genetic-counsellor', at: 'bateson-note', case: 'baby', kicker: 'At the Department of Genetics, for the genetic counsellor', title: 'Why Theo, and not his parents?', strands: ['bio'], bp: 120,
+    spec: [['aqa-bio', '3.7.1', 'Inheritance: dominant and recessive alleles'], ['ocr-bio', '6.1.2(b)', 'Genetic diagrams']],
+    brief: ['The gel is back. Grace and Daniel each have one copy of the deletion, and Theo has two. Before I see them again, I want to be able to explain why Theo has the condition and his parents don\'t.', 'The Department of Genetics has a case about the first person to work this out for a human condition, in 1902. Have a look at it for me.'],
+    steps: [
+      { type: 'mcq', text: '<p>Grace and Daniel each have one usual copy of the gene and one copy of the deletion, and neither has the condition. Theo has two copies of the deletion, and he has it. What does that tell you about the deletion?</p>', options: [
+        { text: 'It is recessive: one working copy of the gene is enough, so only someone with two copies of the deletion has the condition', correct: true, why: 'Yes. The condition appears only when there is no working copy left.' },
+        { text: 'It is dominant', why: 'Then Grace and Daniel, with one copy each, would have the condition too.' },
+        { text: 'It is on the Y chromosome', why: 'Then only males could carry it, passed from father to son. Grace carries it too.' },
+        { text: 'Theo has a new mutation that his parents don\'t have', why: 'The gel shows that both parents carry the deletion. Theo inherited one copy from each of them.' }] },
+      { type: 'mcq', text: '<p>In 1902 the physician Archibald Garrod noticed that many children with alkaptonuria, a rare condition, had parents who were first cousins. William Bateson explained why in a report the same year. What was his explanation?</p>', options: [
+        { text: 'Cousins share grandparents, so both may carry the same rare recessive allele, and their children are more likely to inherit two copies', correct: true, why: 'Yes. A rare recessive allele usually meets another copy of itself only when both parents inherited it from the same ancestor. Garrod went on to call conditions like this "inborn errors of metabolism".' },
+        { text: 'Marrying a cousin causes new mutations', why: 'Being related doesn\'t cause mutations. It makes it more likely that both parents carry the same one.' },
+        { text: 'Alkaptonuria is caught from relatives, like an infection', why: 'It is inherited, not infectious.' },
+        { text: 'Alkaptonuria is dominant, and runs in families', why: 'A dominant condition would show in one of the parents too. The parents Garrod saw were usually unaffected.' }] }],
+    after: 'Recessive, with one copy from each of them. Grace and Daniel aren\'t related: carrying a rare recessive allele is common, and usually nobody knows until a child has two copies.' },
+
+  { id: 'c1-words', guide: 'genetic-counsellor', at: 'report-1902', case: 'baby', kicker: 'At Newnham College, for the genetic counsellor', title: 'The words for it', strands: ['bio'], bp: 120,
+    spec: [['aqa-bio', '3.7.1', 'Inheritance: genotype, phenotype, alleles, homozygous and heterozygous'], ['aqa-bio', '3.4.1', 'DNA, genes and chromosomes']],
+    brief: ['When I talk to the Carters I\'ll use the proper words, and then say what they mean in plain ones. Most of those words were first used in Cambridge, in a report by William Bateson and Edith Saunders of Newnham College.', 'The college library has a copy of the report. Check that I\'ve got the words right.'],
+    steps: [
+      { type: 'sort', text: '<p>Bateson and Saunders called a plant or animal with two different forms of a character a <b>heterozygote</b>, and one with two the same a <b>homozygote</b>. Sort the Carters, and one more child.</p>', bins: ['Heterozygous', 'Homozygous'], items: [
+        { text: 'Grace: bands at 500 and 300 base pairs', bin: 'Heterozygous' },
+        { text: 'Daniel: bands at 500 and 300 base pairs', bin: 'Heterozygous' },
+        { text: 'Isla: bands at 500 and 300 base pairs', bin: 'Heterozygous', why: 'Two different alleles: a carrier, like her parents.' },
+        { text: 'Theo: only the 300 bp band', bin: 'Homozygous', why: 'Two copies of the deletion.' },
+        { text: 'A child with only the 500 bp band', bin: 'Homozygous', why: 'Two usual alleles: homozygous too, just for the other allele.' }],
+        explain: 'Heterozygous means two different alleles; homozygous means two the same, whichever allele it is.' },
+      { type: 'mcq', text: '<p>In the same report they called the forms themselves "allelomorphs". The word was soon shortened to "alleles". What is an allele?</p>', options: [
+        { text: 'One of the different forms of a gene, found at the same place on a pair of chromosomes', correct: true, why: 'Yes. In the Carter family, Theo\'s gene comes in two forms: the usual allele and the deletion.' },
+        { text: 'The place on a chromosome where a gene is found', why: 'That is the gene\'s locus. Alleles are the different versions that can sit there.' },
+        { text: 'A gene that is always dominant', why: 'An allele can be dominant, recessive or codominant.' },
+        { text: 'A pair of matching chromosomes', why: 'Those are homologous chromosomes. Each one carries one allele of each gene.' }] },
+      { type: 'order', text: '<p>The words of genetics, in the order they were first used. Earliest at the top.</p>', items: [
+        '"Allelomorph", in Bateson and Saunders\' report',
+        '"Genetics", Bateson\'s name for the new science',
+        '"Gene", from the Danish botanist Wilhelm Johannsen',
+        '"Genome", for a complete set of chromosomes, from the German botanist Hans Winkler',
+        '"Genomics", from the American geneticist Thomas Roderick'],
+        explain: '<p>1902, 1905, 1909, 1920 and 1986.</p>' }],
+    after: 'Heterozygous and homozygous: two words from 1902 that I use nearly every day. Then I explain them in plain English.' },
+
+  { id: 'c1-cross', guide: 'genetic-counsellor', at: 'stocks-bed', case: 'baby', kicker: 'At the Botanic Garden, for the genetic counsellor', title: 'Saunders\' stocks', strands: ['bio', 'maths'], bp: 130,
+    spec: [['aqa-bio', '3.7.1', 'Inheritance: monohybrid crosses and genetic diagrams'], ['ocr-bio', '6.1.2(b)', 'Genetic diagrams'], ['maths', 'M1', 'Independent events']],
+    brief: ['Families often find a picture easier than words. Edith Saunders crossed stocks at the Botanic Garden for years, and some of her plants carried a hidden allele, just as Grace and Daniel do.', 'Work out one of her crosses the way Reginald Punnett drew them: in a square.'],
+    steps: [
+      { type: 'punnett', text: '<p>In stocks, hoary leaves (<b>H</b>), covered in fine hairs, are dominant to smooth, glabrous ones (<b>h</b>). Both parent plants are hoary, and each carries one <b>h</b>. Fill in the square.</p>', mum: ['H', 'h'], dad: ['H', 'h'], mumLabel: 'Seed parent', dadLabel: 'Pollen parent',
+        meaning: { HH: 'hoary', Hh: 'hoary', hh: 'glabrous' }, doneText: 'Three hoary to one glabrous: only the hh seedlings, one in four, have smooth leaves.' },
+      { type: 'num', text: '<p>Suppose 120 seeds from this cross are sown. About how many seedlings would you expect to have smooth, glabrous leaves?</p>', answer: '30', tol: '0', hint: 'One in four.', model: '120 × 1/4 = 30. A real count is close to 30 rather than exactly 30, because chance decides each seed.' },
+      { type: 'mcq', text: '<p>Grace and Daniel are like the two hoary parent plants: each has one copy of a recessive allele. What is the chance that a child of theirs has two copies of the deletion, like Theo?</p>', options: [
+        { text: '1 in 4 for every child, whatever has happened before', correct: true, why: 'Yes. Each child gets one allele from each parent, at random, and chance has no memory.' },
+        { text: '1 in 2', why: '1 in 2 is the chance that a child is a carrier, like Grace and Daniel. Two copies of the deletion is 1 in 4.' },
+        { text: 'Lower now, because Theo already has it', why: 'Each pregnancy is independent: the chance is 1 in 4 every time.' },
+        { text: '1 in 4 for stocks, but different for people', why: 'The same rules work for stocks, sweet peas, fruit flies and people. Garrod and Bateson showed it for a human condition in 1902.' }] }],
+    after: 'One in four, for every pregnancy. I\'ll draw this square for Grace and Daniel, with their own letters in it.' },
+
   { id: 'c1-result', guide: 'genetic-counsellor', case: 'baby', title: 'Telling the family', strands: ['bio', 'maths', 'ethics'], bp: 120,
     spec: [['aqa-bio', '3.7.1', 'Inheritance'], ['aqa-bio', '3.8.4.2', 'Genetic counselling'], ['maths', 'M1', 'Independent events']],
     brief: ['The lab has sent Isla\'s result: two bands, at 500 and 300 base pairs. Grace and Daniel are on their way in. Help me think about how to explain it.'],
@@ -69,6 +124,18 @@ export const CASE_TASKS = [
         { text: 'Malaria causes the mutation', why: 'Mutations are random. Malaria selects for the allele; it doesn\'t create it.' },
         { text: 'The allele is passed on more often by mothers', why: 'Both parents pass it on in the same way: it is on an autosome.' }] }],
     after: 'One in four, every pregnancy. And now they know there are treatments, including a new one made with CRISPR.' },
+
+  { id: 'c2-model', guide: 'science-communicator', at: 'crew', case: 'sickle', kicker: 'At the Old Cavendish, for the science communicator', title: 'One pair on the big model', strands: ['bio', 'chem'], bp: 120,
+    spec: [['aqa-bio', '3.1.5.1', 'Structure of DNA'], ['aqa-bio', '3.8.1', 'Gene mutations'], ['aqa-chem', '3.3.13.4', 'Hydrogen bonding between bases']],
+    brief: ['For the festival\'s film about sickle cell disease we\'re filming at the Old Cavendish, by the big model of DNA, where the first model was built in 1953. I want to show the changed letter on the model itself, on both strands.', 'The crew are by the camera. Help them set up the right pairs.'],
+    steps: [
+      { type: 'strand', text: '<p>These are codons 6 to 8 of the sickle cell allele of the haemoglobin gene, on the coding strand. Build the other strand, base by base.</p>', template: 'CCTGTGGAG', doneText: 'Codons 6 to 8, both strands. The change is in the middle codon: GTG, where the usual allele has GAG.' },
+      { type: 'mcq', text: '<p>In the usual allele, the middle base of codon 7 is an A, paired with a T on the other strand. In the sickle cell allele, what is the pair at that position?</p>', options: [
+        { text: 'A T paired with an A: the pair has turned round, and it is still two hydrogen bonds and the same width', correct: true, why: 'Yes. Every pair is a purine (A or G) with a pyrimidine (T or C), so every rung of the ladder is the same width. The change can\'t be seen in the shape of the helix, only in the sequence.' },
+        { text: 'A T with nothing opposite it', why: 'DNA is copied by pairing, so after the change has been copied the T has an A opposite it, in every cell.' },
+        { text: 'A G paired with a C', why: 'An A to T change gives a T–A pair, not a G–C one.' },
+        { text: 'A wider pair, so the helix bulges', why: 'T is a pyrimidine and A a purine, as before. The pair is the same width the other way round.' }] }],
+    after: 'One rung of the ladder, turned round. On film you can see exactly what changed, and how little.' },
 
   { id: 'c2-onair', guide: 'science-communicator', case: 'sickle', title: 'Sickle cell in one sentence', strands: ['bio', 'ethics'], bp: 120,
     spec: [['aqa-bio', '3.8.1', 'Gene mutations and their effect on the polypeptide']],
@@ -100,6 +167,23 @@ export const CASE_TASKS = [
         { text: 'More salt in the diet', why: 'That doesn\'t touch the channel. Some people with cystic fibrosis do need extra salt, for a different reason.' }] }],
     after: 'Most of our molecules fail. The ones that worked for cystic fibrosis changed lives. And there\'s still Leo\'s kind to solve.' },
 
+  { id: 'c3-cricket', guide: 'clinical-lecturer', at: 'drinks', case: 'leo', kicker: 'On Parker\'s Piece, for the clinical lecturer', title: 'Back at the crease', strands: ['bio', 'maths'], bp: 120,
+    spec: [['aqa-bio', '3.2.3', 'Transport across cell membranes'], ['ocr-bio', '2.1.5', 'Biological membranes, diffusion and osmosis']],
+    brief: ['Good news: Leo is out of hospital, and today he\'s playing cricket for his club on Parker\'s Piece. It\'s the hottest day of the year so far.', 'People with cystic fibrosis lose far more salt in their sweat than other people. His coach has set up a drinks table; would you check it with him?'],
+    steps: [
+      { type: 'mcq', text: '<p>Why does Leo lose more salt in his sweat than his teammates do?</p>', options: [
+        { text: 'In the sweat duct, CFTR lets chloride back into the cells before the sweat reaches the skin, and sodium follows. Without working CFTR, the salt stays in the sweat.', correct: true, why: 'Yes. In the airways CFTR lets chloride out of the cells; in the sweat duct it lets chloride back in. One faulty channel explains both the sticky mucus and the salty sweat, which is why a sweat test is used to diagnose cystic fibrosis.' },
+        { text: 'He sweats more than they do', why: 'It is how salty his sweat is that is different, not how much of it there is.' },
+        { text: 'His kidneys put salt into his sweat', why: 'Sweat is made by sweat glands in the skin. The kidneys make urine.' },
+        { text: 'His CFTR pumps too much salt into the sweat', why: 'His CFTR works too little, not too much: salt that should be taken back stays in the sweat.' }] },
+      { type: 'num', text: '<p>In one study, sweat from people with cystic fibrosis had about 130 millimoles of sodium per litre, and sweat from people without it about 45. How many times as much sodium is that? Give your answer to one decimal place.</p>', answer: '2.9', tol: '0.1', hint: 'Divide one by the other.', model: '130 ÷ 45 = 2.89: nearly three times as much sodium in every litre of sweat.' },
+      { type: 'mcq', text: '<p>What should Leo do on a hot afternoon of cricket?</p>', options: [
+        { text: 'Drink plenty, and take extra salt, such as salty snacks or the salt supplements his CF team recommends', correct: true, why: 'Yes. Cystic fibrosis teams advise extra salt and fluids in hot weather and during exercise, because sweat takes so much salt with it.' },
+        { text: 'Drink as much plain water as he can, and nothing else', why: 'He needs fluids, but water alone doesn\'t replace the salt, and drinking a great deal can dilute the sodium in his blood further.' },
+        { text: 'Not play: people with cystic fibrosis shouldn\'t do sport', why: 'Exercise is good for people with cystic fibrosis: it helps to clear mucus from the lungs. The aim is to do it safely.' },
+        { text: 'Take antibiotics before the match', why: 'Antibiotics treat infections. They don\'t replace salt.' }] }],
+    after: 'Leo made 23 before he was caught on the boundary, and he finished the crisps. His coach has taped the list to the drinks table.' },
+
   /* ---- Live on the news ---- */
   { id: 'c4-tree', guide: 'bioinformatician', case: 'news', title: 'Do the ward cases link?', strands: ['bio', 'cs'], bp: 120,
     spec: [['aqa-cs', '4.2.5', 'Trees'], ['ocr-bio', '6.1.3(b)', 'Bioinformatics']],
@@ -115,6 +199,26 @@ export const CASE_TASKS = [
       { text: 'A short course can\'t hurt, so take some just in case', why: 'Needless antibiotics do harm: side effects, and selection for resistant bacteria.' },
       { text: 'Only the strongest antibiotics work on viruses', why: 'No antibiotic works on a virus.' }] }],
     after: 'Clear, kind and firm. I\'ll say that on air if they ask me.' },
+
+  { id: 'c4-script', guide: 'science-communicator', at: 'script', case: 'news', kicker: 'On the Cam, for the science communicator', title: 'Stuck on the Cam', strands: ['bio', 'ethics'], bp: 120,
+    spec: [['ocr-bio', '4.1.1', 'Communicable diseases, vaccination and antibiotics'], ['aqa-bio', '3.2.4', 'The immune system']],
+    brief: ['A reporter doing a piece on the virus for the evening news is stuck in the punt jam on the Backs, and wants to go out live from there. They\'ve sent me their script, and some of it is wrong.', 'You can reach them across the punts. Help them fix it before they go on air.'],
+    steps: [
+      { type: 'sort', text: '<p>Which lines can stay in the script?</p>', bins: ['Keep it in', 'Take it out'], items: [
+        { text: 'Antibiotics won\'t treat it: they work on bacteria, not viruses.', bin: 'Keep it in' },
+        { text: 'The two patients on the same ward gave it to each other.', bin: 'Take it out', why: 'Their viruses\' genomes are fourteen differences apart: months of change. They caught it separately.' },
+        { text: 'Scientists have read the virus\'s genome, and are using it to track the spread.', bin: 'Keep it in' },
+        { text: 'If nothing changes, cases could double every three days.', bin: 'Keep it in', why: 'That is what the modellers\' graph shows, and "could" says it is an estimate.' },
+        { text: 'A vaccine will be ready next week.', bin: 'Take it out', why: 'Nobody has said so. Making and testing a vaccine takes far longer than a week.' },
+        { text: 'Once you\'ve had it, you can never catch it again.', bin: 'Take it out', why: 'Nobody knows yet how long immunity to this virus lasts.' },
+        { text: 'If you feel ill, stay at home and wash your hands often.', bin: 'Keep it in' }],
+        explain: 'Keep what the evidence shows, say how sure you are, and leave out guesses dressed up as facts.' },
+      { type: 'mcq', text: '<p>Which line should the reporter end on?</p>', options: [
+        { text: '"That\'s what we know, what we don\'t know yet, and what you can do. We\'ll tell you more as the scientists find out."', correct: true, why: 'Yes: honest about the uncertainty, and useful. When the advice changes, people will still trust it.' },
+        { text: '"There\'s nothing to worry about."', why: 'Nobody knows that yet. If it turns out to be wrong, people stop trusting what you say next.' },
+        { text: '"This could be the worst outbreak in history."', why: 'There is no evidence for that. Frightening people without evidence is not honest either.' },
+        { text: '"Scientists have no idea what is going on."', why: 'They know quite a lot already, and they know what they still need to find out.' }] }],
+    after: 'They went out live from a punt, and got it right. By the time they\'d finished, the river was moving again.' },
 
   /* ---- A diagnosis for Maya: the final case ---- */
   { id: 'cap-referral', guide: 'consultant-geneticist', case: 'maya', title: 'Maya\'s referral', strands: ['bio', 'ethics'], bp: 130, kicker: 'A diagnosis for Maya · with the consultant clinical geneticist',
@@ -189,14 +293,14 @@ export const CASE_TASKS = [
 ];
 
 export const CASES = [
-  { id: 'baby', title: 'The new baby', colour: '#17803a', bonus: 150, steps: ['c1-clinic', 'c1-labels', 'm2-gel', 'c1-result'],
-    blurb: 'A family wants to know whether their new baby has inherited her brother\'s condition. Take their question at Clinical Genetics, rescue the samples from a bike jam, read the gel in the PCR lab, then help explain the result.' },
-  { id: 'sickle', title: 'An unusual haemoglobin', colour: '#c8102e', bonus: 150, steps: ['m5-result', 'm5-mutation', 'c2-counsel', 'm11-therapy', 'c2-onair'],
-    blurb: 'A baby\'s heel-prick test shows an unusual haemoglobin. Find the changed letter in the reporting office, work out what it means for the family, see how CRISPR is used to treat it, and explain it at the festival.' },
-  { id: 'leo', title: 'Leo\'s chest infection', colour: '#1f5fd1', bonus: 150, steps: ['m7-ward', 'm7-membrane', 'c3-design', 'm7-modulators', 'm7-ethics'],
-    blurb: 'Leo, who is 16, has cystic fibrosis and a chest infection. Follow his case from the ward round to the lab, to the company that designs the medicines, and to the question of who pays for them.' },
-  { id: 'news', title: 'Live on the news', colour: '#e08a00', bonus: 150, steps: ['m12-virus', 'c4-tree', 'm12-model', 'c4-ward', 'm12-ethics'],
-    blurb: 'A new virus, and ninety seconds on the news. Help the science communicator get the facts straight: from the bioinformatician\'s genomes, the modellers\' graph and a doctor on the ward.' },
+  { id: 'baby', title: 'The new baby', colour: '#17803a', bonus: 150, steps: ['c1-clinic', 'c1-labels', 'm2-gel', 'c1-recessive', 'c1-words', 'c1-cross', 'c1-result'],
+    blurb: 'A family wants to know whether their new baby has inherited her brother\'s condition. Take their question at Clinical Genetics, rescue the samples from a bike jam and read the gel in the PCR lab. Then follow the words and the square back to where they began, at the Department of Genetics, Newnham College and the Botanic Garden, and help explain the result.' },
+  { id: 'sickle', title: 'An unusual haemoglobin', colour: '#c8102e', bonus: 150, steps: ['m5-result', 'm5-mutation', 'c2-counsel', 'm11-therapy', 'c2-model', 'c2-onair'],
+    blurb: 'A baby\'s heel-prick test shows an unusual haemoglobin. Find the changed letter in the reporting office, work out what it means for the family, see how CRISPR is used to treat it, film the change on the big model at the Old Cavendish, and explain it at the festival.' },
+  { id: 'leo', title: 'Leo\'s chest infection', colour: '#1f5fd1', bonus: 150, steps: ['m7-ward', 'm7-membrane', 'c3-design', 'm7-modulators', 'm7-ethics', 'c3-cricket'],
+    blurb: 'Leo, who is 16, has cystic fibrosis and a chest infection. Follow his case from the ward round to the lab, to the company that designs the medicines and to the question of who pays for them, and then see him back playing cricket on Parker\'s Piece.' },
+  { id: 'news', title: 'Live on the news', colour: '#e08a00', bonus: 150, steps: ['m12-virus', 'c4-tree', 'm12-model', 'c4-ward', 'c4-script', 'm12-ethics'],
+    blurb: 'A new virus, and ninety seconds on the news. Help the science communicator get the facts straight: from the bioinformatician\'s genomes, the modellers\' graph and a doctor on the ward, to a reporter stuck in a punt jam on the Cam.' },
   { id: 'maya', title: 'A diagnosis for Maya', colour: '#6b46c1', bonus: 300, final: true, steps: ['cap-referral', 'cap-sequence', 'cap-filter', 'cap-classify', 'cap-match', 'cap-recur', 'cap-mdt'],
     blurb: 'The final case. Maya, who is four, has a condition nobody has been able to explain. Follow her genome through the whole team, from the clinic to the lab, the code, the evidence and the meeting where it all comes together.' }
 ];

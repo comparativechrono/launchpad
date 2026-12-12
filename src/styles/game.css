@@ -333,6 +333,30 @@
 .spr-btn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 12px; }
 .obj .spr-btn { left: -30px; top: -30px; width: 60px; height: 70px; border-radius: 30px; }
 .door .spr-btn { left: -50px; top: -20px; width: 100px; height: 60px; }
+/* an opening in a side wall carries a sign saying where it goes */
+.side-exit { width: 0; height: 0; pointer-events: none; }
+.side-exit .tag { position: absolute; top: 0; background: var(--ink); color: #fff; font-size: .72rem; font-weight: 700; padding: .14rem .55rem; border-radius: 999px; white-space: nowrap; opacity: .92; }
+.side-exit.left .tag { left: 0; }
+.side-exit.right .tag { right: 0; }
+
+/* the lift: a panel of floors, then the doors close, the floor number counts and the doors open */
+.lift-panel { display: grid; gap: .5rem; margin: .8rem 0 0; }
+.lift-b { display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: .8rem; text-align: left; padding: .55rem .8rem; border-radius: 14px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; font: inherit; }
+.lift-b:hover:not([disabled]), .lift-b:focus-visible { border-color: var(--link); }
+.lift-b[disabled] { cursor: default; background: var(--panel); }
+.lift-n { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--mono, monospace); font-weight: 800; font-size: 1.1rem; }
+.lift-b.here .lift-n { background: var(--disc); color: var(--ink); }
+.lift-t b { display: block; }
+.lift-t span { display: block; color: var(--ink2); font-size: .88rem; }
+.lift-ride { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.lift-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #aebdcc, #d9e2eb 45%, #b8c6d4); transition: transform .45s ease-in-out; }
+.lift-door.l { left: 0; transform: translateX(-100%); border-right: 2px solid #8a9bb0; }
+.lift-door.r { right: 0; transform: translateX(100%); border-left: 2px solid #8a9bb0; }
+.lift-ride.shut .lift-door { transform: none; }
+.lift-display { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); min-width: 6rem; padding: .4rem 1rem; border-radius: 10px; background: #0e1a2e; color: #ffb547; font-family: var(--mono, monospace); font-size: 2.4rem; font-weight: 800; text-align: center; opacity: 0; transition: opacity .2s; }
+.lift-display small { display: block; font-size: .8rem; color: #9fb4cc; font-weight: 600; }
+.lift-ride.shut .lift-display { opacity: 1; }
+.reduce-motion .lift-door, .reduce-motion .lift-display { transition: none; }
 .spr-btn:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--link); }
 .click-mark { position: absolute; left: -12px; top: -6px; width: 24px; height: 12px; border-radius: 50%; border: 2px solid var(--link); animation: ping .5s ease-out forwards; pointer-events: none; z-index: 99999; }
 @keyframes ping { from { opacity: 1; transform-origin: center; } to { opacity: 0; scale: 2.2; } }

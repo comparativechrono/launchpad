@@ -54,18 +54,35 @@ zoomed right out, the guides' faces are left off. A map name or landmark that a 
 zoom fades out until you zoom in far enough for both to fit.
 
 **Places to explore** have a round violet badge instead of a building: the punt jam on the Backs (back from
-Datascape), a cricket match on Parker's Piece (also from Datascape), Newnham College and the Old Cavendish
-Laboratory. They have no tasks: just people to talk to and boards and exhibits to read. **Landmarks** are badges
-printed on the map (King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs, the Fitzwilliam
-Museum and the Botanic Garden); choose one for a card about it. The Downing Site leads to the Medical School and to
-the Department of Genetics, whose boards tell its early history: William Bateson, who named genetics in 1905, Edith
-Saunders, and Reginald Punnett, its first professor in 1912. At Newnham the boards are about Saunders, who studied
-and taught there, and Rosalind Franklin, a student there from 1938; the Old Cavendish has the electron, the
-neutron, the split atom, Photo 51 and the double helix of 1953.
+Datascape), a cricket match on Parker's Piece (also from Datascape), Newnham College, the Old Cavendish Laboratory
+and the Botanic Garden. They have no tasks of their own: just people to talk to, boards and exhibits to read and
+activities to try. The cases pass through them, though, so each has a case step on something in it. **Landmarks**
+are badges printed on the map (King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs and
+the Fitzwilliam Museum); choose one for a card about it. The Downing Site leads to the Medical School and to the
+Department of Genetics, whose boards tell its early history: William Bateson, who named genetics in 1905, Edith
+Saunders, and Reginald Punnett, its first professor in 1912, with Archibald Garrod's paper of 1902 on a rare
+recessive condition. At Newnham the boards are about Saunders, who studied and taught there, the Newnham
+Mendelians and Rosalind Franklin, a student there from 1938, and the library has Bateson and Saunders' report of
+1902, where the words allelomorph, heterozygote and homozygote were first used. At the Botanic Garden, where
+Bateson and Saunders grew their crosses from 1897, the genetics beds grow stocks, Biscutella, snapdragons and sweet
+peas beside boards with Punnett squares. The Old Cavendish has the electron, the neutron, the split atom, Photo 51
+and the double helix of 1953.
+
+The places are different shapes as well as different subjects. The Genomic Laboratory is on five floors, one for
+each stage of a test, and you ride the lift between them, choosing a floor on its panel; the doors close, the floor
+numbers count, and they open on the floor you chose. Newnham is a garden with its halls along one side, a corridor
+said to be one of the longest in Europe that you leave by either end, a library under a painted barrel vault and a
+dining hall. The punt jam is a river packed with punts nose to tail: you can walk along the rows and step from one
+to the next on the punts lying across the river, and once the reporter in the middle has a script that is right,
+the river clears. The Botanic Garden is the biggest place in the game, with genetics beds, a fountain, a grass maze,
+a rock garden, the systematic beds, a lake with bamboo, a fen with a boardwalk, and glasshouses for rainforest,
+wetland, desert and mountain plants. The cricket has its boundary rope, sightscreens and scoreboard, and the paths
+across Parker's Piece meet at the lamppost in the middle.
 
 **Activities** are short tasks on things in those places, just for interest: Bateson, Saunders and Punnett's
 sweet pea counts, who did what, a hundred years of the Cavendish in order, pairing bases on the big model, women in
-Cambridge science, and the scorer's sums at the cricket. They earn no base pairs and aren't recorded, so the core
+Cambridge science, Darwin's snapdragons, crossing plants by hand in the glasshouses, and the scorer's sums at the
+cricket. They earn no base pairs and aren't recorded, so the core
 game is unchanged. History is told through boards and exhibits: the people you meet there are invented present-day
 staff and visitors, and no real person is drawn.
 
@@ -94,14 +111,17 @@ the course's own feedback for each option and its worked answer. A typed answer 
 Points are **base pairs** (bp), and your genome grows through six levels: nucleotide, base pair (400 bp), codon
 (1,200), gene (2,600), chromosome (4,800) and genome (8,000). Each level comes with a one-line fact. A task is
 worth 80 to 200 bp, with 20 more if every step is right first time and 20% more in your favourite subject. All
-83 tasks together are worth about 13,000 bp, so you reach the top level well before you have done everything.
+89 tasks together are worth about 14,000 bp, so you reach the top level well before you have done everything.
 
 Finishing all of a guide's module tasks unlocks their **career file**: what the job is, a typical day, every route
 into it (apprenticeships, degrees, the NHS training schemes, medicine), and links to the course module and to NHS
 Health Careers. The careers fair on Parker's Piece has a tent for each route.
 
 **Cases** follow a family or a patient from place to place, so you see how the jobs connect, and each pays a
-bonus when it is closed. The last case, a diagnosis for Maya, opens when you have worked with eight of the twelve
+bonus when it is closed. They also go out into the city: the new baby's case goes back to where the words of
+genetics began, at the Department of Genetics, Newnham and the Botanic Garden; the sickle cell case films the
+changed base on the big model at the Old Cavendish; Leo's case ends with him back playing cricket; and the news
+case sends you across the punts to a reporter with a script to fix. The last case, a diagnosis for Maya, opens when you have worked with eight of the twelve
 guides or your genome reaches the level of gene. It takes you from the referral, through sequencing, filtering,
 classifying and matching, to a meeting where five of the guides gather round one table, and ends with a
 certificate.

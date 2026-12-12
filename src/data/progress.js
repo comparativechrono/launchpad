@@ -3,7 +3,7 @@ import { game, LEVELS } from '../core/state.js';
 import { TASKS, taskById, moduleTasksOfGuide } from './tasks/index.js';
 import { CASES, caseById } from './cases.js';
 import { PLACES } from './places.js';
-import { ROOMS } from './rooms.js';
+import { ROOMS, LIFTS } from './rooms.js';
 import { GUIDE_HOME, guideTitle } from './guides.js';
 
 const done = (id) => game.isDone(id);
@@ -49,10 +49,16 @@ export function guideProgress(g) {
 }
 export const careerReady = (g) => { const p = guideProgress(g); return p.total > 0 && p.done === p.total; };
 
-/** Every task a place offers: its guides' tasks, and the tasks on objects in its rooms. */
-function roomsOf(place) {
-  const out = new Set([place.room]);
-  for (const ex of (ROOMS[place.room].exits || [])) if (ex.to !== 'map' && ROOMS[ex.to] && ROOMS[ex.to].place === place.id) out.add(ex.to);
+/** Every room of a place: the one you arrive in, and every room of the same place you can walk or ride the lift to. */
+export function roomsOf(place) {
+  const out = new Set([place.room]), todo = [place.room];
+  while (todo.length) {
+    for (const ex of ROOMS[todo.shift()].exits || []) {
+      for (const to of ex.lift ? LIFTS[ex.lift].floors.map((f) => f.room) : [ex.to]) {
+        if (to !== 'map' && ROOMS[to] && ROOMS[to].place === place.id && !out.has(to)) { out.add(to); todo.push(to); }
+      }
+    }
+  }
   return [...out];
 }
 export function placeTasks(place) {
@@ -78,8 +84,8 @@ export function placeStatus(place) {
   const nextCases = CASES.filter((c) => { const n = caseNext(c); return n && available(n) && tasks.includes(n); });
   const st = {
     done: d, total: tasks.length, avail, suggested, complete: tasks.length > 0 && d === tasks.length,
-    short: tasks.length ? `${d} of ${tasks.length} tasks` : place.explore ? 'To explore' : (place.id === 'fair' ? 'Routes into the work' : ''),
-    label: tasks.length ? `${d} of ${tasks.length} tasks done here${avail ? `, ${avail} ready` : ''}.` : place.explore ? 'A place to explore.' : '',
+    short: place.explore ? (avail ? 'To explore · a case step' : 'To explore') : tasks.length ? `${d} of ${tasks.length} tasks` : (place.id === 'fair' ? 'Routes into the work' : ''),
+    label: place.explore ? (avail ? 'A place to explore, where one of your cases continues.' : 'A place to explore.') : tasks.length ? `${d} of ${tasks.length} tasks done here${avail ? `, ${avail} ready` : ''}.` : '',
     news: avail ? String(avail) : '',
     here: game.save.lastPlace === place.id,
     caseNote: nextCases.length ? 'Your cases continue here: ' + nextCases.map((c) => c.title).join(', ') + '.' : ''

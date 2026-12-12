@@ -253,7 +253,15 @@ export const FURN = {
     if (label) s += rr(w * 0.14, -36, w * 0.72, 30, 4, col) + boxText(label, [w * 0.14, -36, w * 0.86, -6], { size: 15, min: 9, pad: 9 });
     return { w, d, H, A, svg: s };
   },
-  punt({ w = 200, flip = false } = {}) { // a Cambridge punt, seen from the bank: the till (the deck you stand on) at one end
+  punt({ w = 200, flip = false, vertical = false, seed = 1 } = {}) { // a Cambridge punt: the till (the deck you stand on) at one end
+    if (vertical) { // lying across the river, seen from above: long, narrow, the till at the far end
+      const ww = 54, d = w, H = 10, R = rng(seed * 31);
+      let t = ell(ww / 2, d + H, ww * 0.55, 6, 'rgba(13,60,100,.18)') + rr(0, 0, ww, d + H, 8, '#8f6730') + rr(0, 0, ww, d, 8, '#b98a4a') + rr(6, 6, ww - 12, d - 12, 5, '#a7793f');
+      for (let y = 44; y < d - 30; y += 42) t += r(6, y, ww - 12, 10, '#c9a06a');
+      t += rr(0, 0, ww, 40, 8, '#c9a06a') + r(0, 38, ww, 2, '#8f6730');
+      if (R() > 0.5) t += rr(14, d - 70, 26, 18, 3, ['#c8102e', '#1f5fd1', '#e08a00'][Math.floor(R() * 3)]);   // a cushion
+      return { w: ww, d, H, A: 6, svg: t };
+    }
     const d = 46, H = 14, A = 10;
     const till = flip ? 0 : w - 46;
     let t = ell(w / 2, d + H + 2, w * 0.5, 6, 'rgba(13,60,100,.18)') + rr(0, 0, w, d + H, 6, '#8f6730') + rr(0, 0, w, d, 6, '#b98a4a') + rr(6, 6, w - 12, d - 12, 4, '#a7793f');
@@ -300,7 +308,158 @@ export const FURN = {
     return { w, d, H, A, svg: t };
   },
   flowers({ w = 160 } = {}) { const d = 40, H = 10, A = 20, R = rng(w * 3); let t = rr(0, 0, w, d + H, 8, '#8a6a46') + rr(0, 0, w, d, 8, '#6f9a52'); for (let i = 0; i < w / 9; i++) { const x = 6 + R() * (w - 12), y = 4 + R() * (d - 8); t += circ(x, y - 4, 4, ['#e08a00', '#c8102e', '#ffffff', '#7b3fa8', '#f2c94c'][Math.floor(R() * 5)]); } return { w, d, H, A, svg: t }; },
-  doormat({ w = 120 } = {}) { return { w, d: 40, H: 0, A: 0, solid: false, flat: true, svg: rr(0, 0, w, 40, 6, '#b9c6d6') + rr(6, 6, w - 12, 28, 4, '#a5b5c8') }; }
+  doormat({ w = 120 } = {}) { return { w, d: 40, H: 0, A: 0, solid: false, flat: true, svg: rr(0, 0, w, 40, 6, '#b9c6d6') + rr(6, 6, w - 12, 28, 4, '#a5b5c8') }; },
+
+  /* ---- gardens ---- */
+  bed({ w = 300, d = 64, plant = 'mixed', seed = 1 } = {}) { // a raised bed with a wooden edge, planted
+    const H = 14, A = 70, R = rng(w * 11 + d + seed * 101);
+    let t = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 5, '#8f6a45') + rr(0, 0, w, d, 5, '#b48a5a') + rr(5, 5, w - 10, d - 10, 3, '#6e5034');
+    const n = Math.max(3, Math.round(w / 34));
+    for (let i = 0; i < n; i++) {
+      const x = 16 + i * ((w - 32) / Math.max(1, n - 1)), y = d * 0.55 + (R() - 0.5) * d * 0.25;
+      t += PLANT[plant] ? PLANT[plant](x, y, R, i) : PLANT.mixed(x, y, R, i);
+    }
+    return { w, d, H, A, svg: t };
+  },
+  wigwam({ col = '#7b3fa8' } = {}) { // canes tied at the top, with sweet peas climbing them
+    const w = 80, d = 40, H = 8, A = 130, R = rng(w + col.length * 7);
+    let t = ell(40, d, 34, 9, '#6e5034');
+    for (const x of [10, 26, 54, 70]) t += `<path d="M${x} ${d - 4} L40 -118" stroke="#c9a06a" stroke-width="3"/>`;
+    for (let i = 0; i < 18; i++) { const k = R(), y = d - 10 - k * 118, x = 40 + (R() - 0.5) * 2 * (34 * (1 - k)); t += ell(x, y, 6, 3, C.leaf, `transform="rotate(${(R() - 0.5) * 80} ${x} ${y})"`); if (i % 2) t += circ(x + 3, y - 3, 4, [col, '#c8102e', '#f4a6c8', '#ffffff'][i % 4]); }
+    return { w, d, H, A, svg: t };
+  },
+  plantlabel() { const w = 30, d = 10, H = 30, A = 0; return { w, d, H, A, solid: false, svg: r(13, 6, 3, d + H - 6, '#5f7590') + rr(2, -6, 26, 14, 2, '#13223b') + r(6, -2, 14, 2, '#ffffff') + r(6, 2, 10, 2, '#9fb4cc') }; },
+  fountain({ size = 1 } = {}) { // a round lily pond with a bronze bowl in the middle
+    const w = 240 * size, d = 130 * size, H = 16, A = 96 * size, cx = w / 2, cy = d / 2;
+    let t = ell(cx, cy + H, w / 2, d / 2, '#8d97a3') + ell(cx, cy, w / 2, d / 2, '#c9ced6') + ell(cx, cy + 3, w / 2 - 12, d / 2 - 10, '#7fcaf0') + ell(cx, cy + 6, w / 2 - 22, d / 2 - 18, '#8fd3f7');
+    for (const [dx, dy] of [[-0.3, 0.1], [0.28, 0.2], [-0.12, 0.3], [0.34, -0.1]]) t += circ(cx + dx * w, cy + dy * d, 10 * size, '#3f8f56') + `<path d="M${cx + dx * w} ${cy + dy * d} l8 -6" stroke="#7fcaf0" stroke-width="3"/>`;
+    t += circ(cx - 0.3 * w + 6, cy + 0.1 * d - 4, 4, '#f4a6c8');
+    t += r(cx - 5, cy - 50 * size, 10, 50 * size, '#8a6a3a') + `<path d="M${cx - 36 * size} ${cy - 54 * size} q ${36 * size} ${22 * size} ${72 * size} 0 q -8 -10 -36 -10 q -28 0 -36 10 z" fill="#a8803f" stroke="#7a5a2a" stroke-width="2"/>`;
+    for (const k of [-1, 1]) t += `<path d="M${cx} ${cy - 60 * size} q ${k * 30 * size} ${-30 * size} ${k * 60 * size} ${40 * size}" fill="none" stroke="#d8f1fd" stroke-width="3" opacity=".9"/>`;
+    return { w, d, H, A, svg: t };
+  },
+  bamboo({ size = 1 } = {}) { // a grove of bamboo: tall green canes with knots, and leaves at the top
+    const w = 110 * size, d = 44 * size, H = 8, A = 230 * size, R = rng(Math.round(w * 3));
+    let t = ell(w / 2, d, w / 2, 10 * size, 'rgba(19,34,59,.14)');
+    for (let i = 0; i < 9; i++) {
+      const x = 10 + R() * (w - 20), top = -A + 20 + R() * 60, col = ['#4f9e63', '#5cb87a', '#3f8f56'][i % 3];
+      t += r(x, top, 5 * size, d - top, col);
+      for (let y = top + 30; y < d - 6; y += 34) t += r(x - 1, y, 5 * size + 2, 3, '#2f7d48');
+      for (let k = 0; k < 3; k++) { const yy = top + 10 + k * 26; t += ell(x + 14, yy, 14, 3.5, '#5cb87a', `transform="rotate(${-20 + k * 14} ${x + 14} ${yy})"`) + ell(x - 10, yy + 12, 13, 3.5, '#3f8f56', `transform="rotate(${24 - k * 10} ${x - 10} ${yy + 12})"`); }
+    }
+    return { w, d, H, A, svg: t, foot: { x: 8, w: w - 16 } };
+  },
+  rockery({ w = 200, seed = 3 } = {}) { // rocks with alpine plants in the cracks
+    const d = 70, H = 26, A = 30, R = rng(w * 5 + seed);
+    let t = shadowUnder(w, d, H);
+    for (let i = 0; i < Math.round(w / 40); i++) {
+      const x = 6 + i * (w - 40) / Math.max(1, Math.round(w / 40) - 1), y = 10 + R() * 26, rw = 40 + R() * 24, rh = 26 + R() * 22;
+      t += `<path d="M${x} ${y + rh} l${rw * 0.15} ${-rh} l${rw * 0.6} ${-rh * 0.2} l${rw * 0.25} ${rh * 1.2} z" fill="${['#aab3bd', '#9aa4af', '#b9c1ca'][i % 3]}" stroke="#7d8793" stroke-width="1.5"/>`;
+      t += circ(x + rw * 0.8, y + rh + 2, 7, ['#c8102e', '#f2c94c', '#ffffff', '#9b5fc8'][i % 4], 'opacity=".9"') + circ(x + rw * 0.9, y + rh + 4, 6, '#5cb87a');
+    }
+    return { w, d, H, A, svg: t };
+  },
+  reeds({ w = 140 } = {}) { // a reed bed, standing in water
+    const d = 30, H = 0, A = 110, R = rng(w * 9);
+    let t = '';
+    for (let i = 0; i < w / 7; i++) { const x = 4 + R() * (w - 8), top = -A + 10 + R() * 40; t += `<path d="M${x} ${d} q ${(R() - 0.5) * 16} ${(top - d) / 2} ${(R() - 0.5) * 10} ${top - d}" stroke="${['#8a9a4a', '#a8b35a', '#6f8a3a'][i % 3]}" stroke-width="2.5" fill="none"/>`; if (i % 3 === 0) t += ell(x + (R() - 0.5) * 6, top + 6, 3, 9, '#8c6239'); }
+    return { w, d, H, A, solid: false, svg: t };
+  },
+  lilypads({ w = 160, d = 60 } = {}) { const R = rng(w * 7 + d); let t = ''; for (let i = 0; i < w / 30; i++) { const x = 16 + R() * (w - 32), y = 10 + R() * (d - 20), rad = 9 + R() * 12; t += circ(x, y, rad, '#3f8f56') + `<path d="M${x} ${y} l${rad} ${-rad * 0.3}" stroke="#7fcaf0" stroke-width="3"/>`; if (i % 3 === 0) t += circ(x - 3, y - 3, 4, '#f4a6c8'); } return { w, d, H: 0, A: 0, solid: false, flat: true, svg: t }; },
+  bigleaf({ w = 160, kind = 'tropical' } = {}) { // a glasshouse bed: big tropical leaves, or cacti from dry places
+    const d = 60, H = 16, A = kind === 'cacti' ? 120 : 150, R = rng(w * 13 + kind.length);
+    let t = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 6, kind === 'cacti' ? '#c9a87a' : '#6e5034') + rr(0, 0, w, d, 6, kind === 'cacti' ? '#e8d2a6' : '#7a5a3a');
+    if (kind === 'cacti') {
+      for (let i = 0; i < w / 40; i++) {
+        const x = 18 + i * 38 + R() * 8, base = d * 0.6;
+        if (i % 3 === 1) t += ell(x, base - 14, 16, 18, '#5f9e6a') + `<path d="M${x} ${base - 32} v36 M${x - 9} ${base - 28} v30 M${x + 9} ${base - 28} v30" stroke="#3f7d4c" stroke-width="1.5"/>` + circ(x, base - 33, 4, '#f2c94c');
+        else { const hh = 60 + R() * 50; t += rr(x - 9, base - hh, 18, hh, 9, '#4f9e63') + `<path d="M${x} ${base - hh + 4} v${hh - 6}" stroke="#2f7d48" stroke-width="1.5"/>`; if (i % 2) t += rr(x + 7, base - hh * 0.6, 16, 8, 4, '#4f9e63') + rr(x + 17, base - hh * 0.6 - 22, 8, 26, 4, '#4f9e63'); }
+      }
+    } else {
+      for (let i = 0; i < w / 36; i++) {
+        const x = 16 + i * 34 + R() * 10, base = d * 0.6, hh = 70 + R() * 70, rot = (R() - 0.5) * 50;
+        t += `<path d="M${x} ${base} q ${rot / 4} ${-hh / 2} ${rot / 3} ${-hh}" stroke="#2f7d48" stroke-width="3" fill="none"/>`;
+        t += `<ellipse cx="${x + rot / 3}" cy="${base - hh}" rx="${18 + R() * 10}" ry="${30 + R() * 14}" fill="${['#2f9e55', '#17803a', '#5cb87a'][i % 3]}" transform="rotate(${rot} ${x + rot / 3} ${base - hh})"/>`;
+        t += `<path d="M${x + rot / 3} ${base - hh - 24} v48" stroke="#9cd3ad" stroke-width="1.5" transform="rotate(${rot} ${x + rot / 3} ${base - hh})"/>`;
+      }
+    }
+    return { w, d, H, A, svg: t };
+  },
+  palm({ size = 1 } = {}) { const w = 140 * size, d = 50 * size, H = 10, A = 250 * size, cx = w / 2; let t = ell(cx, d, 30 * size, 9, 'rgba(19,34,59,.14)') + rr(cx - 8 * size, -A + 60 * size, 16 * size, A - 60 * size + d, 6, '#9a7a4a'); for (let y = -A + 70 * size; y < d; y += 18) t += r(cx - 8 * size, y, 16 * size, 3, '#7a5a2a'); for (let k = 0; k < 8; k++) { const a = -Math.PI + k * Math.PI / 7; t += `<path d="M${cx} ${-A + 60 * size} q ${Math.cos(a) * 50 * size} ${-30 * size} ${Math.cos(a) * 90 * size} ${Math.sin(a) * -40 * size + 20 * size}" stroke="${k % 2 ? '#2f9e55' : '#17803a'}" stroke-width="${9 * size}" fill="none" stroke-linecap="round"/>`; } return { w, d, H, A, svg: t, foot: { x: cx - 14 * size, w: 28 * size } }; },
+  potbench({ w = 260, bags = true } = {}) { // greenhouse staging: seed trays, pots, labels, and paper bags over the flowers being crossed
+    const d = 60, H = 50, A = 70, R = rng(w * 17);
+    let t = shadowUnder(w, d, H) + r(8, d, 8, H, C.woodD) + r(w - 16, d, 8, H, C.woodD) + rr(0, 0, w, d, 4, '#c9a06a') + r(0, d - 6, w, 8, '#a98a5a') + r(6, d + H - 16, w - 12, 6, '#a98a5a');
+    let x = 12;
+    while (x < w - 50) {
+      if (R() > 0.45) { t += rr(x, 18, 46, 22, 2, '#2c3a52') + [0, 1, 2, 3, 4].map((k) => circ(x + 6 + k * 9, 24, 3, '#5cb87a')).join(''); x += 54; }
+      else { t += `<path d="M${x} 22 h22 l-3 20 h-16 z" fill="${C.pot}"/>` + `<path d="M${x + 11} 22 q -4 -22 4 -40" stroke="${C.leafD}" stroke-width="2" fill="none"/>` + circ(x + 15, -18, 5, ['#7b3fa8', '#c8102e', '#ffffff'][Math.floor(R() * 3)]); if (bags && R() > 0.4) t += `<path d="M${x + 6} -8 h18 l-3 -26 h-12 z" fill="#efe3cc" stroke="#c9b48c"/>`; t += rr(x + 2, 26, 8, 12, 1, '#ffffff'); x += 30; }
+    }
+    return { w, d, H, A, svg: t };
+  },
+  shed({ w = 200, col = '#6b8f5e' } = {}) { const d = 70, H = 110, A = 46; return { w, d, H, A, svg: shadowUnder(w, d, H) + `<path d="M-8 ${d} L${w / 2} ${-40} L${w + 8} ${d} z" fill="#7a4a2e"/>` + r(0, d, w, H, col) + [0, 1, 2, 3, 4, 5, 6].map((k) => r(k * w / 7, d, 2, H, shade(col, -0.2))).join('') + r(w * 0.6, d + 30, 50, H - 30, shade(col, -0.25)) + rr(w * 0.12, d + 22, 50, 34, 2, '#cfeaff', `stroke="${shade(col, -0.3)}" stroke-width="4"`) }; },
+  wheelbarrow() { const w = 90, d = 36, H = 26, A = 10; return { w, d, H, A, solid: false, svg: `<path d="M8 4 h60 l-10 ${d} h-40 z" fill="#2f6f9e"/>` + `<path d="M16 6 q 24 -8 46 0" fill="#7a5a3a"/>` + circ(70, d + 12, 12, '#2c3a52') + circ(70, d + 12, 4, '#9cb0c6') + `<path d="M8 4 l-8 -8 M22 ${d} l-4 ${H}" stroke="#5f7590" stroke-width="4" stroke-linecap="round"/>` }; },
+  platform({ w = 260, d = 150 } = {}) { // a raised wooden viewing platform, reached by a ramp, with a rail
+    const H = 56, A = 40;
+    let t = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 8, '#8f6730') + rr(0, 0, w, d, 8, '#c9a06a');
+    for (let x = 12; x < w; x += 18) t += r(x, 4, 3, d - 8, '#b98a4a');
+    t += `<path d="M6 -26 H${w - 6} M6 -26 V${d - 4} M${w - 6} -26 V${d - 4} M6 -10 H${w - 6}" stroke="#5f7590" stroke-width="4" fill="none"/>`;
+    return { w, d, H, A, svg: t };
+  },
+  sundial() { const w = 34, d = 22, H = 46, A = 6; return { w, d, H, A, svg: shadowUnder(w, d, H) + r(9, d - 2, 16, H, '#cfc6b4') + r(7, d + H - 8, 20, 8, '#b9ad96') + ell(17, d - 2, 16, 7, '#e3dccb', 'stroke="#b9ad96" stroke-width="2"') + `<path d="M17 ${d - 2} l8 -12 v12 z" fill="#8a7a5a"/>` }; },
+  sightscreen() { const w = 220, d = 26, H = 120, A = 0; return { w, d, H, A, svg: shadowUnder(w, d, H) + rr(0, 0, w, d + H, 4, '#e8edf2') + rr(0, 0, w, d, 4, '#ffffff') + r(10, d + H - 10, 30, 10, '#2c3a52') + r(w - 40, d + H - 10, 30, 10, '#2c3a52') }; },
+  drinks() { // a folding table at the boundary: water, squash, cups, and a tub of salty snacks
+    const w = 140, d = 52, H = 42, A = 48;
+    return { w, d, H, A, svg: shadowUnder(w, d, H) + r(10, d, 5, H, '#7d93ab') + r(w - 15, d, 5, H, '#7d93ab') + rr(0, 0, w, d, 4, '#ffffff', 'stroke="#d3dfeb"') + r(0, d - 4, w, 6, '#d3dfeb') +
+      rr(10, -30, 24, 40, 4, '#bfe3f7', 'stroke="#8fb9d6"') + rr(14, -36, 16, 8, 2, '#2f6f9e') + rr(40, -24, 22, 34, 4, '#ffb547', 'stroke="#d99a2b"') + rr(44, -30, 14, 7, 2, '#c8102e') +
+      [0, 1, 2].map((k) => `<path d="M${70 + k * 14} 6 h10 l-2 14 h-6 z" fill="#ffffff" stroke="#b9c6d6"/>`).join('') + rr(110, 0, 24, 18, 3, '#e08a00') + boxText('SALT', [110, 2, 134, 16], { size: 7, min: 5, pad: 2 }) };
+  },
+  kitbag() { const w = 110, d = 34, H = 26, A = 40; return { w, d, H, A, solid: false, svg: shadowUnder(w, d, H) + rr(0, 0, w, d + H, 12, '#1f3b63') + r(10, d - 2, w - 20, 4, '#65c9ff') + `<path d="M20 4 L58 -36 M34 4 L70 -34" stroke="#e6d3ad" stroke-width="7" stroke-linecap="round"/>` + `<path d="M58 -36 L66 -44 M70 -34 L78 -42" stroke="#2c3a52" stroke-width="4" stroke-linecap="round"/>` }; },
+  longtable({ w = 600 } = {}) { // a dining-hall table with a bench each side
+    const d = 96, H = 34, A = 22;
+    let t = shadowUnder(w, d, H) + rr(0, -6, w, 14, 3, C.woodF) + rr(0, d - 8, w, 14 + H - 6, 3, C.woodF) + rr(10, 14, w - 20, d - 28, 4, C.wood) + r(10, d - 18, w - 20, 6, C.woodF);
+    for (let x = 30; x < w - 30; x += 60) t += ell(x, 30, 10, 6, '#ffffff', 'stroke="#d3dfeb"') + ell(x + 26, 58, 10, 6, '#ffffff', 'stroke="#d3dfeb"') + r(x + 12, 40, 3, 10, '#9cb0c6');
+    return { w, d, H, A, svg: t };
+  },
+  readtable({ w = 260 } = {}) { // a library table with green lamps and open books
+    const d = 76, H = 36, A = 50;
+    let t = shadowUnder(w, d, H) + rr(8, d, 10, H, 2, C.woodD) + rr(w - 18, d, 10, H, 2, C.woodD) + rr(0, 0, w, d, 5, '#8a5a32') + r(0, d - 8, w, 10, '#6e4524');
+    for (let x = 30; x < w - 40; x += 110) t += r(x + 18, -24, 3, 40, '#c9a06a') + `<path d="M${x + 4} -26 h34 l-6 -14 h-22 z" fill="#17803a"/>` + `<path d="M${x + 44} 30 l26 -4 l26 4 v14 l-26 -4 l-26 4 z" fill="#ffffff" stroke="#d3dfeb"/>`;
+    return { w, d, H, A, svg: t };
+  },
+  dresser({ w = 160, label = '' } = {}) { // a document case on legs: an archive box and papers under glass
+    const d = 56, H = 70, A = 30;
+    let t = shadowUnder(w, d, H) + r(8, d + 20, 8, H - 20, C.woodD) + r(w - 16, d + 20, 8, H - 20, C.woodD) + rr(0, 0, w, d + 20, 4, C.woodF) + rr(0, 0, w, d, 4, C.wood) +
+      `<g transform="rotate(-4 ${w / 2} ${d / 2})">${r(w / 2 - 44, 10, 40, 30, '#f6efdc', 'stroke="#c9b48c"')}${r(w / 2 + 4, 10, 40, 30, '#f6efdc', 'stroke="#c9b48c"')}${[0, 1, 2, 3].map((k) => r(w / 2 - 40, 16 + k * 6, 32, 2, '#9a8a6a') + r(w / 2 + 8, 16 + k * 6, 32, 2, '#9a8a6a')).join('')}</g>` +
+      rr(2, -20, w - 4, d + 20, 6, 'rgba(207,234,249,.32)', 'stroke="#9fc2d8" stroke-width="2"');
+    if (label) t += rr(w / 2 - 54, d + 2, 108, 16, 3, '#13223b') + boxText(label, [w / 2 - 54, d + 2, w / 2 + 54, d + 18], { size: 9, min: 6, pad: 4 });
+    return { w, d, H, A, svg: t };
+  }
+};
+
+/* Plants for the garden beds, drawn standing in a bed at (x, y): leaves first, then flowers. */
+const PLANT = {
+  mixed(x, y, R, i) { const c = ['#e08a00', '#c8102e', '#ffffff', '#7b3fa8', '#f2c94c', '#f4a6c8'][Math.floor(R() * 6)]; return ell(x, y - 8, 12, 8, C.leaf) + `<path d="M${x} ${y - 8} v-34" stroke="${C.leafD}" stroke-width="2"/>` + circ(x, y - 44, 6, c) + circ(x - 7, y - 32, 5, c) + circ(x + 7, y - 30, 4, c); },
+  hoary(x, y) { return PLANT.stock(x, y, true); },
+  smooth(x, y) { return PLANT.stock(x, y, false); },
+  stock(x, y, hairy) { // a stock: hoary (grey-green, downy leaves) or glabrous (smooth, bright green), with purple flowers
+    const leaf = hairy ? '#a9b8a3' : '#3f9e55';
+    let t = ell(x - 8, y - 6, 9, 5, leaf) + ell(x + 8, y - 8, 9, 5, leaf) + ell(x, y - 14, 7, 6, leaf) + `<path d="M${x} ${y - 14} v-30" stroke="${C.leafD}" stroke-width="2.5"/>`;
+    if (hairy) t += [[-10, -7], [-5, -4], [6, -9], [10, -6], [0, -16]].map(([dx, dy]) => circ(x + dx, y + dy, 1.2, '#ffffff')).join('');
+    return t + [0, 1, 2, 3].map((k) => circ(x + (k % 2 ? 4 : -4), y - 26 - k * 6, 4, '#7b3fa8')).join('');
+  },
+  stocks(x, y, R, i) { return PLANT.stock(x, y, i % 4 !== 3); },   // a family of stocks: about three hoary to one glabrous
+  biscutella(x, y, R, i) { const hairy = i % 4 !== 1, leaf = hairy ? '#a9b8a3' : '#3f9e55'; return ell(x, y - 6, 12, 6, leaf) + `<path d="M${x} ${y - 6} v-30" stroke="${C.leafD}" stroke-width="2"/>` + [[-5, -36], [3, -40], [6, -32], [-2, -30]].map(([dx, dy]) => circ(x + dx, y + dy, 3, '#f2c94c')).join(''); },
+  snapdragons(x, y, R, i) { // snapdragons: most flowers two-lipped, a few round and symmetrical (peloric)
+    const peloric = i % 4 === 2, c = ['#e0457b', '#c8102e', '#f4a6c8'][i % 3];
+    let t = ell(x - 6, y - 6, 7, 4, C.leaf) + ell(x + 6, y - 8, 7, 4, C.leaf) + `<path d="M${x} ${y - 6} v-46" stroke="${C.leafD}" stroke-width="2.5"/>`;
+    for (let k = 0; k < 4; k++) t += peloric ? circ(x, y - 20 - k * 9, 5, c) + circ(x, y - 20 - k * 9, 2, '#f2c94c') : `<path d="M${x} ${y - 16 - k * 9} q 9 -2 7 -8 q -6 -1 -7 4 q -1 -5 -7 -4 q -2 6 7 8 z" fill="${c}"/>`;
+    return t;
+  },
+  roses(x, y, R) { let t = ell(x, y - 14, 16, 14, '#2f7d48'); for (let k = 0; k < 5; k++) t += circ(x - 10 + R() * 20, y - 26 + R() * 18, 5, '#ffffff', 'stroke="#e6e9ee"'); return t; },
+  foxgloves(x, y) { let t = ell(x, y - 6, 11, 6, C.leaf) + `<path d="M${x} ${y - 6} v-58" stroke="${C.leafD}" stroke-width="2.5"/>`; for (let k = 0; k < 6; k++) t += ell(x + (k % 2 ? 4 : -4), y - 22 - k * 7, 4, 5, '#ffffff', 'stroke="#d3dfeb"'); return t; },
+  alpine(x, y, R) { const c = ['#9b5fc8', '#f2c94c', '#ffffff', '#c8102e'][Math.floor(R() * 4)]; return ell(x, y - 6, 13, 7, '#5cb87a') + [-6, 0, 6].map((dx) => circ(x + dx, y - 10 - Math.abs(dx) * 0.3, 3, c)).join(''); },
+  rosesfox(x, y, R, i) { return i % 2 ? PLANT.foxgloves(x, y) : PLANT.roses(x, y, R); },   // white roses, with white foxgloves among them in June
+  family(x, y, R, i) { return (i % 3 === 0 ? PLANT.alpine(x, y, R) : PLANT.mixed(x, y, R, i)) + (i % 4 === 0 ? r(x + 10, y - 10, 2, 12, '#5f7590') + r(x + 6, y - 16, 12, 7, '#13223b') : ''); }
 };
 
 /** Return a furniture sprite description, filled in from its type. */
@@ -405,16 +564,94 @@ const WALL_ITEMS = {
     for (const tx of [x - 6, x + w - 18]) t += r(tx, top - 40, 24, base - top + 40, shade(col, -0.08)) + `<path d="M${tx} ${top - 40} l12 -26 l12 26 Z" fill="${dark}"/>` + r(tx + 9, top - 20, 6, 16, '#9fc2d8');
     return t;
   },
+  panes(it, wallH) { // the inside of a glasshouse wall: teak glazing bars, sky and leaves beyond
+    const w = it.w || 1000, x0 = it.x, R = rng(x0 + w * 3);
+    let t = r(x0, 0, w, wallH, '#dff1f6');
+    for (let x = x0 + 10; x < x0 + w; x += 40 + R() * 30) t += ell(x, wallH - 40 - R() * 60, 26 + R() * 20, 40 + R() * 30, ['#9cd3ad', '#7fc495', '#b6dfc0'][Math.floor(R() * 3)], 'opacity=".6"');
+    for (let x = x0; x <= x0 + w; x += 36) t += r(x, 0, 3, wallH, '#8a5a32');
+    for (const y of [40, wallH * 0.55]) t += r(x0, y, w, 4, '#8a5a32');
+    return t + r(x0, wallH - 24, w, 24, '#b07a4a');
+  },
+  treeline(it, wallH) { // trees along the far edge of an outdoor scene
+    const w = it.w || 600, R = rng(it.x * 3 + w);
+    let t = '';
+    for (let x = it.x; x < it.x + w; x += 46 + R() * 30) { const rad = 34 + R() * 30, y = wallH - 30 - R() * 40; t += circ(x, y, rad, ['#3f8f56', '#5aa86c', '#2f7d48', '#4f9e63'][Math.floor(R() * 4)]); }
+    return t + r(it.x, wallH - 40, w, 40, '#4f9e63');
+  },
+  glasshouse(it, wallH) { // a long glasshouse range: teak frames and glass, plants showing through, a taller house in the middle
+    const w = it.w || 1400, x0 = it.x, base = wallH - 10, top = 70, R = rng(x0 + w);
+    const teak = '#8a5a32', glass = '#cfe9f2';
+    let t = r(x0, base - 22, w, 22, '#b07a4a');   // the low wall the glass stands on
+    t += `<path d="M${x0} ${top + 40} L${x0 + w} ${top + 40} L${x0 + w} ${base - 22} L${x0} ${base - 22} Z" fill="${glass}"/>`;
+    for (let x = x0 + 12; x < x0 + w - 12; x += 34 + R() * 20) { const hh = 40 + R() * 70; t += ell(x, base - 22 - hh / 2, 16 + R() * 14, hh / 2, ['#5cb87a', '#2f9e55', '#3f8f56'][Math.floor(R() * 3)], 'opacity=".75"'); }
+    for (let x = x0; x <= x0 + w; x += 28) t += r(x, top + 40, 3, base - 22 - top - 40, teak);
+    t += r(x0, top + 40, w, 4, teak) + r(x0, (top + 40 + base - 22) / 2, w, 3, teak);
+    t += `<path d="M${x0 - 6} ${top + 42} L${x0 + 30} ${top + 18} H${x0 + w - 30} L${x0 + w + 6} ${top + 42} Z" fill="${glass}" stroke="${teak}" stroke-width="4"/>`;
+    const cx = x0 + w / 2, cw = Math.min(260, w * 0.22);   // the taller central house
+    t += r(cx - cw / 2, top - 10, cw, base - 22 - top + 10, glass) + `<path d="M${cx - cw / 2 - 8} ${top - 8} L${cx} ${top - 60} L${cx + cw / 2 + 8} ${top - 8} Z" fill="${glass}" stroke="${teak}" stroke-width="4"/>`;
+    for (let x = cx - cw / 2; x <= cx + cw / 2; x += 26) t += r(x, top - 10, 3, base - 22 - top + 10, teak);
+    t += r(cx - cw / 2, top - 10, cw, 4, teak) + ell(cx, top + 40, cw * 0.36, 50, '#2f9e55', 'opacity=".7"');
+    return t;
+  },
+  gatehouse(it, wallH) { // a red-brick gateway in the "Queen Anne" style, with an arch and open iron gates
+    const w = it.w || 300, x0 = it.x, col = it.col || '#c9775c', trim = '#f4efe6', base = wallH;
+    let t = r(x0, 20, w, base - 20, col) + `<path d="M${x0 - 6} 24 h${w + 12} v-10 h-${w + 12} z" fill="${trim}"/>`;
+    t += `<path d="M${x0 + w / 2 - 50} 14 h100 v-14 h-16 v-10 h-68 v10 h-16 z" fill="${col}"/>`;   // a little gable on top
+    for (const k of [0, 1]) t += r(x0 + 20 + k * (w - 70), 50, 30, 48, '#cfeaff', `stroke="${trim}" stroke-width="4"`) + r(x0 + 33 + k * (w - 70), 50, 3, 48, trim);
+    const ax = x0 + w / 2, aw = 96, at = 70;
+    t += `<path d="M${ax - aw / 2 - 8} ${base} V${at + 40} a${aw / 2 + 8} ${aw / 2 + 8} 0 0 1 ${aw + 16} 0 V${base} Z" fill="${trim}"/>` + `<path d="M${ax - aw / 2} ${base} V${at + 44} a${aw / 2} ${aw / 2} 0 0 1 ${aw} 0 V${base} Z" fill="#b6d6ec"/>`;
+    t += `<path d="M${ax - aw / 2} ${base} V${at + 44} a${aw / 2} ${aw / 2} 0 0 1 ${aw} 0 V${base} Z" fill="#cfe6c4" opacity=".7"/>`;   // the garden, seen through the arch
+    for (const k of [-1, 1]) { const gx = ax + k * (aw / 2 - 2); t += `<path d="M${gx} ${base} V${at + 70} q ${-k * 18} -10 ${-k * 30} 6 V${base}" fill="none" stroke="#2c3a52" stroke-width="3"/>` + circ(gx - k * 15, at + 92, 7, 'none', 'stroke="#2c3a52" stroke-width="2.5"') + circ(gx - k * 15, at + 92, 2.5, '#e08a00'); }
+    return t;
+  },
+  vault(it, wallH, room) { // a barrel-vaulted ceiling: a painted arch with panels, as in a college library or hall
+    const W = room.w, col = it.col || '#3d6fb5';
+    let t = `<path d="M0 0 H${W} V${wallH * 0.42} Q ${W / 2} ${-wallH * 0.1} 0 ${wallH * 0.42} Z" fill="${col}"/>`;
+    const n = Math.max(6, Math.round(W / 150));
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * W / n, y = wallH * 0.12 + Math.abs(x - W / 2) / (W / 2) * wallH * 0.18; t += rr(x - 26, y - 18, 52, 36, 4, shade(col, 0.25), `stroke="#e8c96a" stroke-width="2"`) + (it.marks ? MARKS[i % MARKS.length](x, y) : circ(x, y, 8, '#e8c96a')); }
+    return t + r(0, wallH * 0.42 - 6, W, 6, '#e8c96a');
+  },
+  bookwall(it, wallH) { // bookcases built into the wall, floor to cornice
+    const w = it.w || 300, x0 = it.x, top = it.y || wallH * 0.44, R = rng(x0 * 7 + w);
+    let t = r(x0, top, w, wallH - top, '#6e4524');
+    for (let y = top + 8; y < wallH - 16; y += 30) { t += r(x0 + 4, y + 26, w - 8, 4, '#4a2e17'); let x = x0 + 8; while (x < x0 + w - 12) { const bw = 5 + R() * 6, bh = 16 + R() * 9; t += r(x, y + 26 - bh, bw, bh, ['#7a2e2e', '#1f3b63', '#2f5d3a', '#8a6a3a', '#44546f', '#a8803f'][Math.floor(R() * 6)]); x += bw + 1; } }
+    return t;
+  },
+  archwindow(it, wallH) { // a tall window with a round top, looking out on a garden
+    const w = it.w || 110, x = it.x, top = it.y || 24, hh = wallH - top - 30;
+    return `<path d="M${x - 6} ${top + hh + 6} V${top + w / 2} a${w / 2 + 6} ${w / 2 + 6} 0 0 1 ${w + 12} 0 V${top + hh + 6} Z" fill="#ffffff"/>` + `<path d="M${x} ${top + hh} V${top + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 V${top + hh} Z" fill="#cfeaff"/>` +
+      `<path d="M${x} ${top + hh} V${top + hh - 34} q ${w * 0.3} -26 ${w * 0.6} -8 q ${w * 0.2} -14 ${w * 0.4} -2 V${top + hh} Z" fill="#7fbf7f"/>` + circ(x + w * 0.3, top + hh - 46, 16, '#4f9e63') + r(x + w / 2 - 2, top + 6, 4, hh - 6, '#ffffff') + r(x, top + hh * 0.55, w, 4, '#ffffff') + r(x - 10, top + hh + 6, w + 20, 6, '#e6edf5');
+  },
+  painting(it) { // a landscape in a gilt frame
+    const w = it.w || 120, hh = it.h || 86, y = it.y || 30, x = it.x;
+    return rr(x - 6, y - 6, w + 12, hh + 12, 3, '#c9a24a') + r(x, y, w, hh, '#cfe6f5') + `<path d="M${x} ${y + hh} V${y + hh * 0.6} q ${w * 0.25} -${hh * 0.25} ${w * 0.5} -4 q ${w * 0.25} -${hh * 0.2} ${w * 0.5} 6 V${y + hh} Z" fill="#7fae5e"/>` + circ(x + w * 0.75, y + hh * 0.28, 9, '#ffe9a8');
+  },
+  lift(it, wallH) { // lift doors in a steel frame, a floor number above them, and a call button beside; shorter on a low wall
+    const w = it.w || 110, x = it.x, hh = Math.min(140, wallH - 48), top = wallH - hh, by = top + Math.round(hh * 0.42);
+    return r(x - 12, top - 12, w + 24, hh + 12, '#b9c6d6') + r(x, top, w, hh, '#d9e2eb') + r(x + w / 2 - 1, top, 2, hh, '#8a9bb0') + r(x + 6, top + 6, w / 2 - 9, hh - 12, '#e6ecf2') + r(x + w / 2 + 3, top + 6, w / 2 - 9, hh - 12, '#e6ecf2') +
+      rr(x + w / 2 - 30, top - 38, 60, 24, 4, '#0e1a2e') + boxText(String(it.level ?? ''), [x + w / 2 - 30, top - 38, x + w / 2 + 30, top - 14], { size: 14, min: 9, fill: '#ffb547', pad: 4, weight: 800 }) +
+      rr(x + w + 18, by, 18, 34, 4, '#c3cfdc') + circ(x + w + 27, by + 10, 4, '#ffffff', `stroke="${C.ink3}"`) + circ(x + w + 27, by + 24, 4, '#ffffff', `stroke="${C.ink3}"`);
+  },
   facade(it, wallH) { // for outdoor scenes: the front of a building along the top edge
     const w = it.w || 400, hh = wallH, col = it.col || '#e8dcc6', frame = it.trim || shade(col, -0.25);
     let s = '';
     if (it.gables) for (let x = it.x + 20; x < it.x + w - 100; x += 210) s += `<path d="M${x} 40 h110 v-16 h-14 v-12 h-14 v-10 h-26 v10 h-14 v12 h-14 v16 z" fill="${col}"/>`;   // Dutch gables on the roofline
+    if (it.cupola) { const cx = it.x + w / 2; s += r(cx - 16, 0, 32, 34, '#f4efe6') + `<path d="M${cx - 22} 2 q 22 -30 44 0 z" fill="#6f8f9e"/>` + r(cx - 2, -22, 4, 14, '#6f8f9e'); }
+    if (it.chimneys) for (let x = it.x + 60; x < it.x + w - 40; x += 240) s += r(x, it.gables ? 4 : -20, 18, 40, shade(col, -0.12)) + r(x - 3, it.gables ? 0 : -24, 24, 6, shade(col, -0.25));
     s += r(it.x, it.gables ? 40 : 0, w, hh - (it.gables ? 40 : 0), col) + r(it.x, hh - 14, w, 14, shade(col, -0.15));
-    for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, 52, 40, 48, '#cfeaff', `stroke="${frame}" stroke-width="4"`) + r(x, 74, 40, 3, frame) + r(x + 18.5, 52, 3, 48, frame);
+    const rows = it.storeys || 1;
+    for (let k = 0; k < rows; k++) { const wy = 52 + k * Math.min(66, (hh - 80) / rows); for (let x = it.x + 24; x < it.x + w - 40; x += 70) s += r(x, wy, 40, Math.min(48, (hh - 80) / rows - 12), '#cfeaff', `stroke="${frame}" stroke-width="4"`) + r(x + 18.5, wy, 3, Math.min(48, (hh - 80) / rows - 12), frame); }
     if (it.label) { const lw = Math.max(160, boxWidthFor(it.label, 12, 14, { ls: 1 })), lx = it.x + w / 2 - lw / 2; s += rr(lx, 8, lw, 26, 4, C.ink) + boxText(it.label, [lx, 8, lx + lw, 34], { size: 12, min: 9, pad: 14, ls: 1, baseline: 26 }); }
     return s;
   }
 };
+
+const MARKS = [
+  (x, y) => `<path d="M${x} ${y - 10} v20 M${x - 8} ${y + 4} q 8 10 16 0 M${x - 6} ${y - 6} h12" stroke="#e8c96a" stroke-width="2.5" fill="none"/>`,          // an anchor
+  (x, y) => circ(x, y + 2, 7, 'none', 'stroke="#e8c96a" stroke-width="2.5"') + `<path d="M${x} ${y - 12} v8 M${x - 4} ${y - 8} h8" stroke="#e8c96a" stroke-width="2.5"/>`,   // an orb and cross
+  (x, y) => `<path d="M${x - 10} ${y + 6} l4 -14 l6 8 l6 -8 l4 14 z" fill="#e8c96a"/>`,                                                                                     // a crown
+  (x, y) => `<path d="M${x - 9} ${y + 8} q 9 -26 18 0 M${x - 4} ${y + 8} q 4 -12 8 0" stroke="#e8c96a" stroke-width="2.5" fill="none"/>`                                   // a dolphin's arch
+];
 
 /** The background of a room, as one SVG string: floor, walls, windows and wall items. */
 export function roomBackground(room) {
@@ -427,10 +664,31 @@ export function roomBackground(room) {
   for (const z of room.zones || []) { // painted areas on the floor: rugs, a stage, a path, a river, a bridge
     if (z.kind === 'water') {
       const R = rng(z.x + z.y * 7);
-      s += r(z.x, z.y, z.w, z.h, '#8fd3f7') + r(z.x, z.y, z.w, 10, '#6cc1ee', 'opacity=".6"');
+      s += (z.rx ? rr(z.x - 6, z.y - 6, z.w + 12, z.h + 12, z.rx + 6, '#b9a77c') + rr(z.x, z.y, z.w, z.h, z.rx, '#8fd3f7') : r(z.x, z.y, z.w, z.h, '#8fd3f7') + r(z.x, z.y, z.w, 10, '#6cc1ee', 'opacity=".6"'));
       for (let i = 0; i < (z.w * z.h) / 5200; i++) { const wx = z.x + R() * (z.w - 60), wy = z.y + 18 + R() * (z.h - 30); s += `<path class="ripple" d="M${wx.toFixed(0)} ${wy.toFixed(0)} q 10 -6 20 0 t 20 0" fill="none" stroke="#d8f1fd" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`; }
       continue;
     }
+    if (z.kind === 'gravel' || z.kind === 'soil') { // a gravel path, or dug earth
+      const R = rng(z.x * 3 + z.y), base = z.col || (z.kind === 'soil' ? '#8a6a46' : '#ece3cf'), dot = shade(base, z.kind === 'soil' ? -0.2 : -0.12);
+      s += rr(z.x, z.y, z.w, z.h, z.rx ?? 14, base);
+      for (let i = 0; i < (z.w * z.h) / 900; i++) s += circ(z.x + 6 + R() * (z.w - 12), z.y + 6 + R() * (z.h - 12), 1.6, dot);
+      continue;
+    }
+    if (z.kind === 'meadow') { // long grass, mown round: you can't walk through it
+      const R = rng(z.x + z.y * 5);
+      s += rr(z.x, z.y, z.w, z.h, z.rx ?? 10, '#a9cf8f');
+      for (let i = 0; i < (z.w * z.h) / 380; i++) { const x = z.x + 4 + R() * (z.w - 8), y = z.y + 10 + R() * (z.h - 12); s += `<path d="M${x} ${y} l2 -12 M${x + 4} ${y} l-1 -10 M${x + 7} ${y} l3 -11" stroke="${['#6f9a52', '#7fae5e', '#5f8a46'][i % 3]}" stroke-width="2" fill="none"/>`; }
+      continue;
+    }
+    if (z.kind === 'boardwalk') { // planks over water, with posts
+      s += r(z.x, z.y, z.w, z.h, '#c9a06a') + r(z.x, z.y + z.h, z.w, 8, '#8f6730');
+      if (z.w >= z.h) for (let x = z.x + 14; x < z.x + z.w; x += 16) s += r(x, z.y, 2, z.h, '#b48a5a');
+      else for (let y = z.y + 14; y < z.y + z.h; y += 16) s += r(z.x, y, z.w, 2, '#b48a5a');
+      continue;
+    }
+    if (z.kind === 'mound') { s += ell(z.x + z.w / 2, z.y + z.h / 2 + 8, z.w / 2, z.h / 2, 'rgba(19,34,59,.10)') + ell(z.x + z.w / 2, z.y + z.h / 2, z.w / 2, z.h / 2, z.col || '#b9dcaa') + ell(z.x + z.w * 0.42, z.y + z.h * 0.4, z.w * 0.3, z.h * 0.26, '#cfe8c2', 'opacity=".8"'); continue; }
+    if (z.kind === 'path') { s += `<path d="M${z.points.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="${z.col || '#e8e2d2'}" stroke-width="${z.width || 56}" stroke-linecap="butt" stroke-linejoin="round"/>`; continue; }   // a path at an angle, across a park
+    if (z.kind === 'rope') { s += ell(z.x + z.w / 2, z.y + z.h / 2, z.w / 2, z.h / 2, 'none', `stroke="${z.col || '#ffffff'}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".9"`); continue; }
     if (z.kind === 'bridge') {
       s += rr(z.x, z.y, z.w, z.h, 4, z.col || '#e3d6bb') + r(z.x, z.y + z.h, z.w, 10, shade(z.col || '#e3d6bb', -0.3));
       for (let y = z.y + 24; y < z.y + z.h - 4; y += 26) s += r(z.x + 4, y, z.w - 8, 2, shade(z.col || '#e3d6bb', -0.1));   // the deck's stone slabs
@@ -444,14 +702,20 @@ export function roomBackground(room) {
   } else {
     s += r(0, 0, w, wallH, wall.a) + r(0, wallH - 12, w, 12, wall.b) + r(0, 0, w, 10, shade(wall.a, -0.08));
   }
-  for (const it of room.wallItems || []) if (WALL_ITEMS[it.t]) s += WALL_ITEMS[it.t](it, wallH);
+  for (const it of room.wallItems || []) if (WALL_ITEMS[it.t]) s += WALL_ITEMS[it.t](it, wallH, room);
   for (const lbl of room.labels || []) s += boxText(lbl.t, [lbl.x - 6, lbl.y - 14, Math.min(w - 18, lbl.x + (lbl.w || 420)), lbl.y + 4], { size: 12, min: 8, fill: 'rgba(19,34,59,.38)', align: 'start', pad: 6, ls: 3, baseline: lbl.y });
   if (!room.outdoor) {
     const wallTop = shade(wall.b, -0.3);
-    s += r(0, 0, side, h, wallTop) + r(w - side, 0, side, h, wallTop);
+    // the side walls, with openings where a side exit leads on
+    for (const sx of [0, w - side]) {
+      const holes = (room.exits || []).filter((e) => e.side === (sx ? 'right' : 'left')).map((e) => [e.y - e.h / 2, e.y + e.h / 2]).sort((a, b) => a[0] - b[0]);
+      let y = 0;
+      for (const [a, b] of holes) { if (a > y) s += r(sx, y, side, a - y, wallTop); s += r(sx, a, side, b - a, shade(f.a, -0.06)); y = b; }
+      if (y < h) s += r(sx, y, side, h - y, wallTop);
+    }
     // the near wall is drawn low, with gaps where the doors are
     let x = 0;
-    const gaps = (room.exits || []).filter((e) => e.side !== 'back').map((e) => [e.x - e.w / 2, e.x + e.w / 2]).sort((a, b) => a[0] - b[0]);
+    const gaps = (room.exits || []).filter((e) => !e.side).map((e) => [e.x - e.w / 2, e.x + e.w / 2]).sort((a, b) => a[0] - b[0]);
     for (const [a, b] of gaps) { if (a > x) s += r(x, h - 18, a - x, 18, wallTop); x = b; }
     if (x < w) s += r(x, h - 18, w - x, 18, wallTop);
   }

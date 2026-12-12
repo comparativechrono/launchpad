@@ -1,11 +1,11 @@
 /* The game: the bar along the top, the map, the places, and the notebook. Moves you between the map and rooms,
    runs conversations, hands out tasks, and celebrates what you finish. */
-import { h, fmt, plural, bus, lower } from '../core/util.js';
+import { h, fmt, plural, bus, lower, reducedMotion } from '../core/util.js';
 import { game, LEVELS } from '../core/state.js';
 import { sfx } from '../core/audio.js';
 import { mountMap } from '../world/map.js';
 import { mountRoom } from '../world/room.js';
-import { ROOMS } from '../data/rooms.js';
+import { ROOMS, LIFTS } from '../data/rooms.js';
 import { placeById, START } from '../data/places.js';
 import { GUIDE_HOME, guideLines, guideTitle, portraitFor, careerById } from '../data/guides.js';
 import { taskById } from '../data/tasks/index.js';
@@ -97,6 +97,8 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   function enterRoom(id, spawnAt, zoom) {
     clearStage(); view = 'room'; setTab('room'); roomId = id;
     const def = Object.assign({}, ROOMS[id]);
+    // some places change once you have helped there: the punt jam clears
+    if (def.cleared && game.isDone(def.cleared.when)) Object.assign(def, def.cleared);
     if (spawnAt) def.spawnAt = spawnAt;
     if (zoom) def.zoom = zoom;   // ?continue&room=<id>&zoom=0.6, for looking at a whole room when testing
     stage.classList.add('stage-room');
@@ -109,9 +111,40 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
       player: s.player, guideTitle, busy: () => dialogue.isOpen(),
       showHint: !game.hasFlag('walked'),
       indicator, onTalk, onObject,
-      onExit: (e) => { if (e.to === 'map') leaveRoom(); else enterRoom(e.to, e.spawnAt); }
+      onExit: (e) => { if (e.lift) openLift(e); else if (e.to === 'map') leaveRoom(); else enterRoom(e.to, e.spawnAt); }
     });
     game.flag('walked');
+  }
+
+  /* ---------- the lift: choose a floor, the doors close, the number counts, the doors open ---------- */
+  function openLift(e) {
+    const L = LIFTS[e.lift], here = L.floors.find((f) => f.room === roomId);
+    let m = null;
+    const body = h('div', { class: 'lift' },
+      h('p', { class: 'eyebrow' }, L.name + ' · the lift'),
+      h('h2', null, 'Which floor?'),
+      h('div', { class: 'lift-panel' }, ...L.floors.slice().reverse().map((f) => h('button', { class: 'lift-b' + (f === here ? ' here' : ''), type: 'button', disabled: f === here ? true : null,
+        'aria-label': `${f.levelName || 'Level ' + f.level}: ${f.name}${f === here ? ' (you are here)' : ''}`, onclick: () => { sfx('click'); m.close(); ride(L, here, f); } },
+      h('span', { class: 'lift-n', 'aria-hidden': 'true' }, f.level), h('span', { class: 'lift-t' }, h('b', null, f.name + (f === here ? ' · you are here' : '')), h('span', null, f.sub)))))
+    );
+    m = openModal(body, { label: 'The lift' });
+  }
+  function ride(L, from, to) {
+    if (reducedMotion()) { enterRoom(to.room, to.spawnAt); return; }
+    const shown = h('span', null, from ? from.level : ''), sub = h('small', null, to.name);
+    const ov = h('div', { class: 'lift-ride', 'aria-hidden': 'true' }, h('div', { class: 'lift-door l' }), h('div', { class: 'lift-door r' }), h('div', { class: 'lift-display' }, shown, sub));
+    root.append(ov);
+    sfx('door');
+    requestAnimationFrame(() => ov.classList.add('shut'));
+    const levels = L.floors.map((f) => f.level), a = levels.indexOf(from ? from.level : levels[0]), b = levels.indexOf(to.level);
+    const path = []; for (let i = a; i !== b; i += Math.sign(b - a)) path.push(levels[i + Math.sign(b - a)]);
+    let k = 0;
+    const tick = () => {
+      if (k < path.length) { shown.textContent = path[k++]; setTimeout(tick, 320); return; }
+      enterRoom(to.room, to.spawnAt);
+      setTimeout(() => { ov.classList.remove('shut'); sfx('open'); setTimeout(() => ov.remove(), 500); }, 250);
+    };
+    setTimeout(tick, 520);
   }
 
   /* ---------- what shows over people's heads ---------- */

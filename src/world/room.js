@@ -12,9 +12,30 @@ import { GUIDE_LOOKS, EXTRA_PALETTE } from '../avatar/npcs.js';
 import { sfx } from '../core/audio.js';
 import { modalOpen } from '../ui/modal.js';
 
+/** A binary heap of [priority, x, y], lowest priority first: the open set of the route search. */
+class Heap {
+  constructor() { this.a = []; }
+  get size() { return this.a.length; }
+  push(p, x, y) {
+    const a = this.a; a.push([p, x, y]);
+    let i = a.length - 1;
+    while (i > 0) { const j = (i - 1) >> 1; if (a[j][0] <= a[i][0]) break; [a[i], a[j]] = [a[j], a[i]]; i = j; }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last; let i = 0;
+      for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && a[l][0] < a[m][0]) m = l; if (r < a.length && a[r][0] < a[m][0]) m = r; if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; }
+    }
+    return top;
+  }
+}
+
 const SPR_W = 64, SPR_H = 96;          // a person, in world units
 const R_PLAYER = 13, CELL = 16, SPEED = 230; // speed in world units per second
 const TALK_RANGE = 78, LOOK_RANGE = 70;
+// what the prompt says by a door: "Into the glasshouses" as it is, "The lift" as "Go to the lift"
+const exitPrompt = (l = 'the door') => /^(Into|Out|Back|Across|Up|Down|Through|Onto|Over)\b/.test(l) ? l : 'Go to ' + l.replace(/^To /, '').replace(/^The /, 'the ');
 
 export function mountRoom(container, room, ctx) {
   const vp = h('div', { class: 'room-vp', tabindex: '-1' });
@@ -29,11 +50,14 @@ export function mountRoom(container, room, ctx) {
   const sprites = [];
   const blocks = [];   // collision rectangles {x, y, w, h}
   function addSprite(el, x, y, z) { el.style.transform = `translate3d(${x}px, ${y}px, 0)`; el.style.zIndex = String(Math.round(z)); world.append(el); sprites.push(el); return el; }
+  const decks = [];     // places you can stand over water: punts, boardwalks, bridges {x, y, w, h}
   for (const it of room.furniture || []) {
     const f = furniture(it);
-    const el = h('div', { class: 'spr furn' + (it.flip ? ' flip' : ''), 'aria-hidden': 'true' });
+    const el = h('div', { class: 'spr furn' + (it.flip ? ' flip' : '') + (it.cls ? ' ' + it.cls : ''), 'aria-hidden': 'true' });
     el.innerHTML = `<svg viewBox="0 ${-f.A} ${f.w} ${f.d + f.H + f.A}" width="${f.w}" height="${f.d + f.H + f.A}">${f.svg}</svg>`;
-    addSprite(el, it.x, it.y - f.H - f.A, f.flat ? 1 : it.y + f.d);
+    // a deck is drawn just under anyone standing on it, and over the decks further up the screen
+    addSprite(el, it.x, it.y - f.H - f.A, it.deck ? it.y : f.flat ? 1 : it.y + f.d);
+    if (it.deck) { decks.push({ x: it.x + 4, y: it.y + 2, w: f.w - 8, h: f.d - 2 }); continue; }
     if (f.solid !== false && !f.flat) {
       const fx = f.foot ? f.foot.x : (it.inset || 4), fw = f.foot ? f.foot.w : f.w - 2 * (it.inset || 4);   // foot: only part of it is in the way
       blocks.push({ x: it.x + fx, y: it.y + 4, w: fw, h: f.d + (it.extraDepth || 0) - 2 });
@@ -47,16 +71,31 @@ export function mountRoom(container, room, ctx) {
     blocks.push({ x: wl.x, y: wl.y, w: wl.w, h: wl.h });
   }
 
-  for (const b of room.blocks || []) blocks.push(b);   // places you can't walk that have nothing drawn on them: water, a cricket square
+  for (const b of room.blocks || []) blocks.push(b);   // places you can't walk that have nothing drawn on them: a cricket square
+  // painted areas can be in the way too: a flower bed, a pond. Water can be crossed only on a deck: a punt, a
+  // bridge or a boardwalk.
+  const water = [];
+  for (const z of room.zones || []) {
+    if (z.kind === 'water' && !z.wade) water.push(z);
+    else if (z.kind === 'bridge' || z.kind === 'boardwalk' || z.deck) decks.push(z);
+    else if (z.solid) blocks.push({ x: z.x, y: z.y, w: z.w, h: z.h });
+  }
+  for (const d of room.decks || []) decks.push(d);
+  const onDeck = (x, y) => decks.some((d) => x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h);
+  const inWater = (x, y, r) => water.some((z) => x + r * 0.4 > z.x && x - r * 0.4 < z.x + z.w && y + 3 > z.y && y - 3 < z.y + z.h);
 
   /* ---------- the walkable area and routes ---------- */
   const side = room.outdoor ? 6 : 22, top = (room.wallH ?? 150) + 8, bottom = room.h - 22;
+  const sideExits = (room.exits || []).filter((e) => e.side === 'left' || e.side === 'right');
   const solidAt = (x, y, r = R_PLAYER) => {
     if (x < side + r || x > room.w - side - r || y < top + r * 0.4 || y > bottom - 2) {
-      const inExit = (room.exits || []).some((e) => e.side !== 'back' && y > bottom - 30 && Math.abs(x - e.x) < e.w / 2 - 6);
-      if (!(inExit && y <= room.h + 10 && x >= side + r && x <= room.w - side - r)) return true;
+      const inExit = (room.exits || []).some((e) => !e.side && y > bottom - 30 && Math.abs(x - e.x) < e.w / 2 - 6);
+      const inSide = sideExits.some((e) => Math.abs(y - e.y) < e.h / 2 - 6 && (e.side === 'left' ? x < side + r + 30 : x > room.w - side - r - 30));
+      const okY = y >= top + r * 0.4 && y <= bottom - 2;
+      if (!(inExit && y <= room.h + 10 && x >= side + r && x <= room.w - side - r) && !(inSide && okY && x >= 2 && x <= room.w - 2)) return true;
     }
     for (const b of blocks) if (x + r > b.x && x - r < b.x + b.w && y + r * 0.5 > b.y && y - r * 0.5 < b.y + b.h) return true;
+    if (water.length && inWater(x, y, r) && !onDeck(x, y)) return true;
     return false;
   };
   const GW = Math.ceil(room.w / CELL), GH = Math.ceil(room.h / CELL);
@@ -81,18 +120,21 @@ export function mountRoom(container, room, ctx) {
     const s = nearestFree(ax, ay), g = nearestFree(bx, by);
     if (!s || !g) return null;
     const key = (x, y) => y * GW + x;
-    const open = [[0, s[0], s[1]]], came = new Map(), cost = new Map([[key(s[0], s[1]), 0]]);
+    const open = new Heap(), came = new Map(), cost = new Map([[key(s[0], s[1]), 0]]), closed = new Set();
+    open.push(0, s[0], s[1]);
     const H = (x, y) => Math.hypot(x - g[0], y - g[1]);
     let found = false, guard = 0;
-    while (open.length && guard++ < 20000) {
-      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
-      const [, x, y] = open.splice(bi, 1)[0];
+    while (open.size && guard++ < 60000) {
+      const [, x, y] = open.pop();
+      const kk = key(x, y);
+      if (closed.has(kk)) continue;
+      closed.add(kk);
       if (x === g[0] && y === g[1]) { found = true; break; }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const nx = x + dx, ny = y + dy;
         if (!free(nx, ny) || (dx && dy && (!free(x + dx, y) || !free(x, y + dy)))) continue;
         const c = cost.get(key(x, y)) + (dx && dy ? 1.414 : 1), k = key(nx, ny);
-        if (!cost.has(k) || c < cost.get(k)) { cost.set(k, c); came.set(k, [x, y]); open.push([c + H(nx, ny), nx, ny]); }
+        if (!cost.has(k) || c < cost.get(k)) { cost.set(k, c); came.set(k, [x, y]); open.push(c + H(nx, ny), nx, ny); }
       }
     }
     if (!found) return null;
@@ -150,6 +192,11 @@ export function mountRoom(container, room, ctx) {
     btn.addEventListener('click', (e) => { e.stopPropagation(); goTo(t); });
     return t;
   });
+  for (const e of sideExits) {   // an opening in a side wall, with a sign, so you can see where it leads
+    const el = h('div', { class: 'spr side-exit ' + e.side, 'aria-hidden': 'true' }, h('span', { class: 'tag' }, (e.side === 'left' ? '← ' : '') + (e.label || 'Way out') + (e.side === 'right' ? ' →' : '')));
+    el.style.transform = `translate3d(${e.side === 'left' ? 8 : room.w - 8}px, ${e.y - 40}px, 0)`; el.style.zIndex = '8999';
+    world.append(el);
+  }
   const backDoors = (room.exits || []).filter((e) => e.side === 'back').map((e) => {
     const el = h('div', { class: 'spr obj door' });
     const btn = h('button', { class: 'spr-btn obj-btn', type: 'button', 'aria-label': (e.label || 'Door') + '. Press Enter to go through.' });
@@ -311,7 +358,8 @@ export function mountRoom(container, room, ctx) {
       }
       if (me.moving) { stepAcc += dt; if (stepAcc > 0.3) { stepAcc = 0; sfx('step'); } }
       // leaving by a door in the near wall
-      for (const e of room.exits || []) if (e.side !== 'back' && me.y > room.h - 26 && Math.abs(me.x - e.x) < e.w / 2) { sfx('door'); ctx.onExit(e); return; }
+      for (const e of room.exits || []) if (!e.side && me.y > room.h - 26 && Math.abs(me.x - e.x) < e.w / 2) { sfx('door'); ctx.onExit(e); return; }
+      for (const e of sideExits) if (Math.abs(me.y - e.y) < e.h / 2 && (e.side === 'left' ? me.x < 12 : me.x > room.w - 12)) { sfx('door'); ctx.onExit(e); return; }
     }
     // everyone else
     for (const a of actors) {
@@ -345,7 +393,7 @@ export function mountRoom(container, room, ctx) {
       for (const t of backDoors) t.el.classList.toggle('near', near === t);
       if (near && !paused) {
         const what = near.kind === 'object' ? 'Look at the ' + near.o.label.charAt(0).toLowerCase() + near.o.label.slice(1)
-          : near.kind === 'exit' ? 'Go to ' + (near.e.label || 'the door').replace(/^To /, '')
+          : near.kind === 'exit' ? exitPrompt(near.e.label)
             : 'Talk to ' + (near.a.def.guide ? 'the ' + ctx.guideTitle(near.a.def.guide, true) : (near.a.def.label || 'them'));
         prompt.innerHTML = ''; prompt.append(h('kbd', null, 'E'), ' ' + what); prompt.hidden = false;
       } else prompt.hidden = true;

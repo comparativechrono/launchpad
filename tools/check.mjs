@@ -8,7 +8,7 @@
 import { QUESTIONS, ETHICS, SPECS, CAREERS } from '../src/data/course.js';
 import { TASKS, taskById } from '../src/data/tasks/index.js';
 import { CASES } from '../src/data/cases.js';
-import { ROOMS } from '../src/data/rooms.js';
+import { ROOMS, LIFTS } from '../src/data/rooms.js';
 import { PLACES } from '../src/data/places.js';
 import { GUIDE_HOME } from '../src/data/guides.js';
 import { ACTIVITIES } from '../src/data/activities.js';
@@ -60,7 +60,24 @@ for (const a of ACTIVITIES) {
 const inFrame = (lon, lat, f) => f && lon >= f.west && lon <= f.east && lat <= f.north && lat >= f.south;
 for (const p of PLACES) if (!inFrame(p.lon, p.lat, FRAMES[p.frame || 'city'])) bad(`place ${p.id} is outside its frame of the map`);
 for (const l of LANDMARKS) if (!inFrame(l.lon, l.lat, FRAMES.city)) bad(`landmark ${l.id} is outside the city map`);
-for (const p of PLACES) if (p.explore && TASKS.some((t) => t.at && (ROOMS[p.room].objects || []).some((o) => o.id === t.at))) bad(`place ${p.id} is for exploring but has a task`);
+// every room of a place: the one you arrive in, and the rooms you can walk or ride the lift to
+const roomsOf = (p) => {
+  const out = new Set([p.room]), todo = [p.room];
+  while (todo.length) for (const e of (ROOMS[todo.shift()] || {}).exits || []) for (const to of e.lift ? (LIFTS[e.lift] ? LIFTS[e.lift].floors.map((f) => f.room) : []) : [e.to]) {
+    if (ROOMS[to] && ROOMS[to].place === p.id && !out.has(to)) { out.add(to); todo.push(to); }
+  }
+  return [...out];
+};
+// a place to explore has no tasks of its own, only steps of the cases that pass through it
+for (const p of PLACES) if (ROOMS[p.room] && p.explore) for (const t of TASKS) {
+  if (t.at && !t.case && roomsOf(p).some((rid) => (ROOMS[rid].objects || []).some((o) => o.id === t.at))) bad(`place ${p.id} is for exploring but has the task ${t.id}`);
+}
+// every room belongs to a place, and can be reached from it
+const reached = new Set(PLACES.filter((p) => ROOMS[p.room]).flatMap(roomsOf));
+for (const [rid, r] of Object.entries(ROOMS)) {
+  if (!PLACES.some((p) => p.id === r.place)) bad(`${rid}: no place ${r.place}`);
+  else if (!reached.has(rid)) bad(`${rid}: can't be reached from its place, ${r.place}`);
+}
 
 for (const c of CASES) for (const s of c.steps) {
   if (!taskById[s]) bad(`case ${c.id}: no task ${s}`);
@@ -73,26 +90,172 @@ for (const [g, home] of Object.entries(GUIDE_HOME)) {
 }
 for (const c of CAREERS) if (!GUIDE_HOME[c.id]) bad(`career ${c.id} has no place in the game`);
 
-// furniture types, exits, and people standing in furniture
-for (const [rid, r] of Object.entries(ROOMS)) {
-  const blocks = [];
+// furniture types, exits, and people standing in furniture or in the water. A room that changes once a case step is
+// done (cleared) is checked both ways.
+function layout(r) {
+  const blocks = [], water = [], decks = [];
   for (const it of r.furniture || []) {
-    if (!FURN[it.t]) { bad(`${rid}: unknown furniture ${it.t}`); continue; }
+    if (!FURN[it.t]) continue;
     const f = furniture(it);
+    if (it.deck) { decks.push({ x: it.x + 4, y: it.y + 2, w: f.w - 8, h: f.d - 2 }); continue; }   // a punt you can walk on
     if (f.solid !== false && !f.flat) blocks.push({ x: it.x + (f.foot ? f.foot.x : 0), y: it.y, w: f.foot ? f.foot.w : f.w, h: f.d, t: it.t });
-    if (it.x < 0 || it.x + f.w > r.w || it.y + f.d > r.h) bad(`${rid}: ${it.t} at ${it.x},${it.y} sticks out of the room`);
   }
   for (const w of r.walls || []) blocks.push({ x: w.x, y: w.y, w: w.w, h: w.h, t: 'wall' });
-  for (const e of r.exits || []) if (e.to !== 'map' && !ROOMS[e.to]) bad(`${rid}: exit to unknown room ${e.to}`);
-  const inBlock = (x, y) => blocks.find((b) => x + 10 > b.x && x - 10 < b.x + b.w && y + 5 > b.y && y - 5 < b.y + b.h);
-  for (const p of r.people || []) for (const [x, y] of p.path) {
-    const b = inBlock(x, y);
-    // people marked aboard are meant to be in something: a punt on the river
-    if (b && !(p.aboard && b.t === p.aboard)) bad(`${rid}: ${p.guide || p.label} stands at ${x},${y}, inside a ${b.t}`);
-    if (p.aboard && (!b || b.t !== p.aboard)) bad(`${rid}: ${p.guide || p.label} should be aboard a ${p.aboard} at ${x},${y}`);
-    if (y < (r.wallH ?? 150) + 8) bad(`${rid}: ${p.guide || p.label} stands in the back wall at ${x},${y}`);
+  for (const b of r.blocks || []) blocks.push({ ...b, t: 'block' });
+  for (const z of r.zones || []) {
+    if (z.kind === 'water' && !z.wade) water.push(z);
+    else if (z.kind === 'bridge' || z.kind === 'boardwalk' || z.deck) decks.push(z);
+    else if (z.solid) blocks.push({ x: z.x, y: z.y, w: z.w, h: z.h, t: z.kind || 'zone' });
   }
-  const sp = r.spawn; if (sp && inBlock(sp[0], sp[1])) bad(`${rid}: the spawn point is inside furniture`);
+  for (const d of r.decks || []) decks.push(d);
+  const inBlock = (x, y) => blocks.find((b) => x + 10 > b.x && x - 10 < b.x + b.w && y + 5 > b.y && y - 5 < b.y + b.h);
+  const onDeck = (x, y) => decks.some((d) => x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h);
+  const wet = (x, y) => water.some((z) => x + 6 > z.x && x - 6 < z.x + z.w && y + 3 > z.y && y - 3 < z.y + z.h) && !onDeck(x, y);
+  const outside = (x, y) => x < 0 || y < (r.wallH ?? 150) + 8 || x > r.w || y > r.h;
+  return { inBlock, wet, outside, free: (x, y) => !inBlock(x, y) && !wet(x, y) && !outside(x, y) };
+}
+const SIDES = ['back', 'left', 'right'];
+for (const [rid, r0] of Object.entries(ROOMS)) {
+  for (const it of r0.furniture || []) if (!FURN[it.t]) bad(`${rid}: unknown furniture ${it.t}`);
+  for (const z of r0.zones || []) if (z.kind === 'path' && !(z.points && z.points.length > 1)) bad(`${rid}: a path with fewer than two points`);
+  for (const e of r0.exits || []) {
+    if (e.side && !SIDES.includes(e.side)) bad(`${rid}: an exit on an unknown side, ${e.side}`);
+    if (e.lift) {
+      const L = LIFTS[e.lift];
+      if (!L) bad(`${rid}: an exit into an unknown lift ${e.lift}`);
+      else if (!L.floors.some((f) => f.room === rid)) bad(`${rid}: the lift ${e.lift} doesn't stop here`);
+      if (e.side !== 'back') bad(`${rid}: the lift should be a door in the back wall`);
+      continue;
+    }
+    if (e.to !== 'map' && !ROOMS[e.to]) { bad(`${rid}: exit to unknown room ${e.to}`); continue; }
+    if ((e.side === 'left' || e.side === 'right') && !(e.y > (r0.wallH ?? 150) && e.h > 40 && e.y + e.h / 2 <= r0.h)) bad(`${rid}: the ${e.side} exit needs a y and a height inside the room`);
+    if (!e.side && !(e.x > 0 && e.x < r0.w && e.w > 40)) bad(`${rid}: an exit in the near wall needs an x and a width`);
+    if (e.spawnAt && e.to !== 'map' && !layout(ROOMS[e.to]).free(...e.spawnAt)) bad(`${rid}: the exit to ${e.to} puts you at ${e.spawnAt}, which isn't free there`);
+  }
+  for (const [tag, r] of [['', r0], ...(r0.cleared ? [[' (cleared)', Object.assign({}, r0, r0.cleared)]] : [])]) {
+    const { inBlock, wet, outside } = layout(r);
+    for (const it of r.furniture || []) {
+      if (!FURN[it.t]) continue;
+      const f = furniture(it);
+      if (it.x < 0 || it.x + f.w > r.w || it.y + f.d > r.h) bad(`${rid}${tag}: ${it.t} at ${it.x},${it.y} sticks out of the room`);
+    }
+    for (const p of r.people || []) for (const [x, y] of p.path) {
+      const b = inBlock(x, y), who = p.guide || p.label;
+      // people marked aboard are meant to be in something: a punt on the river
+      if (b && !(p.aboard && b.t === p.aboard)) bad(`${rid}${tag}: ${who} stands at ${x},${y}, inside a ${b.t}`);
+      if (p.aboard && (!b || b.t !== p.aboard)) bad(`${rid}${tag}: ${who} should be aboard a ${p.aboard} at ${x},${y}`);
+      if (!p.aboard && wet(x, y)) bad(`${rid}${tag}: ${who} stands in the water at ${x},${y}`);
+      if (y < (r.wallH ?? 150) + 8) bad(`${rid}${tag}: ${who} stands in the back wall at ${x},${y}`);
+      if (outside(x, y)) bad(`${rid}${tag}: ${who} stands outside the room at ${x},${y}`);
+    }
+    for (const o of r.objects || []) if (o.x < 0 || o.x > r.w || o.y < 0 || o.y > r.h) bad(`${rid}${tag}: the object ${o.id} is outside the room`);
+    if (r !== r0) for (const o of r.objects || []) if (!(r0.objects || []).some((q) => q.id === o.id)) bad(`${rid}${tag}: the object ${o.id} is only there once the room has changed`);
+    const sp = r.spawn; if (sp && (inBlock(sp[0], sp[1]) || wet(sp[0], sp[1]))) bad(`${rid}${tag}: the spawn point isn't free`);
+  }
+}
+// lifts: every floor is a room with the lift in it, and you step out of the lift onto clear floor
+for (const [id, L] of Object.entries(LIFTS)) {
+  if (!L.floors || L.floors.length < 2) bad(`lift ${id}: fewer than two floors`);
+  const levels = new Set();
+  for (const f of L.floors || []) {
+    if (levels.has(f.level)) bad(`lift ${id}: level ${f.level} twice`);
+    levels.add(f.level);
+    const r = ROOMS[f.room];
+    if (!r) { bad(`lift ${id}: no room ${f.room}`); continue; }
+    if (!(r.exits || []).some((e) => e.lift === id)) bad(`lift ${id}: ${f.room} has no way into the lift`);
+    if (!(r.wallItems || []).some((w) => w.t === 'lift' && String(w.level) === String(f.level))) bad(`lift ${id}: ${f.room} has no lift doors showing level ${f.level}`);
+    if (!f.spawnAt || !layout(r).free(...f.spawnAt)) bad(`lift ${id}: the doors open at ${f.spawnAt} in ${f.room}, which isn't free`);
+  }
+}
+
+// can you walk to everything? The same grid as the game (src/world/room.js): cells of 16, the player's radius 13. From
+// every way into a room you must be able to reach every object, everyone with something to say, and every way out.
+const R_PLAYER = 13, CELL = 16, TALK_RANGE = 78, LOOK_RANGE = 70;
+function walkGrid(r) {
+  const side = r.outdoor ? 6 : 22, top = (r.wallH ?? 150) + 8, bottom = r.h - 22;
+  const blocks = [], water = [], decks = [];
+  for (const it of r.furniture || []) {
+    if (!FURN[it.t]) continue;
+    const f = furniture(it);
+    if (it.deck) { decks.push({ x: it.x + 4, y: it.y + 2, w: f.w - 8, h: f.d - 2 }); continue; }
+    if (f.solid !== false && !f.flat) { const fx = f.foot ? f.foot.x : (it.inset || 4), fw = f.foot ? f.foot.w : f.w - 2 * (it.inset || 4); blocks.push({ x: it.x + fx, y: it.y + 4, w: fw, h: f.d + (it.extraDepth || 0) - 2 }); }
+  }
+  for (const w of r.walls || []) blocks.push(w);
+  for (const b of r.blocks || []) blocks.push(b);
+  for (const z of r.zones || []) { if (z.kind === 'water' && !z.wade) water.push(z); else if (z.kind === 'bridge' || z.kind === 'boardwalk' || z.deck) decks.push(z); else if (z.solid) blocks.push(z); }
+  for (const d of r.decks || []) decks.push(d);
+  const onDeck = (x, y) => decks.some((d) => x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h);
+  const inWater = (x, y, rr) => water.some((z) => x + rr * 0.4 > z.x && x - rr * 0.4 < z.x + z.w && y + 3 > z.y && y - 3 < z.y + z.h);
+  const sideExits = (r.exits || []).filter((e) => e.side === 'left' || e.side === 'right');
+  const solidAt = (x, y, rr = R_PLAYER) => {
+    if (x < side + rr || x > r.w - side - rr || y < top + rr * 0.4 || y > bottom - 2) {
+      const inExit = (r.exits || []).some((e) => !e.side && y > bottom - 30 && Math.abs(x - e.x) < e.w / 2 - 6);
+      const inSide = sideExits.some((e) => Math.abs(y - e.y) < e.h / 2 - 6 && (e.side === 'left' ? x < side + rr + 30 : x > r.w - side - rr - 30));
+      const okY = y >= top + rr * 0.4 && y <= bottom - 2;
+      if (!(inExit && y <= r.h + 10 && x >= side + rr && x <= r.w - side - rr) && !(inSide && okY && x >= 2 && x <= r.w - 2)) return true;
+    }
+    for (const b of blocks) if (x + rr > b.x && x - rr < b.x + b.w && y + rr * 0.5 > b.y && y - rr * 0.5 < b.y + b.h) return true;
+    return water.length > 0 && inWater(x, y, rr) && !onDeck(x, y);
+  };
+  const GW = Math.ceil(r.w / CELL), GH = Math.ceil(r.h / CELL), grid = new Uint8Array(GW * GH);
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) grid[gy * GW + gx] = solidAt(gx * CELL + CELL / 2, gy * CELL + CELL / 2) ? 1 : 0;
+  const free = (gx, gy) => gx >= 0 && gy >= 0 && gx < GW && gy < GH && !grid[gy * GW + gx];
+  const nearestFree = (x, y) => {
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
+    if (free(gx, gy)) return [gx, gy];
+    for (let rad = 1; rad < 30; rad++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === rad && free(gx + dx, gy + dy)) return [gx + dx, gy + dy];
+    return null;
+  };
+  // every cell you can walk to from the cells given
+  const flood = (starts) => {
+    const seen = new Uint8Array(GW * GH), todo = [];
+    for (const s of starts) if (s && !seen[s[1] * GW + s[0]]) { seen[s[1] * GW + s[0]] = 1; todo.push(s); }
+    while (todo.length) {
+      const [x, y] = todo.pop();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (!free(nx, ny) || (dx && dy && (!free(x + dx, y) || !free(x, y + dy))) || seen[ny * GW + nx]) continue;
+        seen[ny * GW + nx] = 1; todo.push([nx, ny]);
+      }
+    }
+    const cells = [];
+    for (let i = 0; i < seen.length; i++) if (seen[i]) cells.push([(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
+    return { has: (gx, gy) => !!seen[gy * GW + gx], cells };
+  };
+  return { solidAt, nearestFree, flood, cellOf: (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)] };
+}
+const entries = {};   // every way into each room: its spawn point, the exits that lead to it, and the lift
+for (const [rid, r] of Object.entries(ROOMS)) {
+  (entries[rid] = entries[rid] || []).push(r.spawn || [r.w / 2, r.h - 60]);
+  for (const e of r.exits || []) if (e.to && e.to !== 'map' && ROOMS[e.to] && e.spawnAt) (entries[e.to] = entries[e.to] || []).push(e.spawnAt);
+}
+for (const L of Object.values(LIFTS)) for (const f of L.floors) if (f.spawnAt) (entries[f.room] = entries[f.room] || []).push(f.spawnAt);
+for (const [rid, r0] of Object.entries(ROOMS)) {
+  for (const [tag, r] of [['', r0], ...(r0.cleared ? [[' (cleared)', Object.assign({}, r0, r0.cleared)]] : [])]) {
+    const G = walkGrid(r);
+    for (const start of entries[rid] || []) {
+      const s0 = G.solidAt(start[0], start[1]) ? G.nearestFree(start[0], start[1]) : G.cellOf(start[0], start[1]);
+      if (!s0) { bad(`${rid}${tag}: nowhere to stand near ${start}`); continue; }
+      const R = G.flood([s0]);
+      const within = (x, y, d) => R.cells.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < d);
+      const from = `from ${start}`;
+      for (const o of r.objects || []) if (!within(o.x, o.y + 30, LOOK_RANGE)) bad(`${rid}${tag}: can't get near ${o.label} (${o.id}) ${from}`);
+      for (const p of r.people || []) if ((p.guide || p.lines) && !p.path.some(([x, y]) => within(x, y, TALK_RANGE))) bad(`${rid}${tag}: can't get near ${p.guide || p.label} ${from}`);
+      for (const e of r.exits || []) {
+        const ok = e.side === 'back' ? within(e.x, (r.wallH ?? 150) + 24, LOOK_RANGE)
+          : e.side === 'left' || e.side === 'right' ? R.cells.some(([x, y]) => (e.side === 'left' ? x < 12 : x > r.w - 12) && Math.abs(y - e.y) < e.h / 2)
+          : R.cells.some(([x, y]) => y > r.h - 26 && Math.abs(x - e.x) < e.w / 2);
+        if (!ok) bad(`${rid}${tag}: can't reach the way out "${e.label}" ${from}`);
+      }
+    }
+    // people who walk about must be able to walk between the points of their path
+    for (const p of r.people || []) if (p.path.length > 1) {
+      const c0 = G.solidAt(...p.path[0]) ? null : G.cellOf(...p.path[0]);
+      if (!c0) { bad(`${rid}${tag}: ${p.guide || p.label} starts somewhere they can't walk from`); continue; }
+      const R = G.flood([c0]);
+      for (const [x, y] of p.path.slice(1)) { const c = G.solidAt(x, y) ? G.nearestFree(x, y) : G.cellOf(x, y); if (!c || !R.has(...c)) bad(`${rid}${tag}: ${p.guide || p.label} can't walk to ${x},${y}`); }
+    }
+  }
 }
 
 // words on the walls must not be hidden behind furniture standing against the wall

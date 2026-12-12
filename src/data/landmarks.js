@@ -17,9 +17,6 @@ export const LANDMARKS = [
       'It is nicknamed after a bridge in Venice that it hardly resembles.'] },
   { id: 'fitzwilliam', name: 'The Fitzwilliam Museum', lon: 0.11986, lat: 52.19987, icon: 'museum', labelSide: 'right',
     lines: ['The University\'s museum of art and antiquities. Viscount Fitzwilliam left the University his collection, his library and £100,000 for a museum when he died in 1816.',
-      'This building on Trumpington Street opened to the public in 1848. It is free to visit.'] },
-  { id: 'botanic', name: 'The Botanic Garden', lon: 0.12719, lat: 52.19408, icon: 'glasshouse', labelSide: 'right',
-    lines: ['The University\'s first botanic garden, from 1762, grew plants for teaching medical students in the city centre, where the Old Cavendish Laboratory stands today.',
-      'John Stevens Henslow, the botany professor who taught Charles Darwin, persuaded the University to buy this bigger site in 1831. The new garden opened in 1846.'] }
+      'This building on Trumpington Street opened to the public in 1848. It is free to visit.'] }
 ];
 export const landmarkById = Object.fromEntries(LANDMARKS.map((l) => [l.id, l]));

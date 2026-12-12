@@ -11,9 +11,9 @@ Finish a guide's tasks to unlock their career file, follow five cases across the
 team in one meeting, deciding which change in a child's genome explains her condition.
 
 Between tasks you can explore the city: the punt jam on the Backs, a cricket match on Parker's Piece, Newnham
-College, the Old Cavendish Laboratory and the Department of Genetics, where boards, exhibits and short activities
-tell the early history of genetics in Cambridge, from William Bateson and Edith Saunders to Rosalind Franklin,
-Francis Crick and James Watson.
+College, the Botanic Garden, the Old Cavendish Laboratory and the Department of Genetics, where boards, exhibits and
+short activities tell the early history of genetics in Cambridge, from William Bateson and Edith Saunders to
+Rosalind Franklin, Francis Crick and James Watson. The cases pass through them too.
 
 It is a second way into the same material as the course, not a replacement for it.
 
@@ -37,12 +37,12 @@ Nothing needs installing or building, and the game makes no network requests of 
 | | |
 |---|---|
 | **12 guides** | The twelve avatars from the course, as people you can talk to, each where they would really work. They have no names: they are called by their job, as in the course. |
-| **14 places** | On a map of Cambridge drawn from OpenStreetMap, from the station to Hinxton, with insets for the Science Park, the Biomedical Campus and the Genome Campus. Four are places to explore, with no tasks; two only appear when a case needs them. |
-| **22 rooms** | Lecture theatre, four laboratory rooms off one corridor, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting; and to explore, the Downing Site and the Department of Genetics, the Old Cavendish, the Backs with its punts, Newnham College and a cricket match on Parker's Piece. |
-| **6 landmarks** | King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs, the Fitzwilliam Museum and the Botanic Garden, each with a card about it on the map. |
-| **6 activities** | Just for interest, with no base pairs: Bateson, Saunders and Punnett's sweet peas; who did what in early genetics; a hundred years of the Cavendish; pairing bases as Watson and Crick did; women in Cambridge science, from Newnham's first students to degrees in 1948; the scorer's sums at the cricket. |
-| **83 tasks** | 150 of the course's 209 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square. |
-| **5 cases** | A family's question about their new baby; an unusual haemoglobin, from heel-prick test to gene therapy; a teenager's chest infection and the medicines that treat cystic fibrosis; a new virus, live on the evening news; and a diagnosis for Maya, which opens once you have worked with eight guides. |
+| **15 places** | On a map of Cambridge drawn from OpenStreetMap, from the station to Hinxton, with insets for the Science Park, the Biomedical Campus and the Genome Campus. Five are places to explore, with no tasks of their own, though the cases pass through them; two only appear when a case needs them. |
+| **27 rooms** | Lecture theatre, the Genomic Laboratory on five floors joined by a lift, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting; and to explore, the Downing Site and the Department of Genetics, the Old Cavendish, the punt jam on the Backs (walk across the punts to the reporter stuck in the middle), Newnham College (its gardens, the long corridor, the library and Clough Hall), a cricket match on Parker's Piece, and the Botanic Garden with its genetics beds, maze, lake and glasshouses. |
+| **5 landmarks** | King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs and the Fitzwilliam Museum, each with a card about it on the map. |
+| **8 activities** | Just for interest, with no base pairs: Bateson, Saunders and Punnett's sweet peas; who did what in early genetics; a hundred years of the Cavendish; pairing bases as Watson and Crick did; women in Cambridge science, from Newnham's first students to degrees in 1948; Darwin's snapdragons; crossing plants by hand; the scorer's sums at the cricket. |
+| **89 tasks** | 150 of the course's 209 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square. |
+| **5 cases** | A family's question about their new baby, which goes back to where the words of genetics began, at the Department of Genetics, Newnham and the Botanic Garden; an unusual haemoglobin, from heel-prick test to gene therapy and a film at the Old Cavendish; a teenager with cystic fibrosis, from his chest infection to the cricket pitch; a new virus, live on the evening news, with a reporter stuck in the punt jam; and a diagnosis for Maya, which opens once you have worked with eight guides. |
 | **Your notebook** | Career files, every word you have met from the course glossary, and your saved game. |
 | **A levels** | Every AQA and OCR point the tasks cover (biology, chemistry, computer science, maths, philosophy and religious studies), ticked off as you go. |
 
@@ -51,10 +51,10 @@ Nothing needs installing or building, and the game makes no network requests of 
 | Module | Guide | Where you find them |
 |---|---|---|
 | 1 The code of life | Medical student | The Medical School, Downing Site |
-| 2 Copying DNA | Laboratory technician | Genomic Laboratory: the PCR lab |
-| 3 Reading DNA | Laboratory manager | Genomic Laboratory: the sequencing room |
-| 4 Algorithms that read genomes | Bioinformatician | Genomic Laboratory: bioinformatics |
-| 5 When one letter changes | Clinical scientist | Genomic Laboratory: the reporting office |
+| 2 Copying DNA | Laboratory technician | Genomic Laboratory, level 1: the PCR lab |
+| 3 Reading DNA | Laboratory manager | Genomic Laboratory, level 2: the sequencing room |
+| 4 Algorithms that read genomes | Bioinformatician | Genomic Laboratory, level 3: bioinformatics |
+| 5 When one letter changes | Clinical scientist | Genomic Laboratory, level 4: the reporting office |
 | 6 Families, inheritance and risk | Genetic counsellor | Clinical Genetics |
 | 7 Cells, membranes and cystic fibrosis | Clinical lecturer | The Clinical School |
 | 8 Medicines by design | Drug discovery scientist | A drug discovery lab, Cambridge Science Park |
@@ -103,10 +103,16 @@ step is either a question from the course, `{ q: 'm5-mrna' }`, or one of the ste
 its guide.
 
 **A room** lives in `src/data/rooms.js`: its size, floor and walls, wall decorations, furniture, people (with the
-points they walk between), things you can look at, and its doors.
+points they walk between), things you can look at, and its doors. A door can be in the near wall, the back wall
+(`side: 'back'`) or a side wall (`side: 'left'` or `'right'`, with a `y` and a height). Water can only be crossed on a
+deck: a bridge, a boardwalk, or a punt marked `deck: true`. A building on several floors has a lift: `LIFTS`, at the
+end of the file, lists its floors from the bottom up, and each floor has lift doors on the wall and a door
+`{ lift: id, side: 'back' }`. A room can change once a case step is done: `cleared: { when: 'task-id', ... }` replaces
+whatever it lists (the punt jam clears this way).
 
 **A place** lives in `src/data/places.js`, at its longitude and latitude (and the inset it is drawn in, if it isn't
-in the city). A place with `explore: true` has no tasks: just people to talk to and things to read. **A landmark**
+in the city). A place with `explore: true` has no tasks of its own, just people to talk to, things to read and
+activities, though a case step can be set there with `at`. **A landmark**
 lives in `src/data/landmarks.js`, and **an activity** (a task just for interest, which earns no base pairs and is
 not recorded) in `src/data/activities.js`, on a thing in a room.
 
@@ -137,13 +143,14 @@ python3 tools/import_course.py ../nextgenmed
 **Check your changes** before you publish them:
 
 ```sh
-node tools/check.mjs   # every question, task, case, room, door and person points at something real
+node tools/check.mjs   # every question, task, case, room, door, lift and person points at something real
 ```
 
 Then serve the folder and open `http://localhost:8000/tools/selftest.html`. It checks that the words on every
 sign, poster, board and label fit the shape they are written on, then plays every task in the game, choosing the
 right answers, and lists anything that doesn't fit or can't be finished. It doesn't touch your saved game.
-`check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it. While you
+`check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it, and that from
+every way into a room you can walk to every person, thing and door in it, on the same grid the game uses. While you
 work on a room, `http://localhost:8000/?continue&room=lab-pcr` opens it directly (once you have a saved game).
 
 ## Publishing
