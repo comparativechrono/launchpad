@@ -32,6 +32,8 @@ function blank() {
     words: {},                 // glossary terms met
     flags: { tour: 'offer' },  // tutorial and story flags: a new game starts by offering the tour (ui/tour.js)
     suggested: [],             // guides suggested by the careers quiz
+    labs: {},                  // what the course's labs keep (src/labs/host.js): lab -> { its own keys }
+    labTicks: {},              // the steps ticked in the labs, by task: taskId -> { step id: 1 }
     lastPlace: null
   };
 }

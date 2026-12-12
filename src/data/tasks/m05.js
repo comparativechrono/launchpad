@@ -30,7 +30,10 @@ export default [
   { id: 'm5-protein', guide: 'clinical-scientist', at: 'hb3d', title: 'Proteins in 3D', strands: ['chem', 'bio'], bp: 130,
     spec: [['aqa-bio', '3.1.4.1', 'General properties of proteins'], ['ocr-bio', '2.1.2(m), (n)', 'Levels of protein structure; haemoglobin'], ['aqa-chem', '3.3.13.1, 3.3.13.2', 'Amino acids; proteins, hydrogen bonds and S–S bonds'], ['ocr-chem', '6.2.2', 'Amino acids, amides and chirality']],
     brief: ['Haemoglobin is four chains, two alpha and two beta, each folded round a haem group that carries oxygen. To see why one amino acid matters, look at where it sits.'],
-    steps: [{ q: 'm5-quat' }, { q: 'm5-bonds' }, { q: 'm5-why-sticky' }],
+    steps: [
+      { type: 'lab', lab: 'm05:hb3d', text: '<p>This is real haemoglobin, from the Protein Data Bank, and next to it sickle haemoglobin, where glutamic acid 6 of each beta chain is valine. Drag to turn the molecule, and pinch or scroll to zoom.</p>',
+        todo: ['m5-hb1', 'm5-hb2', 'm5-hb3', 'm5-hb4'] },
+      { q: 'm5-quat' }, { q: 'm5-bonds' }, { q: 'm5-why-sticky' }],
     after: 'A charged R group on the surface, swapped for a nonpolar one. That is enough to make haemoglobin molecules stick together into fibres.' },
 
   { id: 'm5-evidence', guide: 'clinical-scientist', title: 'Does this variant cause disease?', strands: ['bio', 'maths'], bp: 130,

@@ -6,7 +6,9 @@ online course about the science and the careers of genomic medicine for students
 You spend a week in Cambridge shadowing the twelve people from the course. You build yourself in the same
 drawing style as them, walk about the Medical School, the hospital's genomics laboratory and clinic, a drug
 discovery lab on the Science Park, the Science Festival and the Genome Campus at Hinxton, and do the work they
-do. Every task is built on the course's own questions and shows the A-level specification points it covers.
+do. Every task is built on the course's own questions and shows the A-level specification points it covers, and the
+course's labs are in it too: microscopes with real slides of human tissue in a teaching laboratory, real molecules to
+turn round in 3D, real ECGs and an organ bath.
 Finish a guide's tasks to unlock their career file, follow five cases across the city, and finish with the whole
 team in one meeting, deciding which change in a child's genome explains her condition.
 
@@ -30,7 +32,9 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Nothing needs installing or building, and the game makes no network requests of its own.
+Nothing needs installing or building, and the game makes no network requests of its own. The microscope fetches
+the parts of a slide it needs with range requests, as GitHub Pages allows; Python's simple server doesn't answer
+those, so there the microscope downloads each whole slide instead (up to 15 MB), which works, but more slowly.
 
 ## What is in it
 
@@ -38,10 +42,11 @@ Nothing needs installing or building, and the game makes no network requests of 
 |---|---|
 | **12 guides** | The twelve avatars from the course, as people you can talk to, each where they would really work. They have no names: they are called by their job, as in the course. |
 | **15 places** | On a map of Cambridge drawn from OpenStreetMap, from the station to Hinxton, with insets for the Science Park, the Biomedical Campus and the Genome Campus. Five are places to explore, with no tasks of their own, though the cases pass through them; two only appear when a case needs them. |
-| **27 rooms** | Lecture theatre, the Genomic Laboratory on five floors joined by a lift, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting; and to explore, the Downing Site and the Department of Genetics, the Old Cavendish, the punt jam on the Backs (walk across the punts to the reporter stuck in the middle), Newnham College (its gardens, the long corridor, the library and Clough Hall), a cricket match on Parker's Piece, and the Botanic Garden with its genetics beds, maze, lake and glasshouses. |
+| **28 rooms** | Lecture theatre, the Teaching Laboratory, the Genomic Laboratory on five floors joined by a lift, the clinic, a cystic fibrosis lab, a drug discovery lab, the Genome Campus and two institutes, the Science Festival with its news studio, a careers fair, a bike jam on Mill Road and the genomics meeting; and to explore, the Downing Site and the Department of Genetics, the Old Cavendish, the punt jam on the Backs (walk across the punts to the reporter stuck in the middle), Newnham College (its gardens, the long corridor, the library and Clough Hall), a cricket match on Parker's Piece, and the Botanic Garden with its genetics beds, maze, lake and glasshouses. |
 | **5 landmarks** | King's College Chapel, the Eagle, the Mathematical Bridge, the Bridge of Sighs and the Fitzwilliam Museum, each with a card about it on the map. |
 | **8 activities** | Just for interest, with no base pairs: Bateson, Saunders and Punnett's sweet peas; who did what in early genetics; a hundred years of the Cavendish; pairing bases as Watson and Crick did; women in Cambridge science, from Newnham's first students to degrees in 1948; Darwin's snapdragons; crossing plants by hand; the scorer's sums at the cricket. |
-| **89 tasks** | 150 of the course's 209 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square. |
+| **99 tasks** | 182 of the course's 247 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square, and work in the course's labs. |
+| **The course's labs** | The course's microscope, with a different slide at each of seven stations in the Teaching Laboratory on the Downing Site: five of human tissue from the GTEx project, a stage micrometer and a haemocytometer. Its 3D viewer, with six real structures from the Protein Data Bank on screens round the city. Three real ECGs from PhysioNet in Clinical Genetics, and a simulated organ bath. In a task, the course's steps tick themselves as you do them; anything can be opened just to look. |
 | **5 cases** | A family's question about their new baby, which goes back to where the words of genetics began, at the Department of Genetics, Newnham and the Botanic Garden; an unusual haemoglobin, from heel-prick test to gene therapy and a film at the Old Cavendish; a teenager with cystic fibrosis, from his chest infection to the cricket pitch; a new virus, live on the evening news, with a reporter stuck in the punt jam; and a diagnosis for Maya, which opens once you have worked with eight guides. |
 | **A tour** | On a new game the medical student shows you round: how the map works, the Genomic Laboratory and the Medical School. It can be skipped, and taken again from Settings. |
 | **Your notebook** | Career files, every word you have met from the course glossary, and your saved game. |
@@ -64,6 +69,9 @@ Nothing needs installing or building, and the game makes no network requests of 
 | 11 Editing the genome | PhD student | The Genome Campus: the research institute |
 | 12 Outbreak! | Science communicator | The Science Festival, Market Square |
 
+The microscope tasks of modules 1, 7, 8, 10, 11 and 12, and the organ bath of module 8, are at the stations of the
+Teaching Laboratory on the Downing Site; the ECG of module 6 is in Clinical Genetics. Their guides tell you where.
+
 ## How it is built
 
 A static site with no build step and no dependencies: HTML, CSS and JavaScript modules. It runs on GitHub Pages
@@ -74,20 +82,24 @@ index.html              the page: loads src/main.js
 src/
   main.js               starts the game and moves between screens
   core/                 state.js (saving), audio.js (sounds made in the browser), util.js
+  labs/                 host.js (runs the course's labs in the game), conditions.js (when a lab step ticks itself)
   avatar/               the avatar parts and drawing code (GPL-3.0, see below), and the twelve guides' looks
   world/                art.js (rooms, furniture, people), room.js (walking about), map.js and mapart.js (the city),
                         mapdata.js (made by tools/build_map.py: frames, names and where they go)
   ui/                   title.js, builder.js (make yourself), quiz.js, game.js (the game screen), tour.js (the
                         tour for new players), dialogue.js, challenge.js (a task), challenges/ (every kind of
-                        step), views/ (the tabs)
+                        step), labpop.js (the pop-up a lab opens in), views/ (the tabs)
   data/                 course.js (made from the course), tasks/ (one file per module), cases.js, rooms.js,
                         places.js, guides.js, progress.js (what is open and what comes next), fair.js,
                         landmarks.js, activities.js (things to do just for interest), tour.js (what the
-                        medical student says on the tour, and what she points at)
-  styles/               base.css (the course's design tokens and components), game.css
+                        medical student says on the tour, and what she points at), labs.js (the course's labs)
+  styles/               base.css (the course's design tokens and components), game.css, labs.css
 assets/                 fonts, the twelve avatars and the department logo, all from the course;
                         map/cambridge.svg, the drawing of the map (made by tools/build_map.py)
-tools/                  import_course.py, build_map.py, check.mjs, selftest.html, mappreview.html
+course/                 copied from the course by tools/copy_labs.py: its lab scripts, NGL and OpenSeadragon, and
+                        the structures, slides and recordings the labs open (see course/README.md)
+tools/                  import_course.py, copy_labs.py, build_map.py, check.mjs, selftest.html, labtest.html,
+                        mappreview.html
 docs/                   DESIGN.md: how the game looks and why
 ```
 
@@ -102,8 +114,15 @@ You can walk with the arrow keys or WASD, or click or tap where you want to go (
 subjects (`strands`), base pairs, specification points, a short brief, its steps and a line for afterwards. A
 step is either a question from the course, `{ q: 'm5-mrna' }`, or one of the step types in
 `src/ui/challenges/` (`mcq`, `multi`, `num`, `short`, `info`, `order`, `sort`, `strand`, `codons`, `gel`, `tap`,
-`sql`, `filter`, `punnett`, `ethics`). Add `at: 'object-id'` to put a task on a thing in a room rather than with
-its guide.
+`sql`, `filter`, `punnett`, `ethics`, `lab`). Add `at: 'object-id'` to put a task on a thing in a room rather than
+with its guide.
+
+**A step in one of the course's labs** names the lab and the course's steps to do in it, by their ids in the course
+(`data-task`), and they tick themselves as the course's do:
+`{ type: 'lab', lab: 'm08:liver', text: '<p>…</p>', todo: ['m8-liv-pt', 'm8-liv-cv'] }`. The labs are `LABS` in
+`src/data/course.js` (the module and the lab's name in its page), and their steps `LAB_STEPS`; `slide` puts only
+one slide on the microscope. A thing in a room opens a lab just to look with `lab: { key, slide, label }`
+(`src/data/labs.js` has the details).
 
 **A room** lives in `src/data/rooms.js`: its size, floor and walls, wall decorations, furniture, people (with the
 points they walk between, and for anyone who isn't a guide, a `hairStyle` of short, bob, bun, long or curly if you
@@ -142,6 +161,7 @@ changes, regenerate it from a copy of the `nextgenmed` repository (this needs Py
 
 ```sh
 python3 tools/import_course.py ../nextgenmed
+python3 tools/copy_labs.py ../nextgenmed     # the labs' scripts, libraries, slides, structures and recordings
 ```
 
 **Check your changes** before you publish them:
@@ -159,6 +179,9 @@ a simple chat ends with one press on Thanks but not with a double click. It does
 `check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it, and that from
 every way into a room you can walk to every person, thing and door in it, on the same grid the game uses. While you
 work on a room, `http://localhost:8000/?continue&room=lab-pcr` opens it directly (once you have a saved game).
+`check.mjs` also checks that every lab step waits for something its lab really does, and that every file a lab
+opens has been copied; `http://localhost:8000/tools/labtest.html` opens every lab, does one thing in it, checks that
+the lab tells the game, and checks that it is tidied away when it closes.
 
 ## Publishing
 
@@ -174,6 +197,8 @@ they are.
 - Everything can be done from the keyboard: arrow keys or WASD to walk, E or Enter to talk (and Enter for each
   next line), Tab to move between people and things, M for the map, Escape to close a box. Every line of a
   conversation waits for the player, so no one is hurried.
+- The labs are the course's, with its keyboard controls. In a task, once a lab is open, every step can be ticked
+  by hand, for anyone who can't use it, and a browser that can't draw 3D graphics can carry on without it.
 - Settings for text size, sound, reduced motion (also taken from your system setting) and the typewriter effect.
 - Fonts and colours are the course's: Atkinson Hyperlegible Next for reading, and colours are never the only way
   to tell things apart.
@@ -195,6 +220,9 @@ have to be replaced first: they are confined to `src/avatar/parts.js`.
   in the same way, with credit to Launchpad for Next Generation Medicine.
 - Pieces of code copied from the course website (the number marking in `src/ui/challenges/questions.js`, and the
   design tokens and components in `src/styles/base.css`) were MIT-licensed there and keep that notice.
+- The course's lab scripts in `course/assets/js/labs/`, and the lab styles copied into `src/styles/labs.css`, are
+  MIT-licensed there and keep that notice. NGL Viewer (MIT) and OpenSeadragon (BSD 3-clause) keep their licences
+  beside them in `course/assets/vendor/`; the structures, slides and recordings are credited in `THIRD_PARTY.md`.
 - The fonts are under the SIL Open Font Licence, and the department logo is not licensed for reuse.
 - **Map data** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
   [Open Database Licence](https://opendatacommons.org/licenses/odbl/). `assets/map/cambridge.svg` and

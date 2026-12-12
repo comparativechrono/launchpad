@@ -23,6 +23,9 @@ import { openCareer } from './career.js';
 import { quizWidget, resultCards } from './quiz.js';
 import { createTour, tourWaiting } from './tour.js';
 import { TOUR_GUIDE } from '../data/tour.js';
+import { openLabPopup } from './labpop.js';
+import { labByKey, stationConfig } from '../data/labs.js';
+import { ROOT as LAB_ROOT } from '../labs/host.js';
 
 export function mount(root, { show, intro, view: startView, room: startRoom, zoom: startZoom }) {
   const s = game.save;
@@ -178,7 +181,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     }
     if (t.kind === 'object') {
       if (P.objectOffers(t.o.id).length) return '!';
-      if (t.o.route || t.o.quiz || activityAt(t.o.id)) return '?';
+      if (t.o.route || t.o.quiz || t.o.lab || activityAt(t.o.id)) return '?';
       // in a place to explore (or a room full of things to read), everything you can look at says so
       const R = ROOMS[roomId];
       return R && (R.info || (placeById[R.place] && placeById[R.place].explore)) ? 'i' : '';
@@ -211,12 +214,43 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     }
     const hints = room ? P.guideObjectHints(g, ROOMS[roomId]) : [];
     if (hints.length) out.push({ label: 'Is there anything else I can do in here?', icon: '?', then: () => dialogue.say([`Have a look at ${hints.map((o) => 'the ' + lower(o.label.replace(/^The /, ''))).join(' and ')}. There\'s something for you to do there.`], () => guideChoices(g)) });
+    // tasks this guide has left somewhere else: at the microscopes in the Teaching Laboratory, say
+    const away = P.guideAwayHints(g, roomId);
+    if (away.length) out.push({ label: 'Is there anything for me to do somewhere else?', icon: '⌖', then: () => dialogue.say([awayLine(away)], () => guideChoices(g)) });
     if (!out.length && P.careerReady(g)) out.push({ label: 'Thanks for today', icon: '✓', then: () => dialogue.say([L.done], () => guideChoices(g).filter((c) => c.icon !== '✓')) });
     out.push({ label: 'What\'s a day in your job like?', icon: '☼', then: () => dialogue.say([...L.about, ...L.day], () => guideChoices(g)) });
     out.push({ label: 'How did you get into this?', icon: '↗', then: () => dialogue.say([...(L.careerTalk.length ? L.careerTalk : []), 'How you get there: ' + L.route.map((r) => r.charAt(0).toLowerCase() + r.slice(1)).join('; then ') + '.'], () => guideChoices(g)) });
     if (s.careers[g]) out.push({ label: 'Show me your career file', icon: '★', then: () => openCareer(g) });
     out.push({ label: 'Goodbye', bye: true });
     return out;
+  }
+
+  /* where a guide's other tasks are, in a sentence: Yes: "Inside the liver", at station 2 in the Teaching Laboratory
+     (the Downing Site). */
+  function awayLine(away) {
+    const where = (a) => (a.object.say || 'the ' + lower(a.object.label.replace(/^The /, '')) + ' in ' + (/^The /.test(a.room.name) ? lower(a.room.name) : a.room.name)) +
+      (a.place && a.place.name !== a.room.name ? ` (${a.place.name.replace(/^The /, 'the ')})` : '');
+    const items = away.slice(0, 3).map((a) => `"${a.task.title}", at ${where(a)}`);
+    return 'Yes: ' + items.join('; and ') + '.' + (away.length > 3 ? ` And ${away.length - 3} more besides.` : '');
+  }
+
+  /* a lab opened from a thing in a room, just to look: a microscope with its own slide, a 3D molecule, the ECG */
+  function openFreeLab(o) {
+    const L = o.lab, lab = labByKey(L.key);
+    if (!lab) return;
+    const R = ROOMS[roomId], side = [];
+    if (lab.kind === 'scope' && L.slide) {
+      // the slide's own notes: what it is, and what to look for
+      const box = h('div', null, h('p', { class: 'muted small' }, 'Loading…'));
+      side.push(box);
+      fetch(LAB_ROOT + 'assets/slides/' + L.slide + '/slide.json').then((r) => r.json()).then((d) => {
+        box.replaceChildren(d.description ? h('p', null, d.description) : '', ...(d.look_for && d.look_for.length ? [h('h4', null, 'Look for'), h('ul', null, ...d.look_for.map((t) => h('li', null, t)))] : []));
+      }).catch(() => box.remove());
+    }
+    // a microscope is called by its station; anything else by what it shows
+    const title = L.title || (lab.kind === 'scope' ? o.label : (lab.config && lab.config.title) || o.label);
+    openLabPopup({ key: L.key, cfg: stationConfig(L.key, L.slide, L.title), instance: 'free:' + o.id, eyebrow: R ? R.name : null, title, side,
+      onClose: () => { room && room.refresh(); } });
   }
 
   function onObject(o, ) {
@@ -232,7 +266,8 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     const choices = offers.map((t) => ({ label: t.title, sub: `+${fmt(rewardFor(t).bp)} bp · with the ${guideTitle(t.guide, true)}`, icon: t.case ? '◆' : '!', task: true, then: () => startTask(t) }));
     const act = activityAt(o.id);
     if (act) choices.push({ label: act.title, sub: 'An activity, just for interest: no base pairs', icon: '?', task: true, then: () => startActivity(act) });
-    choices.push({ label: offers.length || act ? 'Not now' : 'OK', bye: true });
+    if (o.lab && labByKey(o.lab.key)) choices.push({ label: o.lab.label || 'Have a look', sub: 'Just to look round: no base pairs', icon: '◎', task: true, then: () => { dialogue.close(); openFreeLab(o); } });
+    choices.push({ label: offers.length || act || o.lab ? 'Not now' : 'OK', bye: true });
     dialogue.open({ speaker: { name: o.label }, lines: o.lines && o.lines.length ? o.lines : ['Nothing to see here.'], choices, onClose: () => room && room.refresh() });
   }
   function runQuiz() {

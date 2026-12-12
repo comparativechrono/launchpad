@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../">
+<title>Launchpad: Cambridge · lab test</title>
+<link rel="stylesheet" href="src/styles/base.css">
+<link rel="stylesheet" href="src/styles/game.css">
+<link rel="stylesheet" href="src/styles/labs.css">
+<style>
+  body { padding: 1rem 1.25rem; }
+  #log { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; background: var(--panel); padding: .8rem; border-radius: 10px; max-height: 40vh; overflow: auto; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .warn { color: #8a5a00; font-weight: 700; }
+  #stage .box { position: relative; height: 720px; max-width: 1100px; border: 1px solid var(--line); border-radius: 10px; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Lab test</h1>
+<p>Opens every one of the course's labs that the game uses (the microscope, the 3D viewer, the organ bath and the
+ECG), as the game opens them, does one thing in each, checks that the lab tells the game about it, and checks that it
+is cleaned up when it closes. Run it after <code>tools/copy_labs.py</code>. It does not touch your saved game. A
+browser that can't draw 3D graphics is reported, not failed.</p>
+<p><button class="btn" id="go" type="button">Test every lab</button></p>
+<pre id="log" aria-live="polite"></pre>
+<div id="stage"></div>
+<div id="modal-root"></div><div id="toasts" aria-live="polite"></div>
+<script type="module" src="tools/labtest.js"></script>
+</body>
+</html>

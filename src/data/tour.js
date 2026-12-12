@@ -71,7 +71,7 @@ export const TOUR = [
 
   // the Downing Site
   { id: 'downing', at: 'downing', target: { exit: 'Into the Medical School' }, next: true,
-    say: 'This is the Downing Site. My lectures are through this door, in the Medical School, and the Department of Genetics is on the other side.' },
+    say: 'This is the Downing Site. My lectures are through this door, in the Medical School. The Department of Genetics is next door, and at the far end is the Teaching Laboratory, where we have our practicals.' },
   { id: 'read', at: 'downing', target: { thing: 'site-board' }, until: { look: true }, next: true,
     say: 'Anything with an i over it is there to read. {Tap} the site map to have a look.' },
   { id: 'leave-med', at: 'room', target: { ui: 'back' }, until: { map: true },

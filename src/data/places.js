@@ -10,8 +10,8 @@ import { project } from '../world/mapdata.js';
 export const PLACES = [
   { id: 'guildhall', name: 'Science Festival', area: 'The Guildhall, Market Square', lon: 0.11927, lat: 52.20476, room: 'festival', art: 'guildhall',
     guides: ['science-communicator'], blurb: 'A week of free science for everyone, with a television studio in the corner for the evening news.' },
-  { id: 'medschool', name: 'The Downing Site', area: 'The Medical School and the Department of Genetics', lon: 0.12274, lat: 52.20199, room: 'downing', art: 'medschool',
-    guides: ['medical-student'], blurb: 'University science departments side by side: lecture theatres and anatomy teaching for medical students, and the Department of Genetics, founded in 1912.' },
+  { id: 'medschool', name: 'The Downing Site', area: 'The Medical School, Genetics and the Teaching Laboratory', lon: 0.12274, lat: 52.20199, room: 'downing', art: 'medschool',
+    guides: ['medical-student'], blurb: 'University science departments side by side: lecture theatres and anatomy teaching for medical students, the Department of Genetics, founded in 1912, and a teaching laboratory with a microscope at every bench.' },
   { id: 'cavendish', name: 'The Old Cavendish', area: 'Free School Lane', lon: 0.11955, lat: 52.20348, room: 'cavendish', art: 'atom', explore: true,
     guides: [], blurb: 'The old physics laboratory where the electron and the neutron were found and the atom was split, and where the double helix was modelled in 1953.' },
   { id: 'punts', name: 'The punt jam', area: 'The Backs, by Clare Bridge', lon: 0.11408, lat: 52.20446, room: 'punts', art: 'punt', explore: true,

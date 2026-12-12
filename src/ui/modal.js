@@ -34,7 +34,8 @@ export function openModal(content, { label = 'Dialog', wide = false, onClose, cl
 export const modalOpen = () => stack.length > 0;
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && stack.length) {
+  // a lab may use Escape itself (the microscope: to stop measuring), and says so by preventing its default
+  if (e.key === 'Escape' && stack.length && !e.defaultPrevented) {
     const top = stack[stack.length - 1];
     if (top.closable) { e.preventDefault(); top.close('esc'); }
   }

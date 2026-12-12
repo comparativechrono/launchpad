@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Copy the course's labs into the game: their scripts, the libraries they load and the files they open.
+
+    python3 tools/import_course.py ../nextgenmed     # first: it writes LABS into src/data/course.js
+    python3 tools/copy_labs.py ../nextgenmed
+
+The game opens four of the course's labs in pop-ups: the microscope (scope), the 3D viewer (mol3d), the organ bath
+(organbath) and the ECG (ecg). Their scripts run unchanged: src/labs/host.js gives them what a page of the course
+would give them, with course/ as the root of the site. So everything is copied as it is, into course/, in the same
+folders as on the course's site:
+
+  course/assets/js/labs/          the lab scripts, and common.js, the helpers they share
+  course/assets/vendor/           NGL Viewer (3D) and OpenSeadragon (slides), with their licences
+  course/assets/data/pdb/         the structures the 3D viewer shows
+  course/assets/slides/           the microscope's slides: slide.json, tiles.idx and tiles.pack for each
+  course/assets/recordings/       the ECG recordings: a .json and a .bin for each
+
+What is copied is worked out from LABS in src/data/course.js: the kinds of lab it uses, and the structures, slides
+and recordings their settings name. Files in course/ that are no longer needed are deleted (course/README.md is
+kept). The credits and licences are in THIRD_PARTY.md. Run tools/check.mjs afterwards.
+"""
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KINDS = ('scope', 'mol3d', 'organbath', 'ecg')
+VENDOR = {'mol3d': ['assets/vendor/ngl/ngl.js', 'assets/vendor/ngl/LICENSE'],
+          'scope': ['assets/vendor/openseadragon/openseadragon.min.js', 'assets/vendor/openseadragon/LICENSE.txt']}
+KEEP = {'README.md'}
+
+
+def read_labs(here):
+    code = ("import(%s).then((c) => process.stdout.write(JSON.stringify(c.LABS || {})))"
+            % json.dumps((here / 'src' / 'data' / 'course.js').as_uri()))
+    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+
+
+def needed(site, labs):
+    """The paths, relative to the course's root, of every file the game's labs need."""
+    out = ['assets/js/labs/common.js']
+    kinds = sorted({v['kind'] for v in labs.values()})
+    for k in kinds:
+        if k not in KINDS:
+            sys.exit(f'LABS has a kind of lab the game cannot open: {k}')
+        out.append(f'assets/js/labs/{k}.js')
+        out += VENDOR.get(k, [])
+    for key, lab in labs.items():
+        cfg = lab.get('config') or {}
+        if lab['kind'] == 'mol3d':
+            out += ['assets/data/' + s['file'] for s in cfg.get('structures', [])]
+        elif lab['kind'] == 'scope':
+            for s in cfg.get('slides', []):
+                sid = s['id'] if isinstance(s, dict) else s
+                out += [f'assets/slides/{sid}/{f}' for f in ('slide.json', 'tiles.idx', 'tiles.pack')]
+        elif lab['kind'] == 'ecg':
+            for r in cfg.get('recordings', []):
+                rid = r['id'] if isinstance(r, dict) else r
+                meta = json.loads((site / 'assets' / 'recordings' / f'{rid}.json').read_text(encoding='utf-8'))
+                out += [f'assets/recordings/{rid}.json', 'assets/recordings/' + (meta.get('file') or f'{rid}.bin')]
+    missing = [p for p in out if not (site / p).is_file()]
+    if missing:
+        sys.exit('The course has no ' + ', '.join(missing))
+    return sorted(set(out))
+
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    site = Path(sys.argv[1] if len(sys.argv) > 1 else '../nextgenmed').resolve()
+    here = Path(__file__).resolve().parent.parent
+    dest = here / 'course'
+    labs = read_labs(here)
+    if not labs:
+        sys.exit('src/data/course.js has no LABS: run tools/import_course.py first.')
+    files = needed(site, labs)
+    copied = same = 0
+    for rel in files:
+        src, dst = site / rel, dest / rel
+        if dst.is_file() and dst.stat().st_size == src.stat().st_size and digest(dst) == digest(src):
+            same += 1
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        copied += 1
+    wanted = {dest / f for f in files}
+    removed = 0
+    for p in sorted(dest.rglob('*'), reverse=True):
+        if p.is_file() and p not in wanted and p.relative_to(dest).as_posix() not in KEEP:
+            p.unlink()
+            removed += 1
+        elif p.is_dir() and not any(p.iterdir()):
+            p.rmdir()
+    size = sum((dest / f).stat().st_size for f in files)
+    print(f'course/: {len(files)} files ({size / 1e6:.1f} MB) for {len(labs)} labs; '
+          f'{copied} copied, {same} already up to date, {removed} removed.')
+
+
+if __name__ == '__main__':
+    main()

@@ -14,6 +14,17 @@ export default [
     steps: [{ q: 'm10-dad' }, { q: 'm10-age' }, { q: 'm10-meiosis' }],
     after: 'About 1.5 more new mutations for each extra year of the father\'s age, on average.' },
 
+  { id: 'm10-testis', guide: 'consultant-geneticist', at: 'tl-testis', title: 'Where sperm are made', strands: ['bio', 'maths'], bp: 150,
+    spec: [['ocr-bio', '2.1.6(h), (j)', 'Specialised cells, including sperm cells; stem cells'], ['aqa-bio', '3.2.1.3', 'Methods of studying cells: measuring with an optical microscope; artefacts'], ['aqa-bio', '3.4.3', 'Genetic diversity from mutation and meiosis'], ['maths', 'OT2.5', 'Making reasoned estimates']],
+    brief: ['Most new variants come from the father, because the cells that make sperm keep dividing all through his life. You can see those cells at station 5, on a slide of human testis from the GTEx project.',
+      'A testis is packed with seminiferous tubules. Against the wall of each one sit spermatogonia, stem cells that divide by mitosis. Further in are spermatocytes, the largest cells, going through meiosis, and nearer the middle, spermatids, turning into sperm. But not everything on a slide is part of the tissue: making a slide can trap air, fold or tear the section, or leave specks of dust. There\'s one of these artefacts on this slide.'],
+    steps: [
+      { type: 'lab', lab: 'm10:testis', text: '<p>On this slide most of the tubules have been cut across, so they look like rings. Measure some of them, then follow the cells inside one.</p>', todo: ['m10-tes-round', 'm10-tes-meas', 'm10-tes-40'] },
+      { q: 'm10-tes-width' }, { q: 'm10-tes-where' },
+      { type: 'lab', lab: 'm10:testis', text: '<p>Now find the artefact.</p>', todo: ['m10-tes-art'] },
+      { q: 'm10-tes-bubble' }, { q: 'm10-tes-div' }],
+    after: 'About six hundred divisions lie behind a sperm made by a 40-year-old man, but the DNA in an egg has been copied only about 23 times, however old the mother is. Every division is another chance for a mistake.' },
+
   { id: 'm10-pheno', guide: 'consultant-geneticist', title: 'Matching a child to a gene', strands: ['bio', 'cs', 'maths'], bp: 120,
     spec: [['ocr-bio', '6.1.3(b)', 'Genome-wide comparisons'], ['maths', 'M3', 'Modelling with probability']],
     brief: ['I describe each child\'s features with standard terms, so a computer can compare them with the features of every known condition. A feature is worth more if it is rare among the children we see: its information content.'],

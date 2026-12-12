@@ -1,0 +1,208 @@
+/* The labs from the course (course/assets/js/labs/), in their pop-ups (src/ui/labpop.js), and the lab step of a task
+   (src/ui/challenges/lab.js).
+
+   The rules for the labs themselves are copied from the course's assets/css/labs.css and assets/css/course.css
+   (MIT, © 2026 University of Cambridge), with every selector put inside .lab so that none of them reaches the rest of
+   the game: the game has its own .seg, for one. The design tokens are the same on both sites (src/styles/base.css). */
+
+/* ---------- the pop-up ---------- */
+.lab-shade { padding: 1rem; }
+.modal-card.lab-modal { max-width: 1280px; height: calc(100dvh - 2rem); max-height: none; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.modal-card.lab-modal:focus-visible { box-shadow: 0 24px 70px rgba(8, 14, 26, .45); }   /* the whole pop-up is the lab: no ring round it */
+.labpop { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.labpop-head { display: flex; align-items: center; gap: .8rem; padding: .75rem 3.6rem .75rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--panel); }
+.labpop-head h2 { margin: 0; font-size: 1.25rem; padding: 0; }
+.labpop-head .eyebrow { margin: 0 0 .1rem; }
+.lab-ic { display: inline-grid; place-items: center; flex: none; color: var(--ink); }
+.lab-ic svg { width: 100%; height: 100%; }
+.labpop-head .lab-ic { width: 38px; height: 38px; background: #fff; border-radius: 50%; padding: 6px; box-shadow: 0 0 0 1.5px var(--line); }
+.lab-modal .modal-x { top: .55rem; }
+.labpop-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 320px) 1fr; }
+.labpop-main.solo { grid-template-columns: 1fr; }
+.labpop-side { overflow: auto; border-right: 1px solid var(--line); padding: .8rem 1rem 1rem; background: var(--paper); }
+.labpop-todo > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .6rem; font-weight: 700; padding: .2rem 0 .5rem; }
+.labpop-next { display: none; flex-basis: 100%; font: 500 .9rem/1.35 var(--body); color: var(--ink-2); overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.labpop-todo:not([open]) .labpop-next:not(:empty) { display: -webkit-box; }
+.labpop-todo > summary::-webkit-details-marker { display: none; }
+.labpop-todo > summary::after { content: '▾'; color: var(--ink-3); order: 2; }
+.labpop-todo > summary .labpop-count { order: 1; }
+.labpop-todo > summary .labpop-next { order: 3; }
+.labpop-todo:not([open]) > summary::after { content: '▸'; }
+.labpop-sum-t { font-family: var(--display); font-variation-settings: 'CASL' .5; font-size: 1.05rem; }
+.labpop-count { margin-left: auto; font: 600 .85rem/1 var(--mono); font-variation-settings: 'MONO' 1; color: var(--ink-2); }
+.labpop-done { margin-top: .8rem; background: var(--good-soft); border-left: 5px solid var(--good); border-radius: var(--r-m); padding: .7rem .9rem; }
+.labpop-done p { margin: 0 0 .6rem; }
+.labpop-notes { font-size: .95rem; }
+.labpop-notes ul { padding-left: 1.1rem; margin: .3rem 0 .8rem; }
+.labpop-notes li { margin: .3rem 0; }
+.labpop-notes h4 { margin: .8rem 0 .2rem; font-size: .95rem; }
+.labpop-lab { position: relative; min-height: 0; min-width: 0; background: #fff; }
+.labpop-lab .lab { position: absolute; inset: 0; overflow: auto; padding: .9rem 1.1rem 1.5rem; }
+/* the pop-up's own title says what the lab is called */
+.labpop-lab .lab > h3:first-child { display: none; }
+@media (max-width: 760px) {
+  .lab-shade { padding: 0; }
+  .modal-card.lab-modal { height: 100dvh; border-radius: 0; }
+  .labpop-head { padding: .55rem 3.4rem .55rem .8rem; gap: .6rem; }
+  .labpop-head h2 { font-size: 1.05rem; }
+  .labpop-head .lab-ic { width: 32px; height: 32px; padding: 5px; }
+  .labpop-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .labpop-side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 42dvh; padding: .5rem .8rem .6rem; }
+  .labpop-todo > summary { padding: .2rem 0; }
+  .labpop-todo[open] > summary { padding-bottom: .4rem; }
+  .labpop-lab .lab { padding: .7rem .8rem 1.2rem; }
+}
+
+/* ---------- the things to do, in the pop-up and in the task ---------- */
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; counter-reset: todo; }
+.todo-i { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-m); padding: .5rem .6rem; }
+.todo-i.done { border-color: var(--good); background: var(--good-soft); }
+.todo-i.optional:not(.done) { border-style: dashed; }
+.todo-tick { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink-3); background: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; margin-top: .05rem; font: 800 1rem/1 var(--body); color: #fff; }
+.todo-tick::after { content: ''; }
+.todo-i.done .todo-tick { background: var(--good); border-color: var(--good); }
+.todo-i.done .todo-tick::after { content: '✓'; }
+.todo-tick:disabled { cursor: default; opacity: 1; border-style: dashed; }
+.todo-t { font-size: .95rem; line-height: 1.45; }
+.todo-t > :last-child { margin-bottom: 0; }
+.todo-tag { display: inline-block; font: 700 .72rem/1.2 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); background: var(--panel); border-radius: 999px; padding: .12rem .45rem; vertical-align: 1px; }
+.todo-tag.hand { color: #5c3d00; background: var(--warn-soft); }
+
+/* ---------- a lab step in a task ---------- */
+.lab-step-text > :last-child { margin-bottom: .2rem; }
+.lab-launch { margin: .9rem 0 1.1rem; }
+.btn.lab-open { gap: .6rem; padding-left: .9rem; }
+.btn.lab-open .lab-ic { width: 26px; height: 26px; background: #fff; border-radius: 50%; padding: 3px; }
+.todo-h { font-size: 1.02rem; margin: .4rem 0 .5rem; }
+.todo-h .muted { font-weight: 500; font-family: var(--body); }
+.lab-status { margin: .7rem 0 0; font-weight: 700; color: var(--ink-2); }
+.lab-status.ok { color: var(--good); }
+.lab-skip { margin-top: .7rem; }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; margin: 0 0 .4rem; }
+.step-top .step-n { margin: 0; }
+.btn.lab-again { gap: .45rem; padding-left: .6rem; }
+.btn.lab-again .lab-ic { width: 22px; height: 22px; }
+
+/* ---------- the labs: common parts (from the course's course.css) ---------- */
+.lab h3 { font-size: 1.12rem; margin: 0 0 .5rem; }
+.lab h4 { font-size: 1rem; margin: .8rem 0 .4rem; }
+.lab .lab-intro { color: var(--ink-2); font-size: .95rem; margin: 0 0 .8rem; max-width: 70ch; }
+.lab .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .6rem 0; }
+.lab .controls label { font-weight: 600; font-size: .92rem; display: inline-flex; align-items: center; gap: .45rem; }
+.lab .controls input[type="range"] { width: 150px; accent-color: var(--ink); }
+.lab .msg { font-size: .95rem; padding: .55rem .75rem; border-radius: var(--r-s); background: var(--panel); margin: .6rem 0; }
+.lab .msg.ok { background: var(--good-soft); color: #0f5a28; } .lab .msg.no { background: var(--bad-soft); color: #7d1a14; }
+.lab .btn { min-height: 40px; padding: .4rem 1rem; font-size: .95rem; }
+.lab .btn.small { min-height: 34px; padding: .25rem .8rem; font-size: .9rem; }
+.lab table { font-size: .9rem; }
+.lab .lab-loading { color: var(--ink-2); display: flex; gap: .6rem; align-items: center; }
+.lab .lab-loading::before { content: ''; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--panel-2); border-top-color: var(--link); animation: lab-spin .8s linear infinite; }
+@keyframes lab-spin { to { transform: rotate(360deg); } }
+.lab .lab-error { color: var(--bad); background: var(--bad-soft); padding: .8rem 1rem; border-radius: var(--r-s); }
+
+/* a row of choices (the course's .seg, which the game uses for something else) */
+.lab .seg { display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px; background: #fff; }
+.lab .seg button { border: 0; background: transparent; color: var(--ink-2); font: 600 .88rem/1.2 var(--body); padding: .32rem .8rem; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.lab .seg button[aria-checked="true"] { background: var(--ink); color: #fff; }
+.lab .seg button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- mol3d: the 3D viewer ---------- */
+.lab .mol-view { position: relative; width: 100%; height: min(58vh, 520px); min-height: 280px; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: #fff; }
+.lab .mol-view canvas { display: block; }
+.lab .scene-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .7rem; }
+.lab .scene-bar .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lab .controls .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+/* ---------- scope: the microscope ---------- */
+.lab .scope-row { margin: .45rem 0; gap: .5rem .9rem; }
+.lab .scope-field { display: inline-flex; align-items: center; gap: .45rem; }
+.lab .scope-k { font-weight: 700; font-size: .92rem; color: var(--ink-2); }
+.lab .scope-row .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lab .scope-view { position: relative; height: min(60vh, 540px); min-height: 260px; margin: .6rem 0 .2rem; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: #f4f4f4; outline: none; }
+.lab .scope-view:focus-visible { box-shadow: var(--focus); }
+.lab .scope-osd { position: absolute; inset: 0; }
+.lab .scope-view.measuring .scope-osd { cursor: crosshair; }
+.lab .scope-over, .lab .scope-eye { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lab .scope-eye .mask { fill: #080c14; fill-rule: evenodd; }
+.lab .scope-eye .rim { fill: none; stroke: #000; stroke-opacity: .45; stroke-width: 6; }
+.lab .scope-eye .g { stroke: #0b2f7a; stroke-width: 1.3; fill: none; }
+.lab .scope-eye text { fill: #0b2f7a; font: 700 10px/1 var(--body); text-anchor: middle; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; }
+.lab .scope-scale { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 255, 255, .92); border-radius: 6px; padding: 4px 8px 6px; font: 700 .78rem/1.1 var(--body); color: var(--ink); pointer-events: none; }
+.lab .scope-scale i { display: block; height: 5px; margin-top: 3px; background: var(--ink); }
+.lab .scope-readout { position: absolute; left: 10px; top: 10px; max-width: calc(80% - 30px); background: rgba(255, 255, 255, .92); border-radius: 6px; padding: 3px 8px; font: 600 .78rem/1.3 var(--body); color: var(--ink); font-variant-numeric: tabular-nums; pointer-events: none; }
+.lab .scope-readout:empty { display: none; }
+.lab .scope-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; background: #f4f4f4; text-align: center; }
+.lab .scope-note[hidden] { display: none; }
+.lab .scope-osd .navigator { z-index: 5; border: 2px solid #fff !important; background: #fff !important; border-radius: 4px; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
+.lab .scope-osd .displayregion { border: 2px solid var(--strand-a) !important; }
+.lab .scope-view.eyepiece .scope-osd .navigator { visibility: hidden; }
+.lab .scope-msg { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.lab .scope-msg:empty { display: none; }
+.lab .scope-msg.find { background: var(--warn-soft); color: #5c3d00; }
+.lab .scope-meas h4 { margin-top: .6rem; }
+.lab .scope-list { margin: .2rem 0 .5rem; padding-left: 1.6rem; font-variant-numeric: tabular-nums; }
+.lab .scope-countsum { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .2rem 0 .5rem; font-variant-numeric: tabular-nums; }
+.lab .scope-cat i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+.lab .scope-over .mark path { stroke: #fff; stroke-width: 1.6; }
+.lab .scope-over .mark circle { stroke: #fff; stroke-width: 1.2; }
+.lab .scope-credit a { color: inherit; }
+.lab .scope-over .ln-bg { stroke: rgba(0, 0, 0, .55); stroke-width: 5; fill: none; stroke-linecap: round; }
+.lab .scope-over .ln { stroke: #ffd43b; stroke-width: 2.2; fill: none; stroke-linecap: round; }
+.lab .scope-over .live .ln { stroke-dasharray: 6 4; }
+.lab .scope-over .tag rect { fill: rgba(16, 24, 40, .85); }
+.lab .scope-over .tag text { fill: #fff; font: 700 12px/1 var(--body); text-anchor: middle; }
+.lab .scope-over .pin circle { fill: var(--link); stroke: #fff; stroke-width: 2; }
+.lab .scope-over .pin path { stroke: #fff; stroke-width: 2; }
+.lab .scope-over .pin rect { fill: rgba(16, 40, 80, .88); }
+.lab .scope-over .pin text { fill: #fff; font: 600 12px/1 var(--body); }
+.lab .scope-over .region { fill: rgba(11, 95, 165, .08); stroke: rgba(11, 95, 165, .65); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.lab .scope-over .hint { fill: rgba(255, 212, 59, .14); stroke: #ffd43b; stroke-width: 3.5; stroke-dasharray: 9 5; }
+@media (max-width: 600px) { .lab .scope-view { height: 52vh; min-height: 240px; } .lab .scope-readout { font-size: .7rem; } }
+
+/* ---------- organbath: the organ bath ---------- */
+.lab .ob-top { display: grid; grid-template-columns: 130px 1fr; gap: .6rem 1.2rem; align-items: start; }
+.lab .ob-bath { width: 130px; height: auto; display: block; }
+.lab .ob-bath .ob-trans { fill: #e2ecf6; stroke: var(--ink-3); }
+.lab .ob-bath .ob-tt { font: 600 7px/1 var(--body); fill: var(--ink-2); text-anchor: middle; text-transform: none; }
+.lab .ob-bath .ob-read { font: 700 10px/1 var(--mono); fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.lab .ob-bath .ob-thread { stroke: var(--ink-2); stroke-width: 1.2; }
+.lab .ob-bath .ob-jacket { fill: #f3f8fc; stroke: #b9cde0; stroke-width: 1.5; }
+.lab .ob-bath .ob-glass { fill: #fff; stroke: #9db6cf; stroke-width: 1.5; }
+.lab .ob-bath .ob-fluid { fill: #d6ecf8; }
+.lab .ob-bath .ob-tube { fill: none; stroke: #8aa3bb; stroke-width: 2; }
+.lab .ob-bath .ob-bubbles circle { fill: #fff; stroke: #8fb3cf; stroke-width: .8; animation: ob-rise 2.4s linear infinite; }
+.lab .ob-bath .ob-bubbles circle:nth-child(2) { animation-delay: .8s; } .lab .ob-bath .ob-bubbles circle:nth-child(3) { animation-delay: 1.6s; }
+@keyframes ob-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lab .ob-bath .ob-bubbles circle { animation: none; } }
+.reduce-motion .lab .ob-bath .ob-bubbles circle { animation: none; }
+.lab .ob-bath .ob-tissue { fill: #e9a6a0; stroke: #b25f58; stroke-width: 1.2; transition: height .15s linear; }
+.lab .ob-bath .ob-lbl { font: 600 8px/1 var(--body); fill: var(--ink-2); }
+.lab .ob-field { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin: .1rem 0 .55rem; }
+.lab .ob-concs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lab .ob-concs .btn { min-height: 34px; padding: .2rem .55rem; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.lab .ob-status:empty { display: none; }
+.lab .ob-chart { display: block; width: 100%; height: 190px; margin: .4rem 0 .6rem; border: 1px solid var(--line); border-radius: var(--r-m); background: #fff; }
+.lab .ob-graph { display: block; width: 100%; max-width: 620px; height: auto; border: 1px solid var(--line); border-radius: var(--r-m); background: #fff; }
+.lab .ob-graph .gl { stroke: #e3ebf3; stroke-width: 1; }
+.lab .ob-graph .g50 { stroke: var(--ink-3); stroke-dasharray: 4 4; }
+.lab .ob-graph .gt { font: 12px/1 var(--body); fill: var(--ink-2); }
+.lab .ob-ec ul { list-style: none; margin: .5rem 0; padding: 0; font-variant-numeric: tabular-nums; }
+.lab .ob-ec li { margin: .2rem 0; }
+.lab .ob-ec li i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; margin-right: .45rem; vertical-align: middle; }
+.lab .ob-ec .ob-dr { font-weight: 700; }
+.lab .ob-details { margin: .4rem 0; }
+.lab .ob-table { border-collapse: collapse; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+.lab .ob-table th, .lab .ob-table td { border: 1px solid var(--line); padding: .25rem .5rem; text-align: left; }
+@media (max-width: 560px) { .lab .ob-top { grid-template-columns: 1fr; } .lab .ob-bath { width: 86px; margin: 0 auto; } }
+
+/* ---------- ecg: ECG paper and calipers ---------- */
+.lab .ecg-paper { display: block; width: 100%; height: 260px; margin: .4rem 0 .2rem; border: 1px solid #ecc4bf; border-radius: var(--r-m); cursor: grab; touch-action: pan-y; }
+.lab .ecg-paper:active { cursor: grabbing; }
+.lab .ecg-paper:focus-visible { outline: none; box-shadow: var(--focus); }
+.lab .ecg-slider { display: block; width: 100%; accent-color: var(--ink); margin: .2rem 0 .4rem; }
+.lab .ecg-read { font-variant-numeric: tabular-nums; }
+.lab.ecg-lab .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lab .ecg-about { color: var(--ink-2); max-width: 70ch; }
+.lab .ecg-credit { margin-bottom: .2rem; }
+.lab .ecg-cite summary { cursor: pointer; }
+.lab .ecg-cite p { margin: .35rem 0 0; overflow-wrap: anywhere; }

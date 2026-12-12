@@ -9,6 +9,8 @@ import { runTask } from '../src/ui/challenge.js';
 import { CODE } from '../src/ui/challenges/molecular.js';
 import { checkDrawings } from './drawings.js';
 import { createDialogue } from '../src/ui/dialogue.js';
+import { todoItem } from '../src/data/labs.js';
+import { exampleEvent } from '../src/labs/conditions.js';
 
 const q = new URLSearchParams(location.search);
 const only = q.get('only') || '';
@@ -127,6 +129,20 @@ const SOLVERS = {
     const cells = [[d1, m1], [d1, m2], [d2, m1], [d2, m2]].map(([a, b]) => nrm(a, b));
     [...box.querySelectorAll('.pc.cell')].forEach((cell, i) => click([...cell.querySelectorAll('.seg-b')].find((b) => b.textContent === cells[i])));
     click([...box.querySelectorAll('button')].find((b) => b.textContent === 'Check'));
+  },
+  async lab(box, st) {
+    // the labs themselves are tested by tools/labtest.html: here the step gets the events its lab would send
+    if (!box.labTest) throw new Error('the lab step has no test hook');
+    if (!box.querySelector('.lab-open')) throw new Error('the lab step has no button to open the lab');
+    for (const t of st.todo) {
+      const it = todoItem(t);
+      if (!it.auto) continue;
+      const ev = exampleEvent(it.auto);
+      if (!ev) throw new Error('no event would tick ' + it.id);
+      box.labTest.emit(ev.name, ev.value);
+      await wait(2);
+      if (!box.querySelector(`.todo-i:nth-child(${st.todo.indexOf(t) + 1})`).classList.contains('done')) throw new Error(`${it.id} didn't tick when the lab sent ${ev.name} ${ev.value}`);
+    }
   },
   async ethics(box, st) {
     click(box.querySelector('.eth-choices button'));

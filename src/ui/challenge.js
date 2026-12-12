@@ -9,6 +9,8 @@ import { sfx } from '../core/audio.js';
 import { STEP_TYPES } from './challenges/index.js';
 import { guideTitle } from '../data/guides.js';
 import { guidePic } from './portrait.js';
+import { createLabSession } from './labpop.js';
+import { backToLab } from './challenges/lab.js';
 
 export const FIRST_TRY_BONUS = 20;
 export function rewardFor(task) {
@@ -40,7 +42,9 @@ export function runTask(task, { onDone } = {}) {
     const foot = h('footer', { class: 'task-foot' });
     const wrap = h('div', { class: 'task' }, head, body, foot);
     let firstTry = true, finished = false, stepIndex = -1;
-    const m = openModal(wrap, { label: task.title, wide: true, cls: 'task-modal', onClose: () => resolve({ done: finished, bp }) });
+    // the labs this task opens stay open, off screen, until the task closes (ui/labpop.js)
+    const labs = createLabSession();
+    const m = openModal(wrap, { label: task.title, wide: true, cls: 'task-modal', onClose: () => { labs.destroyAll(); resolve({ done: finished, bp }); } });
 
     function brief() {
       body.innerHTML = ''; foot.innerHTML = '';
@@ -54,19 +58,22 @@ export function runTask(task, { onDone } = {}) {
       stepIndex = i;
       const st = task.steps[i];
       body.innerHTML = ''; foot.innerHTML = '';
-      if (task.steps.length > 1) body.append(h('p', { class: 'step-n' }, `Step ${i + 1} of ${task.steps.length}`));
-      const box = h('div', { class: 'step' }); body.append(box);
       const type = st.q ? 'q' : st.type;
+      const ctx = { task, session: labs };
+      // after a step in a lab, the questions that follow can send you back to it, as the course's labs sit beside them
+      const again = type !== 'lab' ? backToLab(task, i, ctx) : null;
+      if (task.steps.length > 1 || again) body.append(h('div', { class: 'step-top' }, task.steps.length > 1 ? h('p', { class: 'step-n' }, `Step ${i + 1} of ${task.steps.length}`) : h('span'), again));
+      const box = h('div', { class: 'step' }); body.append(box);
       const render = STEP_TYPES[type];
       if (!render) { box.append(h('p', null, 'Missing step type: ' + type)); return; }
       const nextBtn = h('button', { class: 'btn', type: 'button', hidden: true }, i < task.steps.length - 1 ? 'Next step' : 'Finish');
       nextBtn.addEventListener('click', () => { sfx('click'); if (i < task.steps.length - 1) step(i + 1); else finish(); });
       foot.append(nextBtn);
-      render(st, {
+      render(st, Object.assign(ctx, {
         el: box,
         done(first) { if (!first) firstTry = false; nextBtn.hidden = false; nextBtn.focus({ preventScroll: true }); },
         miss() { firstTry = false; }
-      });
+      }));
       body.scrollTop = 0; m.card.scrollTop = 0;
     }
     function finish() {

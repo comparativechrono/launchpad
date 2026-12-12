@@ -10,10 +10,16 @@ src/data/course.js, an ES module holding:
   DEFS                                every <dfn data-def> definition, by term (the game's glossary)
   ETHICS                              each module's ethics-lab dilemma (scenario, question, choices, lenses)
   GUIDE_LINES                         what each guide says at the start of each chapter
+  LABS                                the settings of each lab the game can open (the microscope, the 3D viewer, the
+                                      organ bath and the ECG), by module and lab name, e.g. "m05:hb3d"
+  LAB_STEPS                           the hands-on steps of every chapter, by their data-task id: what to do, and the
+                                      lab events that tick them off (data-auto)
 
-Run it again whenever the course changes:
+Run it again whenever the course changes, and then tools/copy_labs.py, which copies the labs' scripts and the files
+they open:
 
     python3 tools/import_course.py ../nextgenmed
+    python3 tools/copy_labs.py ../nextgenmed
 
 It needs Python 3 (standard library only) and Node.js (to read data.js).
 """
@@ -25,6 +31,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ALLOWED = {'sup', 'sub', 'i', 'em', 'b', 'strong', 'code', 'br', 'abbr'}
+# the kinds of lab the game can open (src/labs): their scripts are copied from the course by tools/copy_labs.py
+LAB_KINDS = {'scope', 'mol3d', 'organbath', 'ecg'}
 VOID = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'track', 'wbr'}
 
 
@@ -110,7 +118,8 @@ def parse_module(path):
     t = Tree()
     t.feed(path.read_text(encoding='utf-8'))
     root = t.root
-    questions, defs, guides, ethics = {}, {}, [], None
+    questions, defs, guides, ethics, labs, steps = {}, {}, [], None, {}, {}
+    mod = path.stem[:3]
     for d in root.find_all(lambda n: n.tag == 'dfn' and 'data-def' in n.attrs):
         term = tidy(d.text())
         if term and term.lower() not in {k.lower() for k in defs}:
@@ -139,12 +148,23 @@ def parse_module(path):
                 item['options'] = [{'text': tidy(li.html()), 'correct': 'data-correct' in li.attrs, 'why': tidy(li.attrs.get('data-why'))}
                                    for li in opts.kids if isinstance(li, Node) and li.tag == 'li']
             questions[q.attrs['data-q']] = item
+        for li in ch.find_all(lambda n: n.tag == 'li' and 'data-task' in n.attrs):
+            text = tidy(li.html())
+            steps[li.attrs['data-task']] = {'module': mod, 'chapter': ch.attrs.get('id'), 'text': text, 'auto': li.attrs.get('data-auto'),
+                                            'optional': bool(text and re.match(r'(Optional|If you have time)\b', text))}
+    for d in root.find_all(lambda n: n.tag == 'div' and 'lab' in n.cls() and 'data-lab' in n.attrs):
+        kind = d.attrs.get('data-kind') or d.attrs['data-lab']
+        if kind not in LAB_KINDS:
+            continue
+        sc = d.find(lambda n: n.tag == 'script')
+        cfg = json.loads(sc.text()) if sc else (json.loads(d.attrs['data-config']) if 'data-config' in d.attrs else {})
+        labs[mod + ':' + d.attrs['data-lab']] = {'kind': kind, 'title': d.attrs.get('data-title'), 'config': cfg}
     lab = root.find(lambda n: n.tag == 'div' and n.attrs.get('data-lab') == 'ethics')
     if lab:
         sc = lab.find(lambda n: n.tag == 'script')
         if sc:
             ethics = json.loads(sc.text())
-    return questions, defs, guides, ethics
+    return questions, defs, guides, ethics, labs, steps
 
 
 def read_data_js(site):
@@ -159,10 +179,12 @@ def main():
     site = Path(sys.argv[1] if len(sys.argv) > 1 else '../nextgenmed').resolve()
     here = Path(__file__).resolve().parent.parent
     meta = read_data_js(site)
-    questions, defs, guides, ethics = {}, {}, {}, {}
+    questions, defs, guides, ethics, labs, steps = {}, {}, {}, {}, {}, {}
     for f in sorted((site / 'launchpad').glob('m[0-9][0-9]-*.html')):
-        q, d, g, e = parse_module(f)
+        q, d, g, e, lb, st = parse_module(f)
         questions.update(q)
+        labs.update(lb)
+        steps.update(st)
         for k, v in d.items():
             if k.lower() not in {x.lower() for x in defs}:
                 defs[k] = v
@@ -175,12 +197,13 @@ def main():
     parts = [head]
     for name, val in [('SUBJECTS', meta['SUBJECTS']), ('SPECS', meta['SPECS']), ('CAREERS', meta['CAREERS']),
                       ('MODULES', meta['MODULES']), ('QUESTIONS', questions), ('DEFS', defs), ('ETHICS', ethics),
-                      ('GUIDE_LINES', guides)]:
+                      ('GUIDE_LINES', guides), ('LABS', labs), ('LAB_STEPS', steps)]:
         parts.append(f'export const {name} = {json.dumps(val, ensure_ascii=False, indent=1)};\n')
     out = here / 'src' / 'data' / 'course.js'
     out.write_text('\n'.join(parts), encoding='utf-8')
     print(f'Wrote {out.relative_to(here)}: {len(questions)} questions, {len(defs)} definitions, '
-          f'{len(ethics)} ethics labs, {len(meta["CAREERS"])} careers, {len(meta["MODULES"])} modules.')
+          f'{len(ethics)} ethics labs, {len(meta["CAREERS"])} careers, {len(meta["MODULES"])} modules, '
+          f'{len(labs)} labs the game can open, {len(steps)} hands-on steps.')
 
 
 if __name__ == '__main__':

@@ -116,7 +116,8 @@ and person is a sprite stacked by where it stands, so you walk behind a bench an
 camera follows you. Click or tap anywhere to walk there (the route is found with A\* on a 16-unit grid, then
 straightened), or walk with the keyboard. Everyone else walks between points of their own and stops to talk.
 Over a head, `!` means a task, `…` means someone you haven't met or who has something to say, and `✓` means
-you've done everything with them. Things with a task on them show `!` too.
+you've done everything with them. Things with a task on them show `!` too, and `?` marks something to try just for
+interest: an activity, or a lab to look at.
 
 **Conversations** happen in a box along the bottom, with the guide's portrait from the course. The first time
 you meet a guide, they introduce themselves in the words of the course's mission briefing; after that they offer
@@ -134,12 +135,46 @@ your A levels", then the steps one at a time, and a line from the guide at the e
 the course's own feedback for each option and its worked answer. A typed answer gets a hint after one miss and
 "show me the answer" after two, so no one gets stuck.
 
+**The course's labs** open in the game as they are in the course: the microscope, the 3D viewer, the organ bath
+and the ECG. Their scripts are copied from the course unchanged (`tools/copy_labs.py`), with the libraries they use
+and the files they open, into `course/`, and `src/labs/host.js` gives them what a page of the course would. So a
+slide, a molecule or an ECG looks and behaves exactly as it does in the course, and a change to a lab there comes
+across with the next copy.
+
+- **Where they are.** Every microscope is in one new building on the Downing Site, the **Teaching Laboratory**,
+  laid out as a lab with a different slide at each station: two rows of benches, seven numbered microscopes (stage micrometer, liver, pancreas, skin, testis, haemocytometer and spleen), and in the
+  pharmacology corner the organ bath, a simulation, which is the point the demonstrator makes about the 3Rs. The ECG
+  machine is in Clinical Genetics, because the course's ECG chapter is a family with long QT syndrome and its guide is
+  the genetic counsellor. The 3D molecules are on the screens where the game already talked about them: haemoglobin
+  in the reporting office, DNA on the model in the lecture theatre, imatinib on the modelling screen, CFTR on a new
+  screen in the Clinical School, and the virus on a new screen at the Science Festival.
+- **A pop-up, nearly the size of the screen.** A lab is a big thing to use on a phone, so it gets all of it: on a
+  phone the pop-up fills the screen, and the list of what to do folds away as soon as you touch the lab.
+- **What to do** is the course's own list for that chapter, and each step ticks itself when the lab sees it done,
+  by the course's own rules (`src/labs/conditions.js`): `scope:measure:liver>=3` is three measurements on the liver.
+  A task's lab step is finished when everything the lab can tick is ticked. Steps the lab can't see ("find a liver
+  cell with two nuclei") are ticked by hand, or not, as in the course. Once the lab has been opened, any step can be
+  ticked by hand, for anyone who can't use it, and a browser that can't draw 3D graphics is offered "carry on
+  without it". Ticks are saved, so leaving a task half way doesn't mean counting forty cells again.
+- **Beside the questions.** In the course, a lab sits beside the questions about it. In a task, the questions after
+  a lab step have a button back to it, and the lab is as you left it: a task keeps its labs open, out of sight,
+  until it closes.
+- **Just to look.** Every microscope, molecule and machine can also be opened just to look, for no base pairs: a
+  microscope then has only its own slide on it, with the slide's notes on what to look for beside it.
+- **Tidying up.** The course mounts each lab once; the game opens and closes them. When a lab closes, its slide
+  viewer is destroyed and its 3D stage stops drawing and gives back its WebGL context (browsers allow only a few),
+  once it has finished loading whatever it was loading. `tools/labtest.html` opens every lab, does one thing in it,
+  checks that the lab says so, and checks that it was tidied up.
+- **Telling you where.** Guides whose tasks wait somewhere else say so when you ask, "Is there anything for me to do
+  somewhere else?"; the Downing Site's card on the map says whose tasks wait in the Teaching Laboratory; and the
+  medical student's tour mentions it as you cross the Downing Site.
+
 ## Progress
 
 Points are **base pairs** (bp), and your genome grows through six levels: nucleotide, base pair (400 bp), codon
 (1,200), gene (2,600), chromosome (4,800) and genome (8,000). Each level comes with a one-line fact. A task is
 worth 80 to 200 bp, with 20 more if every step is right first time and 20% more in your favourite subject. All
-89 tasks together are worth about 14,000 bp, so you reach the top level well before you have done everything.
+99 tasks together are worth about 15,000 bp, so you reach the top level well before you have done everything.
 
 Finishing all of a guide's module tasks unlocks their **career file**: what the job is, a typical day, every route
 into it (apprenticeships, degrees, the NHS training schemes, medicine), and links to the course module and to NHS

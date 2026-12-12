@@ -5,7 +5,10 @@
 //     node tools/check.mjs
 //
 // It prints what it finds and exits with an error if anything is wrong.
-import { QUESTIONS, ETHICS, SPECS, CAREERS } from '../src/data/course.js';
+import { existsSync } from 'node:fs';
+import { QUESTIONS, ETHICS, SPECS, CAREERS, LABS, LAB_STEPS } from '../src/data/course.js';
+import { todoItem, stepConfig, stationConfig } from '../src/data/labs.js';
+import { parseAuto } from '../src/labs/conditions.js';
 import { TASKS, taskById } from '../src/data/tasks/index.js';
 import { CASES } from '../src/data/cases.js';
 import { ROOMS, LIFTS } from '../src/data/rooms.js';
@@ -20,6 +23,7 @@ import { TOUR, TOUR_GUIDE, TOUR_PLACES } from '../src/data/tour.js';
 
 const problems = [];
 const bad = (m) => problems.push(m);
+const served = (path) => existsSync(new URL('../' + path, import.meta.url));   // a file the game serves
 const ids = new Set();
 const objects = new Map();
 for (const [rid, r] of Object.entries(ROOMS)) for (const o of r.objects || []) {
@@ -43,8 +47,71 @@ for (const t of TASKS) {
     if (st.type === 'gel' && !(st.ask.options || []).some((o) => o.correct)) bad(`${t.id}: gel question with no correct option`);
     if (st.type === 'tap' && (!st.targets || !st.targets.length)) bad(`${t.id}: tap step with no targets`);
     if (st.type === 'ethics' && st.check && !st.check.theories.includes(st.check.answer)) bad(`${t.id}: ethics check answer not among the theories offered`);
+    if (st.type === 'info' && !st.html) bad(`${t.id}: an info step with nothing to say`);
+    if (st.type === 'lab') checkLabStep(t.id, st);
   }
 }
+
+/* ---------- the course's labs (data/labs.js) ---------- */
+// The events each kind of lab sends, given its settings: so that a step can't wait for something its lab never does.
+function sends(lab, cfg) {
+  const ids = (list) => (list || []).map((x) => (typeof x === 'string' ? x : x.id || x.key));
+  if (lab.kind === 'scope') {
+    const slides = ids(cfg.slides), finds = ids(cfg.find), cats = ids(cfg.count);
+    return (n) => {
+      const p = n.split(':');
+      if (p[0] !== 'scope') return false;
+      if (p[1] === 'open') return p.length === 3 && slides.includes(p[2]);
+      if (p[1] === 'mag' || p[1] === 'measure') return p.length === 2 || (p.length === 3 && slides.includes(p[2]));
+      if (p[1] === 'eyepiece') return p.length === 2;
+      if (p[1] === 'eye') return p.length === 4 && slides.includes(p[2]) && ['4', '10', '40'].includes(p[3]);
+      if (p[1] === 'find') return p.length === 3 && finds.includes(p[2]);
+      if (p[1] === 'count') return cats.length > 0 && slides.includes(p[2]) && (p.length === 3 || (p.length === 4 && cats.includes(p[3])));
+      return false;
+    };
+  }
+  if (lab.kind === 'mol3d') { const ev = new Set(['mol:scene', ...(cfg.scenes || []).map((s) => s.event).filter(Boolean)]); return (n) => ev.has(n); }
+  if (lab.kind === 'ecg') { const rec = ids(cfg.recordings).map((r) => r.replace(/^ecg-/, '')); return (n) => /^ecg:(open|calipers|rr):/.test(n) && rec.includes(n.split(':')[2]); }
+  if (lab.kind === 'organbath') return (n) => /^bath:(control|atropine|papaverine):(acetylcholine|histamine)$/.test(n);
+  return () => false;
+}
+// the files a lab opens, which tools/copy_labs.py should have copied into course/
+function labFiles(where, lab, cfg) {
+  const need = ['course/assets/js/labs/' + lab.kind + '.js'];
+  if (lab.kind === 'scope') for (const id of (cfg.slides || []).map((x) => x.id || x)) need.push(...['slide.json', 'tiles.idx', 'tiles.pack'].map((f) => `course/assets/slides/${id}/${f}`));
+  if (lab.kind === 'mol3d') for (const st of cfg.structures || []) need.push('course/assets/data/' + st.file);
+  if (lab.kind === 'ecg') for (const id of (cfg.recordings || []).map((x) => x.id || x)) need.push(`course/assets/recordings/${id}.json`);
+  for (const f of need) if (!served(f)) bad(`${where}: ${f} is missing (run tools/copy_labs.py)`);
+}
+function checkLabStep(where, st) {
+  const lab = LABS[st.lab];
+  if (!lab) { bad(`${where}: no lab ${st.lab} in the course`); return; }
+  if (st.slide && !(lab.config.slides || []).some((x) => (x.id || x) === st.slide)) bad(`${where}: the lab ${st.lab} has no slide ${st.slide}`);
+  const cfg = stepConfig(st), can = sends(lab, cfg);
+  if (!(st.todo || []).length) bad(`${where}: a lab step with nothing to do`);
+  for (const t of st.todo || []) {
+    if (typeof t === 'string' && !LAB_STEPS[t]) { bad(`${where}: the course has no step ${t}`); continue; }
+    const it = todoItem(t);
+    if (!it.text) bad(`${where}: a step in ${st.lab} with no words`);
+    for (const c of parseAuto(it.auto)) {
+      if (!c) bad(`${where}: can't read the condition "${it.auto}" of ${it.id}`);
+      else if (!can(c.name)) bad(`${where}: ${it.id} waits for ${c.name}, which ${st.lab} never sends${st.slide ? ' with only ' + st.slide + ' on it' : ''}`);
+    }
+  }
+  labFiles(where, lab, cfg);
+}
+for (const [rid, r] of Object.entries(ROOMS)) for (const o of r.objects || []) if (o.lab) {
+  const lab = LABS[o.lab.key];
+  if (!lab) { bad(`${rid}: ${o.id} opens a lab the course doesn't have, ${o.lab.key}`); continue; }
+  if (lab.kind === 'scope' && o.lab.slide && !(lab.config.slides || []).some((x) => (x.id || x) === o.lab.slide)) bad(`${rid}: ${o.id} puts ${o.lab.slide} on a microscope that hasn't got it`);
+  labFiles(`${rid}: ${o.id}`, lab, stationConfig(o.lab.key, o.lab.slide));
+}
+for (const k of ['common.js']) if (!served('course/assets/js/labs/' + k)) bad(`course/assets/js/labs/${k} is missing (run tools/copy_labs.py)`);
+if (Object.values(LABS).some((l) => l.kind === 'mol3d') && !served('course/assets/vendor/ngl/ngl.js')) bad('NGL is missing from course/assets/vendor (run tools/copy_labs.py)');
+if (Object.values(LABS).some((l) => l.kind === 'scope') && !served('course/assets/vendor/openseadragon/openseadragon.min.js')) bad('OpenSeadragon is missing from course/assets/vendor (run tools/copy_labs.py)');
+// every step of the course that ticks itself must be readable, as the course reads it
+for (const [id, st] of Object.entries(LAB_STEPS)) if (st.auto && parseAuto(st.auto).some((c) => !c)) bad(`the course's step ${id} has a condition that can't be read: ${st.auto}`);
+
 // activities in the places to explore: the same checks as tasks, and never on an object that offers a task
 for (const a of ACTIVITIES) {
   if (ids.has(a.id)) bad(`activity id ${a.id} is used twice`);
@@ -313,5 +380,11 @@ const total = TASKS.reduce((a, t) => a + t.bp, 0) + CASES.reduce((a, c) => a + c
 console.log(`${TASKS.length} tasks (${TASKS.filter((t) => !t.case || t.case !== 'maya').length} outside the final case), ${CASES.length} cases, ${Object.keys(ROOMS).length} rooms, ${PLACES.length} places.`);
 console.log(`About ${total.toLocaleString('en-GB')} bp to earn, before bonuses for first-time answers and favourite subjects.`);
 console.log(`Questions from the course used: ${new Set(TASKS.flatMap((t) => t.steps.filter((s) => s.q).map((s) => s.q))).size} of ${Object.keys(QUESTIONS).length}.`);
+{
+  const used = new Set(TASKS.flatMap((t) => t.steps.filter((s) => s.type === 'lab').map((s) => s.lab)));
+  const opened = new Set(Object.values(ROOMS).flatMap((r) => (r.objects || []).filter((o) => o.lab).map((o) => o.lab.key)));
+  const unused = Object.keys(LABS).filter((k) => !used.has(k) && !opened.has(k));
+  console.log(`The course's labs: ${used.size} of ${Object.keys(LABS).length} used in tasks, ${opened.size} opened from things in rooms${unused.length ? '; not used: ' + unused.join(', ') : ''}.`);
+}
 if (problems.length) { console.log('\nProblems:\n  ' + problems.join('\n  ')); process.exit(1); }
 console.log('No problems found.');

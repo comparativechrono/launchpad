@@ -428,6 +428,7 @@ export function mountMap(container, ctx) {
         h('span', null, h('b', null, c.title), h('span', { class: 'small muted' }, `${c.caseTitle} · ${STEP_STATE[c.state]}`))))) : null,
       st.locked ? h('p', { class: 'note' }, st.lockText) : null,
       held !== true ? h('p', { class: 'note tour-held' }, held) : null,
+      st.visitNote ? h('p', { class: 'note' }, st.visitNote) : null,
       st.caseNote && !place.explore ? h('p', { class: 'note career' }, st.caseNote) : null,
       h('p', { class: 'card-go' }, go, h('span', { class: 'small muted' }, st.label)));
     card.hidden = false;

@@ -529,6 +529,14 @@ export const MODULES = [
     ]
    ],
    [
+    "microscope",
+    "Under the microscope",
+    [
+     "bio",
+     "maths"
+    ]
+   ],
+   [
     "helix",
     "The double helix",
     [
@@ -584,6 +592,16 @@ export const MODULES = [
     "ocr-bio",
     "2.1.1",
     "Cell structure"
+   ],
+   [
+    "aqa-bio",
+    "3.2.1.3",
+    "Methods of studying cells: measuring with an optical microscope; the magnification formula"
+   ],
+   [
+    "ocr-bio",
+    "2.1.1(b), (c), (e)",
+    "Light microscopy with an eyepiece graticule and stage micrometer; staining; the magnification formula"
    ],
    [
     "aqa-chem",
@@ -1210,6 +1228,14 @@ export const MODULES = [
     ]
    ],
    [
+    "heart",
+    "A heart rhythm that runs in families",
+    [
+     "bio",
+     "maths"
+    ]
+   ],
+   [
     "ethics",
     "Ethics lab: the right not to know",
     [
@@ -1241,9 +1267,19 @@ export const MODULES = [
     "Screening, genetic counselling and personalised medicine"
    ],
    [
+    "aqa-bio",
+    "3.6.1.3",
+    "Control of heart rate: the SAN, AVN, bundle of His and Purkyne tissue"
+   ],
+   [
     "ocr-bio",
     "6.1.2(b), (c), (f)",
     "Genetic diagrams; the chi-squared test; Hardy–Weinberg"
+   ],
+   [
+    "ocr-bio",
+    "3.1.2(g), (h)",
+    "How the heartbeat is started and coordinated; ECG traces"
    ],
    [
     "maths",
@@ -1312,6 +1348,13 @@ export const MODULES = [
     ]
    ],
    [
+    "organs",
+    "Where the damage happens",
+    [
+     "bio"
+    ]
+   ],
+   [
     "screening",
     "Screening every baby",
     [
@@ -1350,6 +1393,11 @@ export const MODULES = [
    ],
    [
     "aqa-bio",
+    "3.2.1.3",
+    "Methods of studying cells: measuring with an optical microscope"
+   ],
+   [
+    "aqa-bio",
     "3.3.2",
     "Gas exchange"
    ],
@@ -1362,6 +1410,11 @@ export const MODULES = [
     "ocr-bio",
     "2.1.5",
     "Biological membranes, diffusion and osmosis"
+   ],
+   [
+    "ocr-bio",
+    "5.1.4(c)",
+    "The histology of the pancreas"
    ],
    [
     "ocr-bio",
@@ -1438,6 +1491,14 @@ export const MODULES = [
     ]
    ],
    [
+    "receptors",
+    "Blocking a receptor",
+    [
+     "bio",
+     "maths"
+    ]
+   ],
+   [
     "rates",
     "Rates and gradients",
     [
@@ -1457,6 +1518,14 @@ export const MODULES = [
     "Your genes and your medicines",
     [
      "bio"
+    ]
+   ],
+   [
+    "liver",
+    "Inside the liver",
+    [
+     "bio",
+     "maths"
     ]
    ],
    [
@@ -1491,9 +1560,29 @@ export const MODULES = [
     "Screening for drug responses; personalised medicine"
    ],
    [
+    "aqa-bio",
+    "3.2.1.3",
+    "Methods of studying cells: magnification and resolution"
+   ],
+   [
+    "aqa-bio",
+    "3.6.2.2",
+    "Synaptic transmission: predicting the effects of drugs"
+   ],
+   [
     "ocr-bio",
     "2.1.4(c), (f)",
     "Mechanism of enzyme action; inhibitors"
+   ],
+   [
+    "ocr-bio",
+    "2.1.1(f)",
+    "Magnification and resolution"
+   ],
+   [
+    "ocr-bio",
+    "5.1.2(b)",
+    "The structure and histology of the liver"
    ],
    [
     "aqa-chem",
@@ -1529,6 +1618,11 @@ export const MODULES = [
     "maths",
     "B11",
     "Functions in modelling"
+   ],
+   [
+    "maths",
+    "OT2.5",
+    "Making reasoned estimates"
    ],
    [
     "ocr-cs",
@@ -1682,6 +1776,14 @@ export const MODULES = [
     ]
    ],
    [
+    "testis",
+    "Where sperm are made",
+    [
+     "bio",
+     "maths"
+    ]
+   ],
+   [
     "filter",
     "One change among millions",
     [
@@ -1727,6 +1829,11 @@ export const MODULES = [
    ],
    [
     "aqa-bio",
+    "3.2.1.3",
+    "Methods of studying cells: measuring with an optical microscope; artefacts"
+   ],
+   [
+    "aqa-bio",
     "3.8.3",
     "Using genome projects"
    ],
@@ -1739,6 +1846,11 @@ export const MODULES = [
     "ocr-bio",
     "2.1.6(f), (g)",
     "Meiosis"
+   ],
+   [
+    "ocr-bio",
+    "2.1.6(h), (j)",
+    "Specialised cells, including sperm cells; stem cells"
    ],
    [
     "ocr-bio",
@@ -1774,6 +1886,11 @@ export const MODULES = [
     "maths",
     "M3",
     "Modelling with probability"
+   ],
+   [
+    "maths",
+    "OT2.5",
+    "Making reasoned estimates"
    ],
    [
     "aqa-rs",
@@ -1829,6 +1946,14 @@ export const MODULES = [
     "From the lab to a patient",
     [
      "bio"
+    ]
+   ],
+   [
+    "count",
+    "Counting cells",
+    [
+     "bio",
+     "maths"
     ]
    ],
    [
@@ -1936,6 +2061,14 @@ export const MODULES = [
     ]
    ],
    [
+    "spleen",
+    "Inside the spleen",
+    [
+     "bio",
+     "maths"
+    ]
+   ],
+   [
     "model",
     "Modelling an epidemic",
     [
@@ -1981,6 +2114,11 @@ export const MODULES = [
    ],
    [
     "aqa-bio",
+    "3.2.1.3",
+    "Methods of studying cells: measuring with an optical microscope"
+   ],
+   [
+    "aqa-bio",
     "3.4.4",
     "Natural selection and antibiotic resistance"
    ],
@@ -2003,6 +2141,11 @@ export const MODULES = [
     "maths",
     "F7",
     "Exponential growth"
+   ],
+   [
+    "maths",
+    "OT2.5",
+    "Making reasoned estimates"
    ],
    [
     "maths",
@@ -2119,6 +2262,70 @@ export const QUESTIONS = {
   "model": "23: one of each pair. Sperm and egg cells are made by meiosis, which halves the chromosome number, so that when they join at fertilisation the baby has 46 again.",
   "accept": "^23$",
   "placeholder": "A number"
+ },
+ "m1-cal10": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "At 10×, how many micrometres does one division of the eyepiece graticule cover?",
+  "hint": "Look for the next place where the lines line up again. How many micrometer divisions (10 µm each) is that, and how many graticule divisions?",
+  "model": "The lines meet again after 5 graticule divisions and 2 micrometer divisions, which is 20 µm. So one graticule division covers 20 ÷ 5 = 4 µm. Counting over a longer stretch is more accurate: 50 graticule divisions match 20 micrometer divisions, 200 µm, and 200 ÷ 50 is 4 µm again.",
+  "answer": "4",
+  "tol": "0.1",
+  "unit": "µm"
+ },
+ "m1-cal40": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "And at 40×?",
+  "model": "10 graticule divisions match one micrometer division (10 µm), so one graticule division covers 1 µm. The 40× objective magnifies four times as much as the 10×, so each division covers a quarter of the length.",
+  "answer": "1",
+  "tol": "0.05",
+  "unit": "µm"
+ },
+ "m1-nucleus": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "What is the mean diameter of the nuclei you measured?",
+  "hint": "Add up your three measurements and divide by three.",
+  "model": "Most of the nuclei in this liver are 7 to 10 µm across. Some are larger: many liver cells copy their whole genome without dividing, and their nuclei grow to hold the extra DNA.",
+  "answer": "8.5",
+  "tol": "3.5",
+  "unit": "µm"
+ },
+ "m1-mag": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "You print a picture of the liver. On the print, a nucleus is 16 mm across. The real nucleus is 8 µm across. What is the magnification of the print?",
+  "hint": "Change 16 mm into micrometres first.",
+  "model": "16 mm = 16 000 µm, and 16 000 ÷ 8 = 2000. The magnification is ×2000.",
+  "answer": "2000",
+  "tolpct": "1",
+  "placeholder": "×"
+ },
+ "m1-real": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "In a textbook photograph at ×1500, a liver cell is 36 mm wide. How wide is the real cell?",
+  "hint": "Rearrange the formula: size of real object = size of image ÷ magnification.",
+  "model": "36 mm = 36 000 µm, and 36 000 ÷ 1500 = 24 µm.",
+  "answer": "24",
+  "tol": "0.3",
+  "unit": "µm"
+ },
+ "m1-pack": {
+  "type": "num",
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "In the last chapter you worked out that the DNA in one cell is about 2 m long. How many times longer is that than the width of an 8 µm nucleus? Give your answer in standard form.",
+  "hint": "8 µm = 8 × 10⁻⁶ m. Divide 2 m by that.",
+  "model": "2 ÷ (8 × 10⁻⁶) = 2.5 × 10⁵. The DNA is a quarter of a million times longer than the nucleus is wide, which is why it is wound round histones and folded up, as you saw in the zoom.",
+  "answer": "250000",
+  "tolpct": "6"
  },
  "m1-chargaff": {
   "type": "num",
@@ -3933,6 +4140,140 @@ export const QUESTIONS = {
    }
   ]
  },
+ "m6-ecg-rate": {
+  "type": "num",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "What is this man's heart rate?",
+  "hint": "Measure the R–R interval in seconds, then divide 60 by it.",
+  "model": "His R–R intervals are about 0.83 s, and 60 ÷ 0.83 = 72 beats a minute: a normal resting rate. Below 60 is called bradycardia, and above 100 tachycardia.",
+  "answer": "72",
+  "tol": "8",
+  "unit": "beats a minute"
+ },
+ "m6-ecg-pri": {
+  "type": "num",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "How long is his PR interval?",
+  "model": "About 0.17 s, a little over four small squares. Most of it is the delay at the AVN. A PR interval longer than 0.2 s means the impulse is slow to get through.",
+  "answer": "0.17",
+  "tol": "0.04",
+  "unit": "s"
+ },
+ "m6-ecg-qti": {
+  "type": "num",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "How long is his QT interval?",
+  "model": "About 0.40 s, ten small squares: the time from the start of the ventricles depolarising to the end of their repolarising.",
+  "answer": "0.40",
+  "tol": "0.05",
+  "unit": "s"
+ },
+ "m6-ecg-v": {
+  "type": "mcq",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "How are the ventricular ectopic beats different from the normal beats?",
+  "options": [
+   {
+    "text": "They come early, have no P wave before them, and a wide, odd-shaped QRS",
+    "correct": true,
+    "why": "Yes. The impulse starts in the ventricles and spreads slowly through the muscle instead of along the Purkyne fibres, so the QRS is wide and strange, and no P wave comes before it."
+   },
+   {
+    "text": "They have a taller P wave",
+    "correct": false,
+    "why": "An ectopic beat has no P wave before it: the atria haven't started it."
+   },
+   {
+    "text": "They come later than the normal beats",
+    "correct": false,
+    "why": "They come early, not late, and a pause often follows them."
+   }
+  ]
+ },
+ "m6-ecg-afq": {
+  "type": "mcq",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Once the atria fibrillate, why do the R–R intervals vary with no pattern?",
+  "options": [
+   {
+    "text": "The atria no longer contract together, so impulses reach the AVN irregularly, and only some get through",
+    "correct": true,
+    "why": "Yes. Without a single wave from the SAN there are no P waves, and the impulses that happen to get through the AVN come at random times."
+   },
+   {
+    "text": "The ventricles stop contracting",
+    "correct": false,
+    "why": "The ventricles are still working. It is the atria that are fibrillating."
+   },
+   {
+    "text": "The SAN beats faster and faster",
+    "correct": false,
+    "why": "The SAN's signal is lost among the chaotic activity of the atria, and does not set the rhythm."
+   }
+  ]
+ },
+ "m6-ecg-qtc": {
+  "type": "num",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Ellie's QT interval is 0.52 s and her R–R interval 0.80 s. What is her QTc, in milliseconds?",
+  "hint": "√0.80 = 0.894. Divide, then multiply by 1000 to change seconds into milliseconds.",
+  "model": "0.52 ÷ √0.80 = 0.52 ÷ 0.894 = 0.581 s, or 581 ms: well above 480 ms.",
+  "answer": "581",
+  "tolpct": "2",
+  "unit": "ms"
+ },
+ "m6-ecg-brother": {
+  "type": "mcq",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Ellie's father carries the same <em>KCNQ1</em> variant; her mother does not. What is the chance that her younger brother inherited it?",
+  "options": [
+   {
+    "text": "1 in 2",
+    "correct": true,
+    "why": "Yes. Her father has one copy of the variant, and passes on either it or his other copy, so each of his children has a 1 in 2 chance, whatever happened to their brothers and sisters."
+   },
+   {
+    "text": "1 in 4",
+    "correct": false,
+    "why": "1 in 4 is the chance of a child with a recessive condition when both parents are carriers. Here one copy is enough, and only the father has it."
+   },
+   {
+    "text": "None: it skips a generation",
+    "correct": false,
+    "why": "The variant itself never skips a generation: each of her father's children has a 1 in 2 chance of inheriting it. Some carriers have no symptoms, which can make a condition like this seem to skip one."
+   }
+  ]
+ },
+ "m6-ecg-aunt": {
+  "type": "mcq",
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Ellie's aunt, her father's sister, has a normal ECG. Should she still be offered the genetic test?",
+  "options": [
+   {
+    "text": "Yes: some people who carry the variant have a normal ECG at rest",
+    "correct": true,
+    "why": "Yes. Some people who carry a variant like this have a normal QT at rest. If she has it, she can avoid medicines that lengthen the QT, take a beta blocker if her doctors advise it, and her children can be tested too."
+   },
+   {
+    "text": "No: a normal ECG shows that she doesn't have it",
+    "correct": false,
+    "why": "A normal resting ECG does not rule it out. This is why families are offered genetic tests as well as ECGs."
+   },
+   {
+    "text": "No: there is nothing she could do about it anyway",
+    "correct": false,
+    "why": "Many people are glad to know: it can be treated, and dangerous situations can be avoided. But it is her choice whether to have the test, which is the subject of this module's ethics lab."
+   }
+  ]
+ },
  "m6-eth-text": {
   "type": "text",
   "module": "m06",
@@ -4146,6 +4487,63 @@ export const QUESTIONS = {
   "chapter": "cftr",
   "text": "Explain how a deletion of three bases in the CFTR gene leads to repeated chest infections.",
   "model": "The deletion removes phenylalanine 508, so the CFTR protein misfolds and is destroyed before it reaches the membrane. With few chloride channels, less chloride leaves the airway cells, the airway liquid has a higher water potential, and less water follows by osmosis. The liquid layer becomes too thin for the cilia to beat, so the mucus becomes thick and sticky and is not cleared. Bacteria are trapped in it and grow, causing infections."
+ },
+ "m7-org-digest": {
+  "type": "mcq",
+  "module": "m07",
+  "chapter": "organs",
+  "text": "Why do blocked pancreatic ducts leave someone short of nutrients, even when they eat well?",
+  "options": [
+   {
+    "text": "The enzymes made by the acini cannot reach the small intestine, so food is not fully digested and absorbed",
+    "correct": true,
+    "why": "Yes. Without enzymes from the pancreas, fats and proteins are not fully broken down, so they cannot be absorbed. Enzyme capsules taken with food replace them."
+   },
+   {
+    "text": "Insulin cannot get out of the pancreas",
+    "correct": false,
+    "why": "Insulin goes straight into the blood from the islets, which have no ducts. Blocked ducts do not stop it leaving."
+   },
+   {
+    "text": "The acini stop making enzymes",
+    "correct": false,
+    "why": "The acini go on making enzymes. The problem is that the enzymes cannot get out."
+   }
+  ]
+ },
+ "m7-org-islets": {
+  "type": "mcq",
+  "module": "m07",
+  "chapter": "organs",
+  "text": "The islets of Langerhans have no ducts. How do their hormones leave the pancreas?",
+  "options": [
+   {
+    "text": "Into the blood, through the capillaries in each islet",
+    "correct": true,
+    "why": "Yes. Each islet is full of capillaries, and its hormones pass straight into the blood. Glands that work like this are endocrine; the acini, which release enzymes into ducts, are exocrine."
+   },
+   {
+    "text": "Along the ducts into the small intestine",
+    "correct": false,
+    "why": "That is the route of the digestive enzymes, which come from the acini."
+   },
+   {
+    "text": "Into the lymph, which carries them to the liver",
+    "correct": false,
+    "why": "Hormones are carried by the blood to cells all over the body. Nothing in the pancreas sends them through the lymph."
+   }
+  ]
+ },
+ "m7-org-tube": {
+  "type": "num",
+  "module": "m07",
+  "chapter": "organs",
+  "text": "What is the mean width of the sweat gland tubes you measured?",
+  "hint": "Measure across round tubes, cut straight across, from the outside of one side to the outside of the other.",
+  "model": "The tubes on this slide are about 55 to 85 µm across, so the channel inside them, where the sweat flows, is only a few micrometres wide.",
+  "answer": "70",
+  "tol": "30",
+  "unit": "µm"
  },
  "m7-screen-why": {
   "type": "mcq",
@@ -4406,6 +4804,85 @@ export const QUESTIONS = {
    }
   ]
  },
+ "m8-bath-shift": {
+  "type": "mcq",
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "With atropine in the bath, what happened to the curve for acetylcholine?",
+  "options": [
+   {
+    "text": "It moved to the right, but still reached the same maximum",
+    "correct": true,
+    "why": "Yes. Atropine competes with acetylcholine for the same binding site, so a high enough concentration of acetylcholine outcompetes it and still gives the full response. The curve shifts to the right, in parallel."
+   },
+   {
+    "text": "It reached a lower maximum",
+    "correct": false,
+    "why": "That is what papaverine did. Look again at the atropine curve's highest point."
+   },
+   {
+    "text": "It moved to the left",
+    "correct": false,
+    "why": "Atropine made acetylcholine less potent, not more: you needed more of it for the same response."
+   }
+  ]
+ },
+ "m8-bath-dr": {
+  "type": "num",
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "The lab works out the EC₅₀ of each curve. Divide the EC₅₀ with atropine by the EC₅₀ without it. What is this dose ratio?",
+  "hint": "The lab shows both EC₅₀s, and the dose ratio, under the curves.",
+  "model": "About 11: with atropine 10⁻⁸ M you need about eleven times as much acetylcholine for the same response. For a competitive antagonist, the dose ratio is 1 + [antagonist] ÷ K<sub>B</sub>, where K<sub>B</sub> is the concentration of antagonist that occupies half the receptors. For atropine, K<sub>B</sub> is about 10⁻⁹ M, so the dose ratio is 1 + 10⁻⁸ ÷ 10⁻⁹ = 11.",
+  "answer": "11",
+  "tol": "3"
+ },
+ "m8-bath-pap": {
+  "type": "mcq",
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "Papaverine lowered the maximum, and more acetylcholine could not bring it back. Which kind of enzyme inhibitor behaves like that?",
+  "options": [
+   {
+    "text": "A non-competitive inhibitor",
+    "correct": true,
+    "why": "Yes. A non-competitive inhibitor doesn't compete with the substrate, so adding more substrate doesn't help. Papaverine doesn't compete with acetylcholine either: it acts inside the muscle cells, after the receptors."
+   },
+   {
+    "text": "A competitive inhibitor",
+    "correct": false,
+    "why": "A competitive inhibitor can be outcompeted by more substrate, as atropine was by more acetylcholine."
+   },
+   {
+    "text": "An inhibitor that stops the reaction completely",
+    "correct": false,
+    "why": "Papaverine still lets the tissue respond, just less. It doesn't stop the reaction altogether."
+   }
+  ]
+ },
+ "m8-bath-log": {
+  "type": "mcq",
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "On the graph, 10⁻⁶ M is two steps to the right of 10⁻⁸ M. How many times more concentrated is it?",
+  "options": [
+   {
+    "text": "100 times",
+    "correct": true,
+    "why": "Yes. Each step of the log scale is a factor of ten, so two steps is 10 × 10 = 100."
+   },
+   {
+    "text": "2 times",
+    "correct": false,
+    "why": "That would be the difference on an ordinary scale. On a log scale each step multiplies by ten."
+   },
+   {
+    "text": "10 times",
+    "correct": false,
+    "why": "That is one step, a factor of ten. Two steps multiply by ten twice."
+   }
+  ]
+ },
  "m8-grad": {
   "type": "num",
   "module": "m08",
@@ -4540,6 +5017,83 @@ export const QUESTIONS = {
   "answer": "12.5",
   "tolpct": "1",
   "unit": "%"
+ },
+ "m8-liv-far": {
+  "type": "mcq",
+  "module": "m08",
+  "chapter": "liver",
+  "text": "About how far does blood travel past the hepatocytes, from a portal tract to a central vein?",
+  "options": [
+   {
+    "text": "About half a millimetre",
+    "correct": true,
+    "why": "Yes. On this slide it is about 0.4 to 0.7 mm, past a line of around 20 hepatocytes."
+   },
+   {
+    "text": "About 5 µm",
+    "correct": false,
+    "why": "That is less than the width of a single hepatocyte."
+   },
+   {
+    "text": "About 5 mm",
+    "correct": false,
+    "why": "That is wider than this whole slide, which is about 3.5 mm across."
+   },
+   {
+    "text": "About 50 nm",
+    "correct": false,
+    "why": "That is far smaller than a cell: a nucleus alone is about 8000 nm across."
+   }
+  ]
+ },
+ "m8-liv-width": {
+  "type": "num",
+  "module": "m08",
+  "chapter": "liver",
+  "text": "What is the mean width of the hepatocytes you measured?",
+  "hint": "Measure from one edge of a cell to the other, through its nucleus.",
+  "model": "Hepatocytes are usually 20 to 30 µm across, about three times the width of their nuclei.",
+  "answer": "25",
+  "tol": "10",
+  "unit": "µm"
+ },
+ "m8-liv-count": {
+  "type": "num",
+  "module": "m08",
+  "chapter": "liver",
+  "text": "An adult's liver has a volume of about 1.5 litres, which is 1.5 × 10¹⁵ µm³, and about 80% of it is hepatocytes. If each hepatocyte were a cube 25 µm wide, roughly how many would there be? Give your answer in standard form.",
+  "hint": "Work out the volume of one cube (25 × 25 × 25 µm³), then divide the volume taken up by hepatocytes by it.",
+  "model": "Hepatocytes take up 0.8 × 1.5 × 10¹⁵ = 1.2 × 10¹⁵ µm³. One cube is 25³ = 1.56 × 10⁴ µm³. 1.2 × 10¹⁵ ÷ 1.56 × 10⁴ ≈ 7.7 × 10¹⁰, or roughly a hundred billion hepatocytes, each of them able to make CYP2D6.",
+  "answer": "7.68e10",
+  "tolpct": "12"
+ },
+ "m8-liv-resolve": {
+  "type": "mcq",
+  "module": "m08",
+  "chapter": "liver",
+  "text": "CYP2D6 sits in the membranes of the endoplasmic reticulum inside each hepatocyte. Why can't you see it on this slide, even at 40×?",
+  "options": [
+   {
+    "text": "A light microscope can't resolve details smaller than about 0.2 µm, and the enzyme and these membranes are smaller than that",
+    "correct": true,
+    "why": "Yes. Magnifying an image more doesn't show more detail. You can see this at 40× on this slide: the picture gets bigger but no sharper, because each pixel of the scan is 0.5 µm across. Resolution sets the limit, and you would need an electron microscope to see the endoplasmic reticulum."
+   },
+   {
+    "text": "40× isn't enough, but a 100× objective would show it",
+    "correct": false,
+    "why": "More magnification only makes the image bigger. Without better resolution, it shows no more detail."
+   },
+   {
+    "text": "Eosin stains it the same pink as the rest of the cell",
+    "correct": false,
+    "why": "Even with a stain of its own, the enzyme would be far too small for a light microscope to show."
+   },
+   {
+    "text": "Hepatocytes only make CYP2D6 after a person takes codeine",
+    "correct": false,
+    "why": "Hepatocytes make CYP2D6 whether or not anyone takes codeine."
+   }
+  ]
  },
  "m8-eth-text": {
   "type": "text",
@@ -4989,6 +5543,84 @@ export const QUESTIONS = {
    }
   ]
  },
+ "m10-tes-width": {
+  "type": "num",
+  "module": "m10",
+  "chapter": "testis",
+  "text": "What is the mean diameter of the tubules you measured?",
+  "hint": "Measure from the outside of the wall on one side to the outside of the wall on the other, through the middle.",
+  "model": "The round tubules on this slide are about 170 to 210 µm across, about a fifth of a millimetre.",
+  "answer": "190",
+  "tol": "60",
+  "unit": "µm"
+ },
+ "m10-tes-where": {
+  "type": "mcq",
+  "module": "m10",
+  "chapter": "testis",
+  "text": "Where are the cells that keep dividing all through a man's life?",
+  "options": [
+   {
+    "text": "Against the wall of each tubule",
+    "correct": true,
+    "why": "Yes. The spermatogonia sit against the tubule's wall. They divide by mitosis to make more of themselves, and some of the cells they make go on into meiosis and become sperm."
+   },
+   {
+    "text": "In the middle of each tubule",
+    "correct": false,
+    "why": "The middle of a tubule (the lumen) is where the finished sperm end up, ready to leave the testis."
+   },
+   {
+    "text": "In the spaces between the tubules",
+    "correct": false,
+    "why": "Between the tubules are blood vessels and the Leydig cells, which make testosterone. They don't make sperm."
+   }
+  ]
+ },
+ "m10-tes-bubble": {
+  "type": "mcq",
+  "module": "m10",
+  "chapter": "testis",
+  "text": "What is the round grey object with a thick dark rim at the top right of the slide?",
+  "options": [
+   {
+    "text": "An air bubble trapped under the coverslip when the slide was made",
+    "correct": true,
+    "why": "Yes. It is an artefact, made when the slide was prepared, not part of the tissue. For a long time, scientists found it hard to tell artefacts from real parts of cells."
+   },
+   {
+    "text": "A very large cell",
+    "correct": false,
+    "why": "It is about 0.4 mm across, wider than a tubule, and it has no nucleus. No cell on this slide is anywhere near that size."
+   },
+   {
+    "text": "A blood vessel cut across",
+    "correct": false,
+    "why": "A blood vessel would have a wall made of cells and hold blood cells. This has neither."
+   }
+  ]
+ },
+ "m10-tes-length": {
+  "type": "num",
+  "module": "m10",
+  "chapter": "testis",
+  "text": "A testis has a volume of about 20 cm³, which is 2 × 10¹³ µm³, and about two thirds of that is seminiferous tubule. If the tubules were one long cylinder 200 µm across, how long would it be?",
+  "hint": "The volume of a cylinder is πr² × its length, so length = volume ÷ πr². The radius is 100 µm. At the end, change micrometres to metres: 1 m = 10⁶ µm.",
+  "model": "The tubules take up ⅔ × 2 × 10¹³ = 1.33 × 10¹³ µm³. A cross-section is π × 100² = 3.14 × 10⁴ µm². So the length is 1.33 × 10¹³ ÷ 3.14 × 10⁴ = 4.2 × 10⁸ µm, about 420 m. That fits what anatomists have counted: several hundred metres of tubule in each testis, in hundreds of tubules each 70 to 80 cm long.",
+  "answer": "424",
+  "tolpct": "10",
+  "unit": "m"
+ },
+ "m10-tes-div": {
+  "type": "num",
+  "module": "m10",
+  "chapter": "testis",
+  "text": "A classic estimate is that the cells that make sperm have divided about 30 times by puberty, at about 15, and then divide about 23 times a year. About how many divisions lie behind a sperm made by a 40-year-old man?",
+  "hint": "How many years has he been past puberty? Multiply by 23, then add the 30 divisions before puberty.",
+  "model": "30 + 23 × (40 − 15) = 30 + 575 = 605 divisions. The DNA in an egg has been copied only about 23 times, all before the mother was born, however old she is. Every division copies the DNA again, which is why most new variants come from the father, and more of them as he gets older. Some newer studies suggest that even more divisions happen before puberty, but the count still goes on rising every year.",
+  "answer": "605",
+  "tolpct": "3"
+ },
  "m10-bool": {
   "type": "mcq",
   "module": "m10",
@@ -5350,6 +5982,47 @@ export const QUESTIONS = {
   "text": "Explain the difference between somatic and germ line editing, and why the law treats them differently.",
   "model": "Somatic editing changes ordinary body cells, such as blood stem cells, so the change affects only that patient and is not passed on. Germ line editing changes eggs, sperm or embryos, so the change would be in every cell of the resulting person and inherited by their children and all later generations. The people affected cannot consent, the risks (including off-target changes) would be passed on too, and mistakes could not be undone, so in the UK it is illegal to put an edited embryo into a womb."
  },
+ "m11-ct-live": {
+  "type": "num",
+  "module": "m11",
+  "chapter": "count",
+  "text": "How many living cells are there in the top-left large square?",
+  "model": "60 living cells and 8 dead ones, following the rule for cells on the lines. Counts of a few either way are usual: that is why labs count several squares and take the mean.",
+  "answer": "60",
+  "tol": "6"
+ },
+ "m11-ct-viab": {
+  "type": "num",
+  "module": "m11",
+  "chapter": "count",
+  "text": "What percentage of the cells in that square are alive? This is the sample's viability.",
+  "hint": "Divide the living cells by all the cells you counted, living and dead, and multiply by 100.",
+  "model": "60 ÷ (60 + 8) × 100 = 88%.",
+  "answer": "88",
+  "tol": "4",
+  "unit": "%"
+ },
+ "m11-ct-conc": {
+  "type": "num",
+  "module": "m11",
+  "chapter": "count",
+  "text": "The four corner squares held 60, 64, 60 and 45 living cells. The liquid over each square is 0.1 mm³, which is 10⁻⁴ mL, and the cells were diluted 1 to 1 with trypan blue. How many living cells were there in each mL of the original sample? Give your answer in standard form.",
+  "hint": "Find the mean count per square. Multiply by 10⁴ to get cells per mL, then by 2 to undo the dilution.",
+  "model": "The mean is 229 ÷ 4 = 57.25 cells per square. 57.25 × 10⁴ = 5.725 × 10⁵ cells per mL in the chamber, and × 2 for the dilution: 1.145 × 10⁶ living cells per mL.",
+  "answer": "1.145e6",
+  "tolpct": "3"
+ },
+ "m11-ct-dose": {
+  "type": "num",
+  "module": "m11",
+  "chapter": "count",
+  "text": "The smallest dose of Casgevy is 3 × 10⁶ edited stem cells for each kilogram of the patient's body mass. If the cells were in a suspension like this one, how many mL would hold enough for a patient of 50 kg?",
+  "hint": "First work out how many cells the patient needs. Then divide by the number of living cells in each mL.",
+  "model": "The patient needs 50 × 3 × 10⁶ = 1.5 × 10⁸ cells, and 1.5 × 10⁸ ÷ 1.145 × 10⁶ = 131 mL. In practice the edited cells are packed far more densely, millions in each mL, so the dose fits in a few small bags.",
+  "answer": "131",
+  "tolpct": "5",
+  "unit": "mL"
+ },
  "m11-eth-text": {
   "type": "text",
   "module": "m11",
@@ -5485,6 +6158,72 @@ export const QUESTIONS = {
     "text": "The mRNA becomes part of your DNA",
     "correct": false,
     "why": "mRNA vaccines do not enter the nucleus or change your DNA; the mRNA is broken down within days."
+   }
+  ]
+ },
+ "m12-sp-width": {
+  "type": "num",
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "What is the mean width of the patches of white pulp you measured?",
+  "model": "The patches on this slide are about 250 to 550 µm across, up to half a millimetre. They grow when the immune system is busy, as B cells that have met their antigen divide.",
+  "answer": "380",
+  "tol": "180",
+  "unit": "µm"
+ },
+ "m12-sp-stain": {
+  "type": "mcq",
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "Why does the white pulp look purple, and the red pulp pink?",
+  "options": [
+   {
+    "text": "The white pulp is packed with lymphocytes, which are mostly nucleus; the red pulp is full of red blood cells, which have no nucleus",
+    "correct": true,
+    "why": "Yes. A lymphocyte is little more than a nucleus with a thin rim of cytoplasm, so haematoxylin colours the white pulp purple. Red blood cells have no nucleus, and eosin colours them pink."
+   },
+   {
+    "text": "Lymphocytes are naturally purple, and red blood cells are red",
+    "correct": false,
+    "why": "The colours come from the stain, haematoxylin and eosin, not from the cells' own colour."
+   },
+   {
+    "text": "The white pulp has no blood vessels",
+    "correct": false,
+    "why": "Both kinds of pulp have a blood supply. The difference is in which cells fill them."
+   }
+  ]
+ },
+ "m12-sp-cells": {
+  "type": "num",
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "Treat a patch of white pulp as a ball 400 µm across, and a lymphocyte as a ball 7 µm across. If lymphocytes fill about 60% of the patch, roughly how many are there in it? Give your answer in standard form.",
+  "hint": "The volume of a ball is ⁴⁄₃πr³. You can save work: the ratio of the two volumes is (400 ÷ 7)³.",
+  "model": "(400 ÷ 7)³ = 1.87 × 10⁵, and 60% of that is about 1.1 × 10⁵: a hundred thousand lymphocytes in one patch, each with its own receptor.",
+  "answer": "1.12e5",
+  "tolpct": "15"
+ },
+ "m12-sp-sickle": {
+  "type": "mcq",
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "In sickle cell disease (module 5), sickled cells block the small vessels of the spleen, and many children lose the use of it. Why are they given extra vaccines and daily antibiotics?",
+  "options": [
+   {
+    "text": "Without a working spleen, bacteria in the blood are not filtered out or met by the spleen's lymphocytes",
+    "correct": true,
+    "why": "Yes. Without a working spleen, bacteria in the blood are not filtered out, and the white pulp is not there to start an immune response against them, so infections can become serious fast."
+   },
+   {
+    "text": "The spleen makes antibiotics, which they no longer have",
+    "correct": false,
+    "why": "The spleen does not make antibiotics. It helps the body respond to bacteria in the blood."
+   },
+   {
+    "text": "Without a spleen, red blood cells cannot carry oxygen",
+    "correct": false,
+    "why": "Red blood cells carry oxygen. Losing the spleen does not stop them doing that."
    }
   ]
  },
@@ -5698,6 +6437,10 @@ export const DEFS = {
  "histones": "Proteins that DNA wraps around, like thread round a reel, so that it fits in the nucleus. Chemical tags on histones also help control which genes are used.",
  "gene": "A section of DNA that codes for a polypeptide (a protein) or for a functional RNA.",
  "alleles": "Different versions of the same gene, which differ in their base sequence.",
+ "Haematoxylin": "A dye that colours nuclei purple-blue. It sticks to negatively charged groups, such as the phosphate groups of DNA.",
+ "Eosin": "A dye that colours most proteins pink.",
+ "graticule": "A scale in the eyepiece of a microscope, usually 100 divisions with no units. You see it on top of the slide.",
+ "stage micrometer": "A slide with a very accurate scale on it. Ours is 1 mm long, in 100 divisions of 0.01 mm (10 µm).",
  "nucleotides": "The monomer of DNA and RNA: a pentose sugar, a phosphate group and a nitrogen-containing base.",
  "condensation reaction": "A reaction that joins two molecules together and releases a molecule of water.",
  "phosphodiester bond": "The covalent bond between the phosphate group of one nucleotide and the sugar of the next, in DNA and RNA.",
@@ -5750,22 +6493,43 @@ export const DEFS = {
  "degrees of freedom": "For the chi-squared test of a ratio, the number of categories minus one.",
  "gene pool": "All the alleles of all the genes in a population.",
  "genetic drift": "Random changes in allele frequencies from one generation to the next, which have a much bigger effect in small populations.",
+ "ECG": "An electrocardiogram: a recording, from electrodes on the skin, of the electrical activity that spreads through the heart with each beat.",
+ "sinoatrial node": "The sinoatrial node: a group of cells in the wall of the right atrium that starts each heartbeat. It is the heart's pacemaker.",
+ "atrioventricular node": "The atrioventricular node: a group of cells between the atria and the ventricles that delays the impulse, then passes it on to the bundle of His.",
  "fluid mosaic model": "The model of the membrane as a bilayer of phospholipids in which proteins move about, like tiles in a mosaic that is fluid.",
  "water potential": "A measure of the tendency of water to move. Pure water has a water potential of 0 kPa; dissolving solutes makes it negative.",
+ "acini": "Small clusters of cells in the pancreas that make digestive enzymes and release them into ducts.",
+ "islets of Langerhans": "Groups of cells in the pancreas that make the hormones insulin and glucagon and release them into the blood.",
  "QALYs": "Quality-adjusted life years: one year of life in full health counts as 1; a year in poorer health counts as less.",
  "active site": "The region of an enzyme where the substrate binds and the reaction happens. Its shape is complementary to the substrate.",
  "oncogene": "A mutated gene that promotes cancer, usually by making a protein that drives cell division when it should not.",
+ "receptors": "A protein, usually in a cell's membrane, that a chemical messenger binds to, changing what the cell does.",
+ "agonist": "A drug that binds to a receptor and activates it.",
+ "antagonist": "A drug that binds to a receptor without activating it, and so stops the agonist acting.",
+ "organ bath": "A warm, oxygenated bath of salt solution in which a piece of tissue is kept alive, tied to a transducer that records how hard it contracts.",
+ "EC₅₀": "The concentration of an agonist that gives half of the largest response. A lower EC₅₀ means a more potent drug.",
  "chiral centre": "A carbon atom bonded to four different atoms or groups. A molecule with one has two non-superimposable mirror-image forms.",
  "pharmacogenomics": "The study of how a person's genes affect their response to medicines.",
+ "hepatocytes": "The main cells of the liver. They take up about 80% of its volume and do most of its work, including breaking down medicines.",
+ "hepatic portal vein": "The vein that carries blood from the stomach and intestines to the liver, with everything that has just been absorbed.",
+ "portal tracts": "Small patches of connective tissue in the liver, each holding a branch of the hepatic portal vein, a branch of the hepatic artery and a bile duct.",
+ "central vein": "A small vein in the middle of a liver lobule. Blood from the sinusoids drains into it, and from there into the hepatic veins.",
  "primary key": "An attribute (or combination) whose value is unique for every record in a table, so it identifies the record.",
  "foreign key": "An attribute in one table that refers to the primary key of another table, linking the two.",
  "SQL": "Structured Query Language: the standard language for defining, querying and changing relational databases.",
  "de novo": "A variant that is present in a child but in neither parent.",
+ "seminiferous tubules": "The coiled tubes in a testis in which sperm are made. Each is about 0.2 mm across.",
+ "spermatogonia": "Stem cells at the edge of the seminiferous tubules. They divide by mitosis all through a man's adult life, making more spermatogonia and the cells that go on to make sperm.",
+ "artefacts": "Something on a slide or a micrograph that was made by preparing it, and is not part of the tissue.",
  "PAM": "Protospacer adjacent motif: a short sequence next to the target that the enzyme must recognise before it can unwind the DNA. For the usual Cas9 it is NGG: any base followed by two Gs.",
  "off-target": "A cut, or an edit, at a place in the genome other than the one that was aimed at.",
  "somatic": "The ordinary cells of the body. Changes to them are not passed on to children.",
  "germ line": "The cells that become eggs and sperm. Changes to them would be inherited by the person's children and all later generations.",
+ "haemocytometer": "A thick glass slide with a grid of squares ruled on it and a chamber of known depth, used to count cells in a known volume of liquid.",
+ "trypan blue": "A blue dye that cannot cross an intact cell membrane. Living cells keep it out; dead cells take it up and turn blue.",
  "antigens": "A molecule, usually a protein, that the immune system recognises as foreign and responds to.",
+ "white pulp": "The parts of the spleen packed with lymphocytes, arranged around small arteries.",
+ "red pulp": "The parts of the spleen full of blood, where old and damaged red blood cells are removed.",
  "basic reproduction number, R₀": "The basic reproduction number: the average number of people each infected person infects when everyone is susceptible."
 };
 
@@ -6093,6 +6857,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "microscope",
+   "title": "Under the microscope",
+   "lines": []
+  },
+  {
    "id": "helix",
    "title": "The double helix",
    "lines": [
@@ -6398,6 +7167,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "heart",
+   "title": "A heart rhythm that runs in families",
+   "lines": []
+  },
+  {
    "id": "ethics",
    "title": "Ethics lab: the right not to know",
    "lines": []
@@ -6437,6 +7211,11 @@ export const GUIDE_LINES = {
   {
    "id": "cftr",
    "title": "When a channel fails",
+   "lines": []
+  },
+  {
+   "id": "organs",
+   "title": "Where the damage happens",
    "lines": []
   },
   {
@@ -6487,6 +7266,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "receptors",
+   "title": "Blocking a receptor",
+   "lines": []
+  },
+  {
    "id": "rates",
    "title": "Rates and gradients",
    "lines": []
@@ -6499,6 +7283,11 @@ export const GUIDE_LINES = {
   {
    "id": "pgx",
    "title": "Your genes and your medicines",
+   "lines": []
+  },
+  {
+   "id": "liver",
+   "title": "Inside the liver",
    "lines": []
   },
   {
@@ -6591,6 +7380,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "testis",
+   "title": "Where sperm are made",
+   "lines": []
+  },
+  {
    "id": "filter",
    "title": "One change among millions",
    "lines": []
@@ -6658,6 +7452,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "count",
+   "title": "Counting cells",
+   "lines": []
+  },
+  {
    "id": "ethics",
    "title": "Ethics lab: editing embryos",
    "lines": []
@@ -6695,6 +7494,11 @@ export const GUIDE_LINES = {
    "lines": []
   },
   {
+   "id": "spleen",
+   "title": "Inside the spleen",
+   "lines": []
+  },
+  {
    "id": "model",
    "title": "Modelling an epidemic",
    "lines": []
@@ -6727,4 +7531,2104 @@ export const GUIDE_LINES = {
    ]
   }
  ]
+};
+
+export const LABS = {
+ "m01:scope": {
+  "kind": "scope",
+  "title": "Microscope",
+  "config": {
+   "title": "The microscope",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. The eyepiece adds a graticule for measuring; the stage micrometer is for calibrating it.",
+   "slides": [
+    {
+     "id": "liver",
+     "name": "Liver"
+    },
+    {
+     "id": "stage-micrometer",
+     "name": "Stage micrometer"
+    }
+   ],
+   "start": {
+    "slide": "liver",
+    "obj": 4,
+    "x": 1.0,
+    "y": 1.0
+   }
+  }
+ },
+ "m01:dna3d": {
+  "kind": "mol3d",
+  "title": "DNA in 3D",
+  "config": {
+   "title": "A real DNA molecule in 3D",
+   "intro": "This is the Dickerson–Drew dodecamer, a famous piece of DNA whose structure was worked out atom by atom by X-ray crystallography in 1981: twelve base pairs, CGCGAATTCGCG. Drag to turn it.",
+   "credit": "Structure 1BNA from the Protein Data Bank (Drew and colleagues, 1981).",
+   "structures": [
+    {
+     "key": "dna",
+     "file": "pdb/1BNA.pdb.gz",
+     "label": "DNA dodecamer (1BNA)",
+     "turn": [
+      1,
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "label": "Two strands",
+     "structure": "dna",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "nucleic",
+       "color": "chainname",
+       "aspectRatio": 4
+      },
+      {
+       "type": "base",
+       "sele": "nucleic",
+       "color": "bases"
+      }
+     ],
+     "text": "Each strand is a different colour. The bases form the rungs in the middle; follow one strand from end to end and it twists one full turn about every ten base pairs."
+    },
+    {
+     "label": "Base pairs",
+     "structure": "dna",
+     "reps": [
+      {
+       "type": "licorice",
+       "sele": "nucleic and not backbone",
+       "color": "bases"
+      },
+      {
+       "type": "cartoon",
+       "sele": "nucleic",
+       "color": "#c7d3e0",
+       "opacity": 0.5
+      }
+     ],
+     "text": "Only the bases are drawn as sticks here, in the colours used across Launchpad: A green, C blue, G orange and T red. Look for the flat rings stacked on top of each other like a pile of plates. This stacking also helps to hold the helix together."
+    },
+    {
+     "label": "Every atom",
+     "structure": "dna",
+     "reps": [
+      {
+       "type": "spacefill",
+       "sele": "nucleic",
+       "color": "element"
+      }
+     ],
+     "text": "Every atom as a sphere: carbon grey, nitrogen blue, oxygen red and phosphorus orange. The phosphates are on the outside, in contact with water. Proteins read the bases through the two grooves that run round the helix."
+    },
+    {
+     "label": "One G–C pair",
+     "structure": "dna",
+     "reps": [
+      {
+       "type": "ball+stick",
+       "sele": "(1:A or 24:B)",
+       "color": "element"
+      },
+      {
+       "type": "cartoon",
+       "sele": "nucleic",
+       "color": "#d3dfeb",
+       "opacity": 0.35
+      },
+      {
+       "type": "label",
+       "sele": "(1:A or 24:B) and (.N1 or .N3 or .O6 or .N4 or .O2 or .N2)",
+       "labelType": "atomname",
+       "color": "#13223b",
+       "zOffset": 2
+      }
+     ],
+     "focus": "(1:A or 24:B)",
+     "text": "The C at one end of strand A pairs with the G at the end of strand B. Three hydrogen bonds join them: from N4 of C to O6 of G, from N1 of G to N3 of C, and from N2 of G to O2 of C. Turn the pair to see them side by side."
+    }
+   ]
+  }
+ },
+ "m05:hb3d": {
+  "kind": "mol3d",
+  "title": "Haemoglobin in 3D",
+  "config": {
+   "title": "Haemoglobin and sickle haemoglobin",
+   "intro": "Two real structures from the Protein Data Bank: normal haemoglobin without oxygen, and sickle haemoglobin, crystallised as pairs of molecules stuck together. Drag to turn, scroll or pinch to zoom.",
+   "credit": "Structures 4HHB (Fermi and colleagues, 1984) and 2HBS (Harrington and colleagues, 1997) from the Protein Data Bank.",
+   "structures": [
+    {
+     "key": "hb",
+     "file": "pdb/4HHB.pdb.gz",
+     "label": "Haemoglobin (4HHB)"
+    },
+    {
+     "key": "hbs",
+     "file": "pdb/2HBS.pdb.gz",
+     "label": "Sickle haemoglobin (2HBS)"
+    }
+   ],
+   "scenes": [
+    {
+     "label": "Four chains",
+     "structure": "hb",
+     "event": "hb:whole",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A",
+       "color": "#1f5fd1"
+      },
+      {
+       "type": "cartoon",
+       "sele": ":C",
+       "color": "#7fb0f0"
+      },
+      {
+       "type": "cartoon",
+       "sele": ":B",
+       "color": "#c8102e"
+      },
+      {
+       "type": "cartoon",
+       "sele": ":D",
+       "color": "#f0909c"
+      },
+      {
+       "type": "ball+stick",
+       "sele": "HEM",
+       "color": "element"
+      }
+     ],
+     "text": "Four polypeptide chains: two α chains (the two blues) and two β chains (the two reds), each mostly α-helix. Each holds a haem group (drawn as sticks), with an iron ion at its centre where oxygen binds."
+    },
+    {
+     "label": "Glutamic acid 6",
+     "structure": "hb",
+     "event": "hb:glu",
+     "focus": "6:B",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "#c7d3e0"
+      },
+      {
+       "type": "spacefill",
+       "sele": "(6:B or 6:D) and sidechainAttached",
+       "color": "#c8102e"
+      },
+      {
+       "type": "label",
+       "sele": "(6:B or 6:D) and .CA",
+       "labelType": "res",
+       "color": "#13223b",
+       "zOffset": 3,
+       "labelSize": 3
+      }
+     ],
+     "text": "Glutamic acid 6 (red, labelled E6) on each β chain. It sticks out from the surface into the surrounding water, where its charged R group can interact with water molecules."
+    },
+    {
+     "label": "Sickle haemoglobin",
+     "structure": "hbs",
+     "event": "hb:sickle",
+     "focus": "1-14:H or 78-98:B",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A or :B or :C or :D",
+       "color": "#9fb8d6"
+      },
+      {
+       "type": "cartoon",
+       "sele": ":E or :F or :G or :H",
+       "color": "#f2c48d"
+      },
+      {
+       "type": "spacefill",
+       "sele": "6:H and sidechainAttached",
+       "color": "#e08a00"
+      },
+      {
+       "type": "spacefill",
+       "sele": "(85:B or 88:B) and sidechainAttached",
+       "color": "#1f5fd1"
+      },
+      {
+       "type": "label",
+       "sele": "(6:H or 85:B or 88:B) and .CA",
+       "labelType": "res",
+       "color": "#13223b",
+       "zOffset": 4,
+       "labelSize": 3
+      }
+     ],
+     "text": "Two molecules of sickle haemoglobin (blue and sand). Valine 6 of one β chain (orange, V6) fits into a pocket on a β chain of the other molecule, lined by phenylalanine 85 and leucine 88 (blue, F85 and L88). All three have nonpolar R groups. Repeated millions of times, contacts like this build long fibres."
+    },
+    {
+     "label": "Kinds of R group",
+     "structure": "hb",
+     "event": "hb:surface",
+     "reps": [
+      {
+       "type": "surface",
+       "sele": "protein",
+       "color": "aaclass",
+       "opacity": 0.95
+      }
+     ],
+     "text": "The surface of haemoglobin coloured by R group: nonpolar orange, polar green, acidic red and basic blue. Most of the surface is polar or charged, facing the water; most nonpolar R groups are buried inside."
+    }
+   ]
+  }
+ },
+ "m06:ecg": {
+  "kind": "ecg",
+  "title": "ECG",
+  "config": {
+   "title": "The ECG",
+   "intro": "Real ECGs from PhysioNet, drawn on ECG paper. Drag the trace to move along it. Switch on the calipers and drag their two lines to measure the time between two points.",
+   "recordings": [
+    {
+     "id": "ecg-healthy",
+     "name": "A healthy heart"
+    },
+    {
+     "id": "ecg-ectopic",
+     "name": "Ectopic beats"
+    },
+    {
+     "id": "ecg-af",
+     "name": "Atrial fibrillation"
+    }
+   ]
+  }
+ },
+ "m07:cftr3d": {
+  "kind": "mol3d",
+  "title": "CFTR in 3D",
+  "config": {
+   "title": "CFTR with the three Kaftrio medicines",
+   "intro": "A real structure of F508del CFTR, worked out by cryo-electron microscopy, with ATP and the three medicines in Kaftrio bound to it. The membrane is not shown: imagine it as a band around the middle of the long helices. Drag to turn, scroll or pinch to zoom.",
+   "credit": "Structure 8EIQ (Fiedorczuk and Chen, 2022) from the Protein Data Bank.",
+   "structures": [
+    {
+     "key": "cftr",
+     "file": "pdb/8EIQ.cif.gz",
+     "label": "F508del CFTR with Kaftrio (8EIQ)",
+     "turn": [
+      -0.977,
+      0.1398,
+      0.1609,
+      93.7
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "label": "The channel",
+     "structure": "cftr",
+     "event": "cftr:whole",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "residueindex"
+      }
+     ],
+     "text": "One long chain, coloured from blue (the start) to red (the end). The bundle of long helices crosses the membrane and forms the channel; the two rounded domains at the other end sit inside the cell. Chloride ions flow through the middle of the helix bundle when the channel opens."
+    },
+    {
+     "label": "ATP",
+     "structure": "cftr",
+     "event": "cftr:atp",
+     "focus": "ATP",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "#c7d3e0",
+       "opacity": 0.6
+      },
+      {
+       "type": "spacefill",
+       "sele": "ATP or MG",
+       "color": "element"
+      },
+      {
+       "type": "spacefill",
+       "sele": "551",
+       "color": "#c8102e"
+      },
+      {
+       "type": "label",
+       "sele": "551 and .CA",
+       "labelType": "res",
+       "color": "#13223b",
+       "zOffset": 4,
+       "labelSize": 3
+      }
+     ],
+     "text": "Two ATP molecules (atoms coloured by element) bound where the two domains inside the cell meet. ATP binding brings the domains together, which opens the gate of the channel. Glycine 551 (red, G551) lines one of the ATP sites: the G551D variant puts a bulkier, charged aspartic acid there, and the channel hardly ever opens."
+    },
+    {
+     "label": "The F508 gap",
+     "structure": "cftr",
+     "event": "cftr:gap",
+     "focus": "500-515",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "#c7d3e0"
+      },
+      {
+       "type": "spacefill",
+       "sele": "(507 or 509) and sidechainAttached",
+       "color": "#c8102e"
+      },
+      {
+       "type": "label",
+       "sele": "(507 or 509) and .CA",
+       "labelType": "res",
+       "color": "#13223b",
+       "zOffset": 4,
+       "labelSize": 3
+      }
+     ],
+     "text": "Isoleucine 507 and glycine 509 (red). In normal CFTR, phenylalanine 508 sits between them, on the surface of the first domain inside the cell, where it touches the part of the protein in the membrane. In this protein it is missing."
+    },
+    {
+     "label": "The three medicines",
+     "structure": "cftr",
+     "event": "cftr:drugs",
+     "focus": "WJX or CV6 or VX7",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "#c7d3e0",
+       "opacity": 0.5
+      },
+      {
+       "type": "spacefill",
+       "sele": "WJX",
+       "color": "#e08a00"
+      },
+      {
+       "type": "spacefill",
+       "sele": "CV6",
+       "color": "#6b46c1"
+      },
+      {
+       "type": "spacefill",
+       "sele": "VX7",
+       "color": "#17803a"
+      }
+     ],
+     "text": "Elexacaftor (orange) and tezacaftor (purple), the correctors, and ivacaftor (green), the potentiator. All three bind in the part of the protein that lies in the membrane, each at a different site: the correctors stabilise the protein as it folds, and ivacaftor helps the channel open."
+    }
+   ]
+  }
+ },
+ "m07:organs": {
+  "kind": "scope",
+  "title": "Microscope",
+  "config": {
+   "title": "The pancreas and the skin",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. Labels shows the main structures, once you have looked for them yourself.",
+   "slides": [
+    {
+     "id": "pancreas",
+     "name": "Pancreas"
+    },
+    {
+     "id": "skin",
+     "name": "Skin"
+    }
+   ],
+   "start": {
+    "slide": "pancreas",
+    "obj": 4,
+    "x": 1.19,
+    "y": 0.99
+   },
+   "starts": {
+    "skin": {
+     "obj": 4,
+     "x": 2.27,
+     "y": 0.74
+    }
+   },
+   "labels": true,
+   "find": [
+    {
+     "key": "sweat-gland",
+     "text": "a sweat gland",
+     "slide": "skin"
+    }
+   ]
+  }
+ },
+ "m08:kinase3d": {
+  "kind": "mol3d",
+  "title": "Imatinib in 3D",
+  "config": {
+   "title": "The ABL kinase with imatinib",
+   "intro": "A real structure from X-ray crystallography: the kinase part of the ABL protein, with the medicine imatinib bound in its ATP pocket. Drag to turn, scroll or pinch to zoom.",
+   "credit": "Structure 1IEP (Nagar and colleagues, 2002) from the Protein Data Bank.",
+   "structures": [
+    {
+     "key": "abl",
+     "file": "pdb/1IEP.pdb.gz",
+     "label": "ABL kinase with imatinib (1IEP)",
+     "turn": [
+      0.7025,
+      0.5673,
+      -0.4297,
+      135.5
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "focus": ":A",
+     "label": "The kinase",
+     "structure": "abl",
+     "event": "kin3d:whole",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A",
+       "color": "sstruc"
+      },
+      {
+       "type": "ball+stick",
+       "sele": "STI and :A",
+       "color": "element"
+      }
+     ],
+     "text": "The kinase domain of ABL: β-sheets (yellow) in the smaller lobe, mostly α-helices (pink) in the larger one. The ATP pocket lies in the cleft between the two lobes, and imatinib (sticks) sits in it."
+    },
+    {
+     "label": "Imatinib in its pocket",
+     "structure": "abl",
+     "event": "kin3d:drug",
+     "focus": "STI and :A",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A",
+       "color": "#c7d3e0",
+       "opacity": 0.5
+      },
+      {
+       "type": "spacefill",
+       "sele": "STI and :A",
+       "color": "element"
+      },
+      {
+       "type": "licorice",
+       "sele": ":A and (248 or 253 or 256 or 269 or 271 or 286 or 290 or 315 or 317 or 318 or 360 or 381 or 382) and sidechainAttached",
+       "color": "aaclass"
+      }
+     ],
+     "text": "Imatinib (spheres: carbon grey, nitrogen blue, oxygen red) and the amino acids that line its pocket, coloured by R group: mostly nonpolar (orange), which fit against the flat rings of imatinib. Imatinib fills the space where ATP would bind."
+    },
+    {
+     "label": "The gatekeeper",
+     "structure": "abl",
+     "event": "kin3d:gate",
+     "focus": "315:A or (STI and :A)",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A",
+       "color": "#c7d3e0",
+       "opacity": 0.5
+      },
+      {
+       "type": "ball+stick",
+       "sele": "STI and :A",
+       "color": "element"
+      },
+      {
+       "type": "spacefill",
+       "sele": "315:A and sidechainAttached",
+       "color": "#c8102e"
+      },
+      {
+       "type": "label",
+       "sele": "315:A and .CA",
+       "labelType": "res",
+       "color": "#13223b",
+       "zOffset": 4,
+       "labelSize": 3
+      }
+     ],
+     "text": "Threonine 315 (red, T315) at the back of the pocket. Its OH group forms a hydrogen bond with imatinib. In resistant leukaemia it is often replaced by isoleucine, which has no OH group and is bulkier, so imatinib no longer fits."
+    }
+   ]
+  }
+ },
+ "m08:bath": {
+  "kind": "organbath",
+  "title": "Organ bath",
+  "config": {}
+ },
+ "m08:liver": {
+  "kind": "scope",
+  "title": "Microscope",
+  "config": {
+   "title": "The liver under the microscope",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. Labels shows the main structures, once you have found them yourself.",
+   "slides": [
+    {
+     "id": "liver",
+     "name": "Liver"
+    }
+   ],
+   "start": {
+    "slide": "liver",
+    "obj": 4,
+    "x": 1.0,
+    "y": 1.5
+   },
+   "labels": true,
+   "find": [
+    {
+     "key": "portal-tract",
+     "text": "a portal tract"
+    },
+    {
+     "key": "central-vein",
+     "text": "a central vein"
+    }
+   ]
+  }
+ },
+ "m10:testis": {
+  "kind": "scope",
+  "title": "Microscope",
+  "config": {
+   "title": "The testis under the microscope",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. Labels shows some of the structures, once you have looked for them yourself.",
+   "slides": [
+    {
+     "id": "testis",
+     "name": "Testis"
+    }
+   ],
+   "start": {
+    "slide": "testis",
+    "obj": 4,
+    "x": 1.14,
+    "y": 1.28
+   },
+   "labels": true,
+   "find": [
+    {
+     "key": "bubble",
+     "text": "the artefact"
+    }
+   ]
+  }
+ },
+ "m11:count": {
+  "kind": "scope",
+  "title": "Cell count",
+  "config": {
+   "title": "A haemocytometer under the microscope",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. Count marks each cell you click on; click a mark again to remove it.",
+   "slides": [
+    {
+     "id": "haemocytometer",
+     "name": "Haemocytometer"
+    }
+   ],
+   "start": {
+    "slide": "haemocytometer",
+    "obj": 4,
+    "x": 1.7,
+    "y": 1.7
+   },
+   "labels": true,
+   "count": [
+    {
+     "key": "live",
+     "name": "Living (clear)"
+    },
+    {
+     "key": "dead",
+     "name": "Dead (blue)"
+    }
+   ]
+  }
+ },
+ "m12:spike3d": {
+  "kind": "mol3d",
+  "title": "Virus and cell",
+  "config": {
+   "title": "How SARS-CoV-2 binds to a human cell",
+   "intro": "A real structure: the part of the SARS-CoV-2 spike protein that grips a human cell (its receptor-binding domain), stuck to the human protein ACE2. Drag to turn, scroll or pinch to zoom.",
+   "credit": "Structure 6M0J (Lan and colleagues, 2020) from the Protein Data Bank.",
+   "structures": [
+    {
+     "key": "sp",
+     "file": "pdb/6M0J.pdb.gz",
+     "label": "Spike receptor-binding domain with ACE2 (6M0J)",
+     "turn": [
+      0.3144,
+      -0.9468,
+      -0.0691,
+      86.5
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "label": "The two proteins",
+     "structure": "sp",
+     "event": "spike:whole",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": ":A",
+       "color": "#1f5fd1"
+      },
+      {
+       "type": "cartoon",
+       "sele": ":E",
+       "color": "#c8102e"
+      }
+     ],
+     "text": "Blue: ACE2, a protein on the surface of cells in our airways, whose usual job is in controlling blood pressure. Red: the tip of the virus's spike protein. The virus has evolved a shape that fits ours."
+    },
+    {
+     "label": "Where they touch",
+     "structure": "sp",
+     "event": "spike:contact",
+     "focus": ":E",
+     "reps": [
+      {
+       "type": "surface",
+       "sele": ":A",
+       "color": "#9fb8d6",
+       "opacity": 0.75
+      },
+      {
+       "type": "cartoon",
+       "sele": ":E",
+       "color": "#c8102e"
+      },
+      {
+       "type": "licorice",
+       "sele": ":E and (417 or 446 or 449 or 453 or 455 or 456 or 475 or 486 or 487 or 489 or 493 or 496 or 498 or 500 or 501 or 502 or 505) and sidechainAttached",
+       "color": "aaclass"
+      }
+     ],
+     "text": "The surface of ACE2 with the spike laid against it. The amino acids of the spike that touch ACE2 are drawn as sticks, coloured by the kind of R group. Antibodies that block this patch stop the virus getting in, which is why vaccines aim at the spike, and why changes in exactly these positions mattered so much in new variants."
+    },
+    {
+     "label": "Sugars",
+     "structure": "sp",
+     "event": "spike:glycan",
+     "reps": [
+      {
+       "type": "cartoon",
+       "sele": "protein",
+       "color": "chainname"
+      },
+      {
+       "type": "ball+stick",
+       "sele": "NAG",
+       "color": "#e08a00"
+      },
+      {
+       "type": "ball+stick",
+       "sele": "ZN",
+       "color": "element"
+      }
+     ],
+     "text": "Both proteins carry sugar chains (orange), which the virus uses to hide parts of its surface from antibodies. The grey sphere in ACE2 is a zinc ion, needed for its own job in the body."
+    }
+   ]
+  }
+ },
+ "m12:spleen": {
+  "kind": "scope",
+  "title": "Microscope",
+  "config": {
+   "title": "The spleen under the microscope",
+   "intro": "Drag the slide to move it, and choose an objective lens to change the magnification. Labels shows some of the structures, once you have looked for them yourself.",
+   "slides": [
+    {
+     "id": "spleen",
+     "name": "Spleen"
+    }
+   ],
+   "start": {
+    "slide": "spleen",
+    "obj": 4,
+    "x": 2.08,
+    "y": 1.33
+   },
+   "labels": true
+  }
+ }
+};
+
+export const LAB_STEPS = {
+ "m1-zoom-cell": {
+  "module": "m01",
+  "chapter": "zoom",
+  "text": "Zoom in from your body to a cheek cell.",
+  "auto": "zoom:level>=1",
+  "optional": false
+ },
+ "m1-zoom-chrom": {
+  "module": "m01",
+  "chapter": "zoom",
+  "text": "Keep going until you reach a chromosome.",
+  "auto": "zoom:level>=3",
+  "optional": false
+ },
+ "m1-zoom-bp": {
+  "module": "m01",
+  "chapter": "zoom",
+  "text": "Reach a single base pair, and read how many hydrogen bonds each pair has.",
+  "auto": "zoom:level>=5",
+  "optional": false
+ },
+ "m1-mic-40": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "Start at 4×, where you can see the most of the slide. Then try 10× and 40×.",
+  "auto": "scope:mag:liver>=40",
+  "optional": false
+ },
+ "m1-mic-two": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "At 40×, find a liver cell with two nuclei. Many liver cells have two.",
+  "auto": null,
+  "optional": false
+ },
+ "m1-mic-cal10": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "Choose the stage micrometer, switch on the eyepiece and choose 10×. Move the slide until a line of the micrometer lines up exactly with one of the numbered lines of the graticule.",
+  "auto": "scope:eye:stage-micrometer:10",
+  "optional": false
+ },
+ "m1-mic-cal40": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "Do the same at 40×.",
+  "auto": "scope:eye:stage-micrometer:40",
+  "optional": false
+ },
+ "m1-mic-grat": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "Go back to the liver at 40×, with the eyepiece on. Lay the graticule across a nucleus and count how many divisions it covers.",
+  "auto": null,
+  "optional": false
+ },
+ "m1-mic-meas": {
+  "module": "m01",
+  "chapter": "microscope",
+  "text": "Now switch off the eyepiece, choose Measure, and drag across three different nuclei.",
+  "auto": "scope:measure:liver>=3",
+  "optional": false
+ },
+ "m1-build": {
+  "module": "m01",
+  "chapter": "helix",
+  "text": "Build the complementary strand of the first 24 bases of the beta-globin gene.",
+  "auto": "dna:built",
+  "optional": false
+ },
+ "m1-3d": {
+  "module": "m01",
+  "chapter": "helix",
+  "text": "Open DNA in 3D and look at the first three views of a real DNA molecule.",
+  "auto": "mol:scene>=3",
+  "optional": false
+ },
+ "m1-enc": {
+  "module": "m01",
+  "chapter": "data",
+  "text": "Type a DNA sequence of your own and watch the bits and hexadecimal change.",
+  "auto": "bytes:encoded",
+  "optional": false
+ },
+ "m1-genome": {
+  "module": "m01",
+  "chapter": "data",
+  "text": "Work out the size of a whole genome of 3.1 × 10⁹ bases.",
+  "auto": "bytes:genome",
+  "optional": false
+ },
+ "m1-rle": {
+  "module": "m01",
+  "chapter": "data",
+  "text": "Try run length encoding on a sequence with long runs, and on a normal one.",
+  "auto": "bytes:rle",
+  "optional": false
+ },
+ "m1-eth1": {
+  "module": "m01",
+  "chapter": "ethics",
+  "text": "Read Maya's story and choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m1-eth2": {
+  "module": "m01",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m1-eth3": {
+  "module": "m01",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m2-rep": {
+  "module": "m02",
+  "chapter": "replication",
+  "text": "Play the replication animation to the end.",
+  "auto": "rep:done",
+  "optional": false
+ },
+ "m2-ms-gen": {
+  "module": "m02",
+  "chapter": "replication",
+  "text": "In the Meselson–Stahl experiment, move the slider to two generations and compare the three hypotheses.",
+  "auto": "ms:gen>=2",
+  "optional": false
+ },
+ "m2-ms-real": {
+  "module": "m02",
+  "chapter": "replication",
+  "text": "Show the real result. Which hypotheses does it rule out, and after how many generations?",
+  "auto": "ms:real",
+  "optional": false
+ },
+ "m2-pcr1": {
+  "module": "m02",
+  "chapter": "pcr",
+  "text": "Run one cycle slowly, and read what happens at each temperature.",
+  "auto": "pcr:cycles>=1",
+  "optional": false
+ },
+ "m2-pcr30": {
+  "module": "m02",
+  "chapter": "pcr",
+  "text": "Run the reaction to 30 cycles. How many copies are there?",
+  "auto": "pcr:cycles>=30",
+  "optional": false
+ },
+ "m2-log": {
+  "module": "m02",
+  "chapter": "doubling",
+  "text": "Run 30 cycles, then switch the chart to a log scale. What shape is the line now? What happens at the end, and why?",
+  "auto": "pcr:log",
+  "optional": false
+ },
+ "m2-qpcr": {
+  "module": "m02",
+  "chapter": "doubling",
+  "text": "In the thermal cycler lab, open \"Real-time PCR\" and change how much DNA sample B starts with.",
+  "auto": "qpcr:changed",
+  "optional": false
+ },
+ "m2-py1": {
+  "module": "m02",
+  "chapter": "doubling",
+  "text": "Exercise 1: a <code>for</code> loop that doubles the copies ten times.",
+  "auto": "py:pcr-loop",
+  "optional": false
+ },
+ "m2-py2": {
+  "module": "m02",
+  "chapter": "doubling",
+  "text": "Exercise 2: a <code>while</code> loop that finds the cycles needed for a billion copies.",
+  "auto": "py:pcr-billion",
+  "optional": false
+ },
+ "m2-py3": {
+  "module": "m02",
+  "chapter": "doubling",
+  "text": "If you have time: exercise 3, a function for any efficiency.",
+  "auto": "py:pcr-eff",
+  "optional": true
+ },
+ "m2-gel-run": {
+  "module": "m02",
+  "chapter": "gel",
+  "text": "Run the gel until the bands have separated well, then switch off the current.",
+  "auto": "gel:run",
+  "optional": false
+ },
+ "m2-gel-measure": {
+  "module": "m02",
+  "chapter": "gel",
+  "text": "Click on at least three ladder bands, and on the bands of the baby, to measure them.",
+  "auto": "gel:measure>=5",
+  "optional": false
+ },
+ "m2-gel-curve": {
+  "module": "m02",
+  "chapter": "gel",
+  "text": "Draw the standard curve and read off the sizes of the baby's bands.",
+  "auto": "gel:curve",
+  "optional": false
+ },
+ "m2-eth1": {
+  "module": "m02",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m2-eth2": {
+  "module": "m02",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m2-eth3": {
+  "module": "m02",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m3-gel": {
+  "module": "m03",
+  "chapter": "sanger",
+  "text": "Run the four-tube sequencing gel.",
+  "auto": "sanger:gel",
+  "optional": false
+ },
+ "m3-read": {
+  "module": "m03",
+  "chapter": "sanger",
+  "text": "Read the sequence from the bottom of the gel up, and type it in.",
+  "auto": "sanger:read",
+  "optional": false
+ },
+ "m3-het": {
+  "module": "m03",
+  "chapter": "sanger",
+  "text": "In \"Reading a chromatogram\", find the position where sample 2 has two different bases.",
+  "auto": "sanger:het",
+  "optional": false
+ },
+ "m3-cov1": {
+  "module": "m03",
+  "chapter": "ngs",
+  "text": "Add 100 reads. What is the mean depth? How many bases are still not covered?",
+  "auto": "cov:reads>=100",
+  "optional": false
+ },
+ "m3-cov10": {
+  "module": "m03",
+  "chapter": "ngs",
+  "text": "Keep adding reads until the mean depth is at least 10×. Compare the bases missed with the prediction e<sup>−depth</sup>.",
+  "auto": "cov:depth>=10",
+  "optional": false
+ },
+ "m3-phred": {
+  "module": "m03",
+  "chapter": "quality",
+  "text": "In \"Quality scores\", move the Q slider and watch the probability change.",
+  "auto": "phred:used",
+  "optional": false
+ },
+ "m3-decode": {
+  "module": "m03",
+  "chapter": "quality",
+  "text": "Decode a few quality characters, including the lowest one.",
+  "auto": "phred:decode",
+  "optional": false
+ },
+ "m3-costlog": {
+  "module": "m03",
+  "chapter": "cost",
+  "text": "Switch to the log scale. What does the Moore's law line look like now, and why?",
+  "auto": "cost:log",
+  "optional": false
+ },
+ "m3-eth1": {
+  "module": "m03",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m3-eth2": {
+  "module": "m03",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m3-eth3": {
+  "module": "m03",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m4-py-gc": {
+  "module": "m04",
+  "chapter": "python",
+  "text": "Exercise 1: a function that works out the GC content of a sequence.",
+  "auto": "py:gc",
+  "optional": false
+ },
+ "m4-py-rc": {
+  "module": "m04",
+  "chapter": "python",
+  "text": "Exercise 2: the reverse complement, the sequence of the other strand read 5′ to 3′.",
+  "auto": "py:revcomp",
+  "optional": false
+ },
+ "m4-py-kmer": {
+  "module": "m04",
+  "chapter": "python",
+  "text": "Exercise 3: count every k-mer with a dictionary.",
+  "auto": "py:kmers",
+  "optional": false
+ },
+ "m4-py-find": {
+  "module": "m04",
+  "chapter": "python",
+  "text": "If you have time: exercise 4, find every place a motif occurs.",
+  "auto": "py:find",
+  "optional": true
+ },
+ "m4-lin": {
+  "module": "m04",
+  "chapter": "search",
+  "text": "Run the linear search to the end. How many comparisons did it make?",
+  "auto": "search:linear",
+  "optional": false
+ },
+ "m4-idx": {
+  "module": "m04",
+  "chapter": "search",
+  "text": "Build the index and look the read up. Try k = 4 and k = 10: why does k = 4 give so many candidates?",
+  "auto": "search:index",
+  "optional": false
+ },
+ "m4-fill": {
+  "module": "m04",
+  "chapter": "align",
+  "text": "Fill the grid, one cell at a time for the first few, then all of it. Hover over a cell to see where its score came from.",
+  "auto": "align:filled",
+  "optional": false
+ },
+ "m4-trace": {
+  "module": "m04",
+  "chapter": "align",
+  "text": "Trace back from the bottom-right corner and read the alignment.",
+  "auto": "align:traced",
+  "optional": false
+ },
+ "m4-real": {
+  "module": "m04",
+  "chapter": "align",
+  "text": "Check your alignment with the real Needleman–Wunsch program, compiled from C to run in your browser.",
+  "auto": "align:real",
+  "optional": false
+ },
+ "m4-sp-id": {
+  "module": "m04",
+  "chapter": "species",
+  "text": "Look at the identities, and open the alignment of human with one other animal.",
+  "auto": "species:pair",
+  "optional": false
+ },
+ "m4-sp-tree": {
+  "module": "m04",
+  "chapter": "species",
+  "text": "Align all eleven with Kalign and build a tree with FastTree.",
+  "auto": "species:tree",
+  "optional": false
+ },
+ "m4-eth1": {
+  "module": "m04",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m4-eth2": {
+  "module": "m04",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m4-eth3": {
+  "module": "m04",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m5-tx": {
+  "module": "m05",
+  "chapter": "express",
+  "text": "Transcribe the gene. Watch which strand RNA polymerase reads.",
+  "auto": "express:transcribed",
+  "optional": false
+ },
+ "m5-tl": {
+  "module": "m05",
+  "chapter": "express",
+  "text": "Translate the mRNA. Follow each codon in the table.",
+  "auto": "express:translated",
+  "optional": false
+ },
+ "m5-silent": {
+  "module": "m05",
+  "chapter": "mutation",
+  "text": "A silent change. (Which position in a codon is the safest to change?)",
+  "auto": "mut:silent",
+  "optional": false
+ },
+ "m5-missense": {
+  "module": "m05",
+  "chapter": "mutation",
+  "text": "A missense change.",
+  "auto": "mut:missense",
+  "optional": false
+ },
+ "m5-nonsense": {
+  "module": "m05",
+  "chapter": "mutation",
+  "text": "A nonsense change.",
+  "auto": "mut:nonsense",
+  "optional": false
+ },
+ "m5-fs": {
+  "module": "m05",
+  "chapter": "mutation",
+  "text": "A frameshift. How many wrong amino acids are added before a stop codon appears?",
+  "auto": "mut:frameshift",
+  "optional": false
+ },
+ "m5-real": {
+  "module": "m05",
+  "chapter": "mutation",
+  "text": "Try the real variants. Sickle cell and haemoglobin C change the same codon: how?",
+  "auto": "mut:sickle|mut:hbc|mut:thal-ns|mut:thal-fs",
+  "optional": false
+ },
+ "m5-hb1": {
+  "module": "m05",
+  "chapter": "protein",
+  "text": "Look at the four chains and their haem groups.",
+  "auto": "hb:whole",
+  "optional": false
+ },
+ "m5-hb2": {
+  "module": "m05",
+  "chapter": "protein",
+  "text": "Find glutamic acid 6 on the β chains. Is it inside the protein or on the surface?",
+  "auto": "hb:glu",
+  "optional": false
+ },
+ "m5-hb3": {
+  "module": "m05",
+  "chapter": "protein",
+  "text": "See how valine 6 sticks to a second molecule in sickle haemoglobin.",
+  "auto": "hb:sickle",
+  "optional": false
+ },
+ "m5-hb4": {
+  "module": "m05",
+  "chapter": "protein",
+  "text": "If you have time: colour the surface by the kind of R group.",
+  "auto": "hb:surface",
+  "optional": true
+ },
+ "m5-cA": {
+  "module": "m05",
+  "chapter": "evidence",
+  "text": "Classify variant A.",
+  "auto": "classify:p",
+  "optional": false
+ },
+ "m5-cB": {
+  "module": "m05",
+  "chapter": "evidence",
+  "text": "Classify variant B.",
+  "auto": "classify:vus",
+  "optional": false
+ },
+ "m5-cC": {
+  "module": "m05",
+  "chapter": "evidence",
+  "text": "Classify variant C.",
+  "auto": "classify:lb",
+  "optional": false
+ },
+ "m5-eth1": {
+  "module": "m05",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m5-eth2": {
+  "module": "m05",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m5-eth3": {
+  "module": "m05",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m6-ar": {
+  "module": "m06",
+  "chapter": "patterns",
+  "text": "Look at the Punnett square for two carriers of cystic fibrosis.",
+  "auto": "cross:square",
+  "optional": false
+ },
+ "m6-kids": {
+  "module": "m06",
+  "chapter": "patterns",
+  "text": "Give them 100 children (a thought experiment!). How close are the numbers to 1 : 2 : 1?",
+  "auto": "cross:children>=100",
+  "optional": false
+ },
+ "m6-xr": {
+  "module": "m06",
+  "chapter": "patterns",
+  "text": "Try haemophilia: a carrier mother and an unaffected father. Who is affected?",
+  "auto": "cross:xr",
+  "optional": false
+ },
+ "m6-abo": {
+  "module": "m06",
+  "chapter": "patterns",
+  "text": "If you have time: can two parents with blood groups A and B have a child of group O?",
+  "auto": "cross:abo",
+  "optional": true
+ },
+ "m6-tree": {
+  "module": "m06",
+  "chapter": "risk",
+  "text": "Click the outcomes on the tree diagram.",
+  "auto": "chance:tree",
+  "optional": false
+ },
+ "m6-binom": {
+  "module": "m06",
+  "chapter": "risk",
+  "text": "Change the number of children. How does the chance of at least one affected child change?",
+  "auto": "chance:binom",
+  "optional": false
+ },
+ "m6-given": {
+  "module": "m06",
+  "chapter": "risk",
+  "text": "Work out the chance that an unaffected brother or sister of Sami would be a carrier.",
+  "auto": "chance:given",
+  "optional": false
+ },
+ "m6-mendel": {
+  "module": "m06",
+  "chapter": "chi",
+  "text": "Test Mendel's peas. Did his results fit 9 : 3 : 3 : 1?",
+  "auto": "chi:test",
+  "optional": false
+ },
+ "m6-dice": {
+  "module": "m06",
+  "chapter": "chi",
+  "text": "Roll the fair die, then the loaded one. Does the test catch the loaded die every time?",
+  "auto": "chi:dice",
+  "optional": false
+ },
+ "m6-own": {
+  "module": "m06",
+  "chapter": "chi",
+  "text": "If you have time: test the children from the inheritance lab.",
+  "auto": "chi:cross",
+  "optional": true
+ },
+ "m6-hw": {
+  "module": "m06",
+  "chapter": "hardy",
+  "text": "Work out the carrier frequency for each condition.",
+  "auto": "hw:calc",
+  "optional": false
+ },
+ "m6-drift1": {
+  "module": "m06",
+  "chapter": "hardy",
+  "text": "Run genetic drift in populations of 10 people.",
+  "auto": "hw:drift<=10",
+  "optional": false
+ },
+ "m6-drift2": {
+  "module": "m06",
+  "chapter": "hardy",
+  "text": "Now in populations of 1,000. What is different?",
+  "auto": "hw:drift>=1000",
+  "optional": false
+ },
+ "m6-ecg-rr": {
+  "module": "m06",
+  "chapter": "heart",
+  "text": "On \"A healthy heart\", switch on the calipers and drag them onto the tops of two neighbouring R waves.",
+  "auto": "ecg:rr:healthy>=1",
+  "optional": false
+ },
+ "m6-ecg-pr": {
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Measure the PR interval, from the start of the P wave to the start of the QRS complex.",
+  "auto": null,
+  "optional": false
+ },
+ "m6-ecg-qt": {
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Measure the QT interval, from the start of the QRS complex to the end of the T wave.",
+  "auto": null,
+  "optional": false
+ },
+ "m6-ecg-ect": {
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Open \"Ectopic beats\" and switch on the labels. Cardiologists marked each beat: N is a normal beat, and V a beat that started in the ventricles.",
+  "auto": "ecg:open:ectopic",
+  "optional": false
+ },
+ "m6-ecg-af": {
+  "module": "m06",
+  "chapter": "heart",
+  "text": "Open \"Atrial fibrillation\" and find where the rhythm changes. Look for the P waves before and after, and measure a few R–R intervals.",
+  "auto": "ecg:rr:af>=3",
+  "optional": false
+ },
+ "m6-eth1": {
+  "module": "m06",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m6-eth2": {
+  "module": "m06",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m6-eth3": {
+  "module": "m06",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m7-normal": {
+  "module": "m07",
+  "chapter": "membrane",
+  "text": "Watch the working channels for a while. Where do the oxygen molecules cross?",
+  "auto": "membrane:watched",
+  "optional": false
+ },
+ "m7-f508": {
+  "module": "m07",
+  "chapter": "membrane",
+  "text": "Switch to F508del. What happens to the watery layer and the cilia?",
+  "auto": "membrane:f508",
+  "optional": false
+ },
+ "m7-gating": {
+  "module": "m07",
+  "chapter": "membrane",
+  "text": "Try G551D, a variant that keeps the channel shut.",
+  "auto": "membrane:gating",
+  "optional": false
+ },
+ "m7-3d1": {
+  "module": "m07",
+  "chapter": "cftr",
+  "text": "Find the part of CFTR that sits in the membrane, and the parts inside the cell.",
+  "auto": "cftr:whole",
+  "optional": false
+ },
+ "m7-3d2": {
+  "module": "m07",
+  "chapter": "cftr",
+  "text": "Find where ATP binds.",
+  "auto": "cftr:atp",
+  "optional": false
+ },
+ "m7-3d3": {
+  "module": "m07",
+  "chapter": "cftr",
+  "text": "Find the gap where phenylalanine 508 should be.",
+  "auto": "cftr:gap",
+  "optional": false
+ },
+ "m7-org-islet": {
+  "module": "m07",
+  "chapter": "organs",
+  "text": "On the pancreas at 10×, find an islet of Langerhans: a paler, rounded group of cells among the purple acini.",
+  "auto": null,
+  "optional": false
+ },
+ "m7-org-acini": {
+  "module": "m07",
+  "chapter": "organs",
+  "text": "At 40×, look at the cells of an acinus: purple at their base, and pink at their tip, where the enzymes are stored.",
+  "auto": "scope:mag:pancreas>=40",
+  "optional": false
+ },
+ "m7-org-duct": {
+  "module": "m07",
+  "chapter": "organs",
+  "text": "Find the large duct running between two lobules, and measure the width of its channel.",
+  "auto": "scope:measure:pancreas>=1",
+  "optional": false
+ },
+ "m7-org-sweat": {
+  "module": "m07",
+  "chapter": "organs",
+  "text": "On the skin, find a sweat gland.",
+  "auto": "scope:find:sweat-gland",
+  "optional": false
+ },
+ "m7-org-tubes": {
+  "module": "m07",
+  "chapter": "organs",
+  "text": "Measure across three of the tubes of a sweat gland.",
+  "auto": "scope:measure:skin>=3",
+  "optional": false
+ },
+ "m7-s1": {
+  "module": "m07",
+  "chapter": "screening",
+  "text": "With only the blood test, how many of the babies with a positive result really have cystic fibrosis?",
+  "auto": "funnel:calc",
+  "optional": false
+ },
+ "m7-s2": {
+  "module": "m07",
+  "chapter": "screening",
+  "text": "Add the DNA test. What happens to the false positives, and to the babies who are missed?",
+  "auto": "funnel:two",
+  "optional": false
+ },
+ "m7-meds": {
+  "module": "m07",
+  "chapter": "modulators",
+  "text": "Show the three medicines in the structure. Are they in the membrane or inside the cell?",
+  "auto": "cftr:drugs",
+  "optional": false
+ },
+ "m7-eth1": {
+  "module": "m07",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m7-eth2": {
+  "module": "m07",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m7-eth3": {
+  "module": "m07",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m8-k1": {
+  "module": "m08",
+  "chapter": "enzymes",
+  "text": "Look at the shape of the kinase.",
+  "auto": "kin3d:whole",
+  "optional": false
+ },
+ "m8-k2": {
+  "module": "m08",
+  "chapter": "enzymes",
+  "text": "Find imatinib in its pocket. Which kinds of R group surround it?",
+  "auto": "kin3d:drug",
+  "optional": false
+ },
+ "m8-k3": {
+  "module": "m08",
+  "chapter": "enzymes",
+  "text": "Find threonine 315, the \"gatekeeper\".",
+  "auto": "kin3d:gate",
+  "optional": false
+ },
+ "m8-bath-ctrl": {
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "Build a curve for acetylcholine: add 10⁻⁹ M, then raise the concentration one step at a time until the response stops growing, without washing in between. Then wash the bath.",
+  "auto": "bath:control:acetylcholine>=6",
+  "optional": false
+ },
+ "m8-bath-atr": {
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "Put atropine 10⁻⁸ M in the washing solution and build the curve again. You will need higher concentrations of acetylcholine this time.",
+  "auto": "bath:atropine:acetylcholine>=6",
+  "optional": false
+ },
+ "m8-bath-pap": {
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "Swap the atropine for papaverine 10⁻⁵ M, a drug that relaxes smooth muscle from inside the cells, and build the curve once more.",
+  "auto": "bath:papaverine:acetylcholine>=5",
+  "optional": false
+ },
+ "m8-bath-hist": {
+  "module": "m08",
+  "chapter": "receptors",
+  "text": "Optional: try histamine, which acts on a different receptor, with atropine in the bath.",
+  "auto": "bath:atropine:histamine>=3|bath:control:histamine>=3",
+  "optional": true
+ },
+ "m8-tan": {
+  "module": "m08",
+  "chapter": "rates",
+  "text": "Move the tangent along the progress curve. When is the rate highest?",
+  "auto": "kin:tangent",
+  "optional": false
+ },
+ "m8-none": {
+  "module": "m08",
+  "chapter": "rates",
+  "text": "Measure initial rates at five or more substrate concentrations with no inhibitor.",
+  "auto": "kin:none>=5",
+  "optional": false
+ },
+ "m8-comp": {
+  "module": "m08",
+  "chapter": "rates",
+  "text": "Repeat with the competitive inhibitor.",
+  "auto": "kin:comp>=5",
+  "optional": false
+ },
+ "m8-non": {
+  "module": "m08",
+  "chapter": "rates",
+  "text": "And with the non-competitive inhibitor. How do the two curves differ at high substrate concentration?",
+  "auto": "kin:non>=5",
+  "optional": false
+ },
+ "m8-ch1": {
+  "module": "m08",
+  "chapter": "shape",
+  "text": "Turn the molecules. Can you make D-alanine look exactly like L-alanine?",
+  "auto": "chiral:rotate",
+  "optional": false
+ },
+ "m8-ch2": {
+  "module": "m08",
+  "chapter": "shape",
+  "text": "Line them up. Which groups end up in the wrong places?",
+  "auto": "chiral:align",
+  "optional": false
+ },
+ "m8-ch3": {
+  "module": "m08",
+  "chapter": "shape",
+  "text": "Swap two groups, then line them up again.",
+  "auto": "chiral:same",
+  "optional": false
+ },
+ "m8-pg1": {
+  "module": "m08",
+  "chapter": "pgx",
+  "text": "Try a poor metaboliser.",
+  "auto": "pgx:poor",
+  "optional": false
+ },
+ "m8-pg2": {
+  "module": "m08",
+  "chapter": "pgx",
+  "text": "Try an ultrarapid metaboliser. What would you change?",
+  "auto": "pgx:ultra",
+  "optional": false
+ },
+ "m8-liv-pt": {
+  "module": "m08",
+  "chapter": "liver",
+  "text": "Find a portal tract: at 4×, look for a small patch of paler connective tissue with a vein and tiny ducts in it.",
+  "auto": "scope:find:portal-tract",
+  "optional": false
+ },
+ "m8-liv-cv": {
+  "module": "m08",
+  "chapter": "liver",
+  "text": "Find a central vein: a round, thin-walled vein with no ducts beside it. The plates of hepatocytes point towards it.",
+  "auto": "scope:find:central-vein",
+  "optional": false
+ },
+ "m8-liv-dist": {
+  "module": "m08",
+  "chapter": "liver",
+  "text": "Choose Measure, and measure from a portal tract to a central vein near it.",
+  "auto": "scope:measure:liver>=1",
+  "optional": false
+ },
+ "m8-liv-cells": {
+  "module": "m08",
+  "chapter": "liver",
+  "text": "At 40×, measure the width of three hepatocytes.",
+  "auto": "scope:measure:liver>=4",
+  "optional": false
+ },
+ "m8-eth1": {
+  "module": "m08",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m8-eth2": {
+  "module": "m08",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m8-eth3": {
+  "module": "m08",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m9-xl1": {
+  "module": "m09",
+  "chapter": "databases",
+  "text": "Open the list the way a spreadsheet does by default. How many entries change?",
+  "auto": "excel:convert",
+  "optional": false
+ },
+ "m9-xl2": {
+  "module": "m09",
+  "chapter": "databases",
+  "text": "Now import it as text.",
+  "auto": "excel:fixed",
+  "optional": false
+ },
+ "m9-q1": {
+  "module": "m09",
+  "chapter": "sql",
+  "text": "Genes on the X chromosome.",
+  "auto": "sql:x",
+  "optional": false
+ },
+ "m9-q2": {
+  "module": "m09",
+  "chapter": "sql",
+  "text": "Dominant genes, in order.",
+  "auto": "sql:order",
+  "optional": false
+ },
+ "m9-q3": {
+  "module": "m09",
+  "chapter": "sql",
+  "text": "Pathogenic variants, counted by gene.",
+  "auto": "sql:count",
+  "optional": false
+ },
+ "m9-q4": {
+  "module": "m09",
+  "chapter": "sql",
+  "text": "Patients with a pathogenic variant (a join).",
+  "auto": "sql:join",
+  "optional": false
+ },
+ "m9-q5": {
+  "module": "m09",
+  "chapter": "sql",
+  "text": "Record a reclassification.",
+  "auto": "sql:update",
+  "optional": false
+ },
+ "m9-h1": {
+  "module": "m09",
+  "chapter": "ontology",
+  "text": "Search for \"Seizure\". Which terms are visited?",
+  "auto": "hpo:query",
+  "optional": false
+ },
+ "m9-h2": {
+  "module": "m09",
+  "chapter": "ontology",
+  "text": "Search for \"Abnormality of the nervous system\". Which children are found?",
+  "auto": "hpo:nervous",
+  "optional": false
+ },
+ "m9-eth1": {
+  "module": "m09",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m9-eth2": {
+  "module": "m09",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m9-eth3": {
+  "module": "m09",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m10-dn1": {
+  "module": "m10",
+  "chapter": "denovo",
+  "text": "Simulate a few children with parents aged 30. How many new mutations land in protein-coding sequence?",
+  "auto": "denovo:sim",
+  "optional": false
+ },
+ "m10-dn2": {
+  "module": "m10",
+  "chapter": "denovo",
+  "text": "Make the father 45 or older. What changes?",
+  "auto": "denovo:olddad",
+  "optional": false
+ },
+ "m10-tes-round": {
+  "module": "m10",
+  "chapter": "testis",
+  "text": "At 10×, find a tubule cut straight across, so that it looks round.",
+  "auto": null,
+  "optional": false
+ },
+ "m10-tes-meas": {
+  "module": "m10",
+  "chapter": "testis",
+  "text": "Choose Measure, and measure across three round tubules.",
+  "auto": "scope:measure:testis>=3",
+  "optional": false
+ },
+ "m10-tes-40": {
+  "module": "m10",
+  "chapter": "testis",
+  "text": "At 40×, follow the cells from the wall of a tubule to the middle: spermatogonia, then spermatocytes with their large nuclei, then spermatids.",
+  "auto": "scope:mag:testis>=40",
+  "optional": false
+ },
+ "m10-tes-art": {
+  "module": "m10",
+  "chapter": "testis",
+  "text": "Find the artefact.",
+  "auto": "scope:find:bubble",
+  "optional": false
+ },
+ "m10-f1": {
+  "module": "m10",
+  "chapter": "filter",
+  "text": "Combine the conditions until three or fewer variants are left, with the right one among them.",
+  "auto": "trio:found",
+  "optional": false
+ },
+ "m10-f2": {
+  "module": "m10",
+  "chapter": "filter",
+  "text": "If you have time: add the loss-of-function condition. What would you lose if the cause were a missense variant?",
+  "auto": "trio:filter==1",
+  "optional": true
+ },
+ "m10-p1": {
+  "module": "m10",
+  "chapter": "phenotype",
+  "text": "Count the shared features for each gene.",
+  "auto": "pheno:match",
+  "optional": false
+ },
+ "m10-p2": {
+  "module": "m10",
+  "chapter": "phenotype",
+  "text": "Weight rare features more. Does the ranking become clearer?",
+  "auto": "pheno:weighted",
+  "optional": false
+ },
+ "m10-s1": {
+  "module": "m10",
+  "chapter": "screen",
+  "text": "With the starting numbers, what fraction of positive results are right?",
+  "auto": "funnel:calc",
+  "optional": false
+ },
+ "m10-s2": {
+  "module": "m10",
+  "chapter": "screen",
+  "text": "Add a second, confirmatory test for everyone who screens positive.",
+  "auto": "funnel:two",
+  "optional": false
+ },
+ "m10-eth1": {
+  "module": "m10",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m10-eth2": {
+  "module": "m10",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m10-eth3": {
+  "module": "m10",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m11-c1": {
+  "module": "m11",
+  "chapter": "crispr",
+  "text": "Step through to the cut. Where does Cas9 cut, relative to the PAM?",
+  "auto": "crispr:step>=4",
+  "optional": false
+ },
+ "m11-c2": {
+  "module": "m11",
+  "chapter": "crispr",
+  "text": "Compare the two kinds of repair.",
+  "auto": "crispr:step>=6",
+  "optional": false
+ },
+ "m11-c3": {
+  "module": "m11",
+  "chapter": "crispr",
+  "text": "Put three mismatches in the guide. What happens?",
+  "auto": "crispr:mismatch",
+  "optional": false
+ },
+ "m11-a1": {
+  "module": "m11",
+  "chapter": "odds",
+  "text": "With 20 letters, compare the exact matches with the near-matches.",
+  "auto": "address:offtarget",
+  "optional": false
+ },
+ "m11-a2": {
+  "module": "m11",
+  "chapter": "odds",
+  "text": "Shorten the address to 16 letters or fewer. What goes wrong?",
+  "auto": "address:k<=16",
+  "optional": false
+ },
+ "m11-a3": {
+  "module": "m11",
+  "chapter": "odds",
+  "text": "If you have time: try 24 letters, and try a bacterial genome.",
+  "auto": "address:k==24",
+  "optional": true
+ },
+ "m11-ct-find": {
+  "module": "m11",
+  "chapter": "count",
+  "text": "At 4×, find the four large squares in the corners of the grid. Each is 1 mm across.",
+  "auto": null,
+  "optional": false
+ },
+ "m11-ct-count": {
+  "module": "m11",
+  "chapter": "count",
+  "text": "Choose Count and go to 10×. In the top-left large square, mark every living cell, then choose \"Dead (blue)\" and mark the blue ones. Move square by square so you don't count any cell twice.",
+  "auto": "scope:count:haemocytometer>=40",
+  "optional": false
+ },
+ "m11-eth1": {
+  "module": "m11",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m11-eth2": {
+  "module": "m11",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m11-eth3": {
+  "module": "m11",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ },
+ "m12-s1": {
+  "module": "m12",
+  "chapter": "immunity",
+  "text": "Look at the two proteins: the virus's spike and the human receptor.",
+  "auto": "spike:whole",
+  "optional": false
+ },
+ "m12-s2": {
+  "module": "m12",
+  "chapter": "immunity",
+  "text": "Look at where they touch. This is the surface that antibodies and vaccines aim at.",
+  "auto": "spike:contact",
+  "optional": false
+ },
+ "m12-sp-find": {
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "At 4×, find the white pulp: dark purple patches, often with a small artery near the middle.",
+  "auto": null,
+  "optional": false
+ },
+ "m12-sp-meas": {
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "Choose Measure, and measure across three patches of white pulp.",
+  "auto": "scope:measure:spleen>=3",
+  "optional": false
+ },
+ "m12-sp-40": {
+  "module": "m12",
+  "chapter": "spleen",
+  "text": "At 40×, compare the white pulp, packed with small round lymphocytes, with the red pulp.",
+  "auto": "scope:mag:spleen>=40",
+  "optional": false
+ },
+ "m12-m1": {
+  "module": "m12",
+  "chapter": "model",
+  "text": "Try R₀ = 2.5. When is the peak, and how many people are infected in the end?",
+  "auto": "sir:run",
+  "optional": false
+ },
+ "m12-m2": {
+  "module": "m12",
+  "chapter": "model",
+  "text": "Raise R₀ above 4. What happens to the peak?",
+  "auto": "sir:high",
+  "optional": false
+ },
+ "m12-m3": {
+  "module": "m12",
+  "chapter": "model",
+  "text": "Vaccinate enough people to stop the epidemic. How close is that to 1 − 1/R₀?",
+  "auto": "sir:herd",
+  "optional": false
+ },
+ "m12-m4": {
+  "module": "m12",
+  "chapter": "model",
+  "text": "Switch to a logarithmic axis. What can you see that you could not see before?",
+  "auto": "sir:log",
+  "optional": false
+ },
+ "m12-o1": {
+  "module": "m12",
+  "chapter": "trees",
+  "text": "Sequence the eleven samples and compare them with Case 1.",
+  "auto": "outbreak:seq",
+  "optional": false
+ },
+ "m12-o2": {
+  "module": "m12",
+  "chapter": "trees",
+  "text": "Align them with Kalign and build a tree with FastTree.",
+  "auto": "outbreak:tree",
+  "optional": false
+ },
+ "m12-o3": {
+  "module": "m12",
+  "chapter": "trees",
+  "text": "Work out which cases do not fit their place, then check your idea against what really happened in the model.",
+  "auto": "outbreak:reveal",
+  "optional": false
+ },
+ "m12-r1": {
+  "module": "m12",
+  "chapter": "resistance",
+  "text": "Give the full course.",
+  "auto": "res:full",
+  "optional": false
+ },
+ "m12-r2": {
+  "module": "m12",
+  "chapter": "resistance",
+  "text": "Stop the antibiotic early.",
+  "auto": "res:short",
+  "optional": false
+ },
+ "m12-r3": {
+  "module": "m12",
+  "chapter": "resistance",
+  "text": "Give no antibiotic. Why does resistance stay rare?",
+  "auto": "res:none",
+  "optional": false
+ },
+ "m12-eth1": {
+  "module": "m12",
+  "chapter": "ethics",
+  "text": "Choose your first answer.",
+  "auto": "ethics:start",
+  "optional": false
+ },
+ "m12-eth2": {
+  "module": "m12",
+  "chapter": "ethics",
+  "text": "Open all three theories.",
+  "auto": "ethics:lenses>=3",
+  "optional": false
+ },
+ "m12-eth3": {
+  "module": "m12",
+  "chapter": "ethics",
+  "text": "Choose the strongest argument and your final answer.",
+  "auto": "ethics:done",
+  "optional": false
+ }
 };

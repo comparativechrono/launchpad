@@ -1,4 +1,5 @@
-/* Module 11, Editing the genome, with the PhD student, at the research institute on the Genome Campus. */
+/* Module 11, Editing the genome, with the PhD student, at the research institute on the Genome Campus, and at the
+   haemocytometer in the Teaching Laboratory on the Downing Site. */
 
 // A stretch of an invented gene for designing guides. Every NGG on this strand is a PAM.
 const GENE = 'ATGCTTAGGACCTGATCGGTATCCAAGGTTCATGCCTGGAACT';
@@ -38,6 +39,15 @@ export default [
     brief: ['In 2023 the UK became the first country to approve a CRISPR medicine, Casgevy, for sickle cell disease and beta thalassaemia. The patient\'s own blood stem cells are taken out, edited, checked, and put back.'],
     steps: [{ q: 'm11-casgevy' }, { q: 'm11-exvivo' }, { q: 'm11-final-3' }],
     after: 'Editing somatic cells affects only that patient. Editing an embryo would be something else entirely.' },
+
+  { id: 'm11-count', guide: 'phd-student', at: 'tl-haemo', title: 'Counting cells', strands: ['bio', 'maths'], bp: 140,
+    spec: [['ocr-bio', '2.1.6(j), (m)', 'Stem cells and their uses'], ['aqa-bio', '3.8.4.1', 'Recombinant DNA technology and gene therapy'], ['maths', 'B1', 'Laws of indices']],
+    brief: ['Before cells are edited, and again before they go back into a patient, the lab checks how many there are and how many are alive. One way is to count them under a microscope, in a haemocytometer. There\'s one at station 6.',
+      'A haemocytometer is a thick slide with a grid of squares and a chamber exactly 0.1 mm deep, so the liquid over each 1 mm square has a volume of 0.1 mm³. The cells are mixed with an equal volume of trypan blue first: a living cell\'s membrane keeps the dye out, so it looks clear, and a dead cell turns blue. The one at station 6 is a drawing, but you count its cells just like real ones.'],
+    steps: [
+      { type: 'lab', lab: 'm11:count', text: '<p>Cells that sit on a line could be counted twice, in two squares, so there is a rule: count a cell that touches the top or left line of a square, but not one that touches the bottom or right line.</p>', todo: ['m11-ct-find', 'm11-ct-count'] },
+      { q: 'm11-ct-live' }, { q: 'm11-ct-viab' }, { q: 'm11-ct-conc' }, { q: 'm11-ct-dose' }],
+    after: 'In practice the edited cells are packed far more densely than this, millions in each mL, so a patient\'s dose fits in a few small bags.' },
 
   { id: 'm11-ethics', guide: 'phd-student', title: 'Should we edit an embryo?', strands: ['ethics'], bp: 100, kicker: 'Ethics, with the PhD student',
     spec: [['aqa-rs', '7062 paper 1', 'Embryo research, cloning and "designer" babies; natural moral law, situation ethics, virtue ethics'], ['ocr-rs', 'H573/02', 'Natural law; situation ethics'], ['aqa-phil', '3.2.1', 'Kantian ethics; utilitarianism']],

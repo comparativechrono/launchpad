@@ -57,8 +57,9 @@ export const ROOMS = {
     ],
     objects: [
       { id: 'lec-slides', x: 1022, y: 208, label: 'The lecture slides', lines: ['The first slide of the course: from your whole body down to one pair of bases, in six jumps of scale.'], task: 'm1-zoom' },
-      { id: 'dna-model', x: 580, y: 240, label: 'The DNA model', lines: ['A model of the double helix. It is right-handed: looking along it, the strands turn clockwise as they go away from you.'], task: 'm1-helix' },
-      { id: 'microscope', x: 120, y: 296, label: 'The microscope', lines: ['A cheek cell, stained so you can see its nucleus. Inside that nucleus, about two metres of DNA.'] },
+      { id: 'dna-model', x: 580, y: 240, label: 'The DNA model', lines: ['A model of the double helix. It is right-handed: looking along it, the strands turn clockwise as they go away from you.'], task: 'm1-helix',
+        lab: { key: 'm01:dna3d', label: 'See a real DNA molecule in 3D' } },
+      { id: 'microscope', x: 120, y: 296, label: 'The microscope', lines: ['A cheek cell, stained so you can see its nucleus. Inside that nucleus, about two metres of DNA.', 'The real microscopes are across the Downing Site, in the Teaching Laboratory: every one has a different slide on it.'] },
       { id: 'heart', x: 500, y: 236, label: 'The heart and lungs model', lines: ['A teaching model of the heart and lungs. Every doctor learns anatomy first; genomics comes later, and in every specialty.'] }
     ],
     exits: [{ to: 'downing', x: 400, w: 160, label: 'Out to the Downing Site', spawnAt: [345, 300] }],
@@ -67,33 +68,97 @@ export const ROOMS = {
 
   /* ---------------- the Downing Site: the Medical School and the Department of Genetics ---------------- */
   downing: {
-    name: 'The Downing Site', sub: 'The Medical School, the Department of Genetics and their neighbours', place: 'medschool', w: 1500, h: 860, wallH: 230, outdoor: true, info: true,
+    name: 'The Downing Site', sub: 'The Medical School, the Department of Genetics, the Teaching Laboratory and their neighbours', place: 'medschool', w: 2260, h: 860, wallH: 230, outdoor: true, info: true,
     floor: { kind: 'paving', a: '#e7e3dc', b: '#d6d0c6', c: '#cdc6ba' }, wall: { sky: '#d6ecfb' },
-    zones: [{ x: 560, y: 470, w: 380, h: 190, col: '#cfe6c4', rx: 30 }],
+    zones: [{ x: 560, y: 470, w: 380, h: 190, col: '#cfe6c4', rx: 30 }, { x: 1600, y: 480, w: 330, h: 180, col: '#cfe6c4', rx: 30 }],
     wallItems: [{ t: 'facade', x: 20, w: 660, label: 'THE MEDICAL SCHOOL', col: '#efe3c8' }, { t: 'facade', x: 820, w: 660, label: 'DEPARTMENT OF GENETICS', col: '#e6d2bd' },
-      { t: 'door', x: 300, w: 90, col: '#5f4a2e' }, { t: 'door', x: 1105, w: 90, col: '#0b5fa5' }],
+      { t: 'facade', x: 1580, w: 660, label: 'TEACHING LABORATORY', col: '#e9e4d6' },
+      { t: 'door', x: 300, w: 90, col: '#5f4a2e' }, { t: 'door', x: 1105, w: 90, col: '#0b5fa5' }, { t: 'door', x: 1865, w: 90, col: '#17803a' }],
     furniture: [
-      { t: 'bikes', x: 60, y: 300, n: 4 }, { t: 'bikes', x: 1250, y: 300, n: 4 }, { t: 'bikes', x: 470, y: 300, n: 3 },
+      { t: 'bikes', x: 60, y: 300, n: 4 }, { t: 'bikes', x: 1250, y: 300, n: 4 }, { t: 'bikes', x: 470, y: 300, n: 3 }, { t: 'bikes', x: 2040, y: 300, n: 4 },
       { t: 'tree', x: 590, y: 480, size: 0.75 }, { t: 'tree', x: 820, y: 500, size: 0.65 }, { t: 'parkbench', x: 600, y: 700 }, { t: 'parkbench', x: 800, y: 700 },
-      { t: 'lamppost', x: 520, y: 420 }, { t: 'lamppost', x: 960, y: 420 },
-      { t: 'signpost', x: 690, y: 300, lines: ['← Medical School', 'Genetics →'] },
+      { t: 'tree', x: 1640, y: 500, size: 0.7 }, { t: 'parkbench', x: 1700, y: 700 },
+      { t: 'lamppost', x: 520, y: 420 }, { t: 'lamppost', x: 960, y: 420 }, { t: 'lamppost', x: 1540, y: 420 },
+      { t: 'signpost', x: 690, y: 300, lines: ['← Medical School', 'Genetics →', 'Teaching Lab →'] },
       { t: 'boardstand', x: 300, y: 560, w: 170, lines: ['The Downing Site', 'Anatomy, Physiology', 'Genetics, Pathology', 'and more'] },
       { t: 'boardstand', x: 1080, y: 560, w: 170, lines: ['Round the corner:', 'the Balfour Lab', 'for Women', '1884 – 1914'] },
-      { t: 'hedge', x: 40, y: 760, w: 200 }, { t: 'hedge', x: 1260, y: 760, w: 200 }
+      { t: 'boardstand', x: 1980, y: 560, w: 170, lines: ['Teaching Laboratory', 'Practical classes:', 'microscopes and', 'pharmacology'] },
+      { t: 'hedge', x: 40, y: 760, w: 200 }, { t: 'hedge', x: 1260, y: 760, w: 200 }, { t: 'hedge', x: 2020, y: 760, w: 200 }
     ],
     people: [
-      { label: 'The site custodian', path: [[1300, 680]], colour: 1, seed: 201, lines: ['Morning! This is the Downing Site: anatomy, physiology, pathology, genetics, zoology and more, all on one block in the middle of town.', 'The Medical School is the door on the left. Genetics is on the right. Mind the bikes.'] },
+      { label: 'The site custodian', path: [[1300, 680]], colour: 1, seed: 201, lines: ['Morning! This is the Downing Site: anatomy, physiology, pathology, genetics, zoology and more, all on one block in the middle of town.', 'The Medical School is the door on the left and Genetics is in the middle. The Teaching Laboratory, where the practical classes are, is at the far end. Mind the bikes.'] },
       { label: 'A medical student', path: [[200, 520], [480, 540]], colour: 3, seed: 205, pause: [2500, 5000] },
       { label: 'A researcher', coat: true, path: [[1040, 440], [1280, 470]], colour: 6, seed: 207 },
-      { label: 'A cyclist', path: [[90, 820], [1410, 820]], colour: 4, seed: 209, speed: 150 }
+      { label: 'A student, off to a practical', coat: true, path: [[1700, 440], [1990, 430]], colour: 5, seed: 211, pause: [3000, 6000], lines: ['Histology this afternoon. Twenty microscopes and a slide of liver each. Well, one of us got the spleen.'] },
+      { label: 'A cyclist', path: [[90, 820], [2170, 820]], colour: 4, seed: 209, speed: 150 }
     ],
     objects: [
-      { id: 'site-board', x: 385, y: 556, label: 'The site map', lines: ['The Downing Site has been the home of University science departments since the early 1900s. Today: anatomy, physiology, pathology, pharmacology, genetics, psychology, zoology, the earth sciences and more.', 'The Department of Genetics moved into its building here, the old School of Agriculture, in 1976.'] },
-      { id: 'balfour', x: 1165, y: 556, label: 'The Balfour Laboratory board', lines: ['Round the corner on Downing Place, a former chapel was the Balfour Biological Laboratory for Women from 1884 to 1914. Women from Newnham and Girton were taught practical science there, a few minutes\' walk from the men\'s laboratories.', 'Edith Saunders was in charge of it for years. It closed in 1914, when women could at last go to every practical class.'] }
+      { id: 'site-board', x: 385, y: 556, label: 'The site map', lines: ['The Downing Site has been the home of University science departments since the early 1900s. Today: anatomy, physiology, pathology, pharmacology, genetics, psychology, zoology, the earth sciences and more.', 'The Department of Genetics moved into its building here, the old School of Agriculture, in 1976. At the far end is the Teaching Laboratory, where students have their practical classes.'] },
+      { id: 'balfour', x: 1165, y: 556, label: 'The Balfour Laboratory board', lines: ['Round the corner on Downing Place, a former chapel was the Balfour Biological Laboratory for Women from 1884 to 1914. Women from Newnham and Girton were taught practical science there, a few minutes\' walk from the men\'s laboratories.', 'Edith Saunders was in charge of it for years. It closed in 1914, when women could at last go to every practical class.'] },
+      { id: 'teachlab-board', x: 2065, y: 556, label: 'The Teaching Laboratory board', lines: ['The Teaching Laboratory: practical classes for medical and science students.', 'Inside, every microscope has a different slide of human tissue on it, and in the corner there is an organ bath for pharmacology.'] }
     ],
     exits: [{ to: 'lecture', side: 'back', x: 345, label: 'Into the Medical School' }, { to: 'genetics', side: 'back', x: 1150, label: 'Into the Department of Genetics' },
-      { to: 'map', x: 750, w: 260, label: 'Out to Downing Street' }],
+      { to: 'teachlab', side: 'back', x: 1910, label: 'Into the Teaching Laboratory' }, { to: 'map', x: 750, w: 260, label: 'Out to Downing Street' }],
     spawn: [345, 300]
+  },
+
+  /* ---------------- the Teaching Laboratory: a microscope at every station, each with its own slide ---------------- */
+  teachlab: {
+    name: 'The Teaching Laboratory', sub: 'Downing Site · practical classes: a different slide on every microscope, and an organ bath', place: 'medschool', w: 1520, h: 900, wallH: 150, info: true,
+    floor: LINO, wall: LAB_WALL,
+    labels: [{ x: 40, y: 866, t: 'MICROSCOPES' }, { x: 860, y: 866, t: 'PHARMACOLOGY' }],
+    wallItems: [
+      { t: 'window', x: 30, w: 160 },
+      { t: 'board', x: 220, w: 310, lines: ['Today: histology', '1  Calibrate the graticule', '2  Find it at 4× first', '3  Then 10× and 40×'] },
+      { t: 'screen', x: 570, w: 400, content: 'histology', title: 'Liver, stained with H&E' },
+      { t: 'poster', x: 1005, kind: 'hands' }, { t: 'poster', x: 1090, kind: 'cell', title: 'Hepatocyte' },
+      { t: 'window', x: 1240, w: 150 }, { t: 'clock', x: 1470 }
+    ],
+    furniture: [
+      { t: 'scopebench', x: 70, y: 280, w: 240, n: 1, name: 'STAGE MICROMETER', slide: 'micrometer' },
+      { t: 'scopebench', x: 330, y: 280, w: 240, n: 2, name: 'LIVER' },
+      { t: 'scopebench', x: 590, y: 280, w: 240, n: 3, name: 'PANCREAS' },
+      { t: 'scopebench', x: 850, y: 280, w: 240, n: 4, name: 'SKIN' },
+      { t: 'stool', x: 175, y: 372 }, { t: 'stool', x: 435, y: 372 }, { t: 'stool', x: 695, y: 372 }, { t: 'stool', x: 955, y: 372 },
+      { t: 'scopebench', x: 70, y: 540, w: 240, n: 5, name: 'TESTIS' },
+      { t: 'scopebench', x: 330, y: 540, w: 240, n: 6, name: 'HAEMOCYTOMETER', slide: 'haemo' },
+      { t: 'scopebench', x: 590, y: 540, w: 240, n: 7, name: 'SPLEEN' },
+      { t: 'organbath', x: 850, y: 540, w: 300 },
+      { t: 'stool', x: 175, y: 632 }, { t: 'stool', x: 435, y: 632 }, { t: 'stool', x: 695, y: 632 }, { t: 'stool', x: 900, y: 632 },
+      { t: 'sink', x: 1210, y: 152, w: 90 }, { t: 'fridge', x: 1310, y: 152, label: '4 °C · KREBS' }, { t: 'cabinet', x: 1400, y: 160, w: 80 },
+      { t: 'desk', x: 1260, y: 420, w: 180, kit: ['monitor', 'papers'], screen: 'table' }, { t: 'chair', x: 1330, y: 500 },
+      { t: 'plant', x: 1430, y: 790, big: true }, { t: 'bin', x: 1200, y: 820 }, { t: 'plant', x: 30, y: 790 }
+    ],
+    people: [
+      { label: 'The demonstrator', coat: true, path: [[1220, 620], [1360, 640], [1200, 380]], colour: 2, seed: 241, pause: [3000, 6000], lines: [
+        'Welcome to the Teaching Laboratory. This is where medical and science students have their practical classes.',
+        'Every microscope has a different slide on it, numbered on the front of the bench. Some of the people you\'re shadowing have left tasks at them: look for the !',
+        'The organ bath at the end is a simulation, so no animal is used for it. Replacing animals with another method, where we can, is the first of the 3Rs.'] },
+      { label: 'A medical student', coat: true, path: [[344, 420]], colour: 3, seed: 243, lines: ['My first liver nucleus came out at 32 micrometres. I\'d used the calibration for 10× while I was looking through the 40× objective.', 'Calibrate for every objective you use!'] },
+      { label: 'A science student', coat: true, path: [[230, 700], [640, 720]], colour: 6, seed: 245, pause: [3000, 6000], lines: ['Always start at 4×. At 40× you can only see a tiny part of the slide, and it\'s very easy to get lost.'] },
+      { label: 'A student at the organ bath', coat: true, path: [[1010, 690]], colour: 0, seed: 247 }
+    ],
+    objects: [
+      { id: 'tl-micrometer', x: 190, y: 276, label: 'Station 1: stage micrometer', say: 'station 1 in the Teaching Laboratory', lines: ['A microscope with a stage micrometer on it: a slide with a scale exactly 1 mm long, in 100 divisions of 10 µm.', 'Beside it, a box of slides with a slice of human liver.'],
+        lab: { key: 'm01:scope', slide: 'stage-micrometer', label: 'Look down the microscope' } },
+      { id: 'tl-liver', x: 450, y: 276, label: 'Station 2: liver', say: 'station 2 in the Teaching Laboratory', lines: ['A slice of human liver, thinner than a single cell, stained with haematoxylin and eosin: nuclei purple, the rest of each cell pink.'],
+        lab: { key: 'm08:liver', slide: 'liver', label: 'Look down the microscope' } },
+      { id: 'tl-pancreas', x: 710, y: 276, label: 'Station 3: pancreas', say: 'station 3 in the Teaching Laboratory', lines: ['A slice of human pancreas: clusters of cells that make digestive enzymes, and here and there a paler island of cells that makes hormones.'],
+        lab: { key: 'm07:organs', slide: 'pancreas', label: 'Look down the microscope' } },
+      { id: 'tl-skin', x: 970, y: 276, label: 'Station 4: skin', say: 'station 4 in the Teaching Laboratory', lines: ['A slice of human skin: the epidermis on top, and below it the dermis, with hair follicles and sweat glands.'],
+        lab: { key: 'm07:organs', slide: 'skin', label: 'Look down the microscope' } },
+      { id: 'tl-testis', x: 190, y: 536, label: 'Station 5: testis', say: 'station 5 in the Teaching Laboratory', lines: ['A slice of human testis, packed with tubules where sperm are made. Most of the tubules have been cut straight across, so they look like rings.'],
+        lab: { key: 'm10:testis', slide: 'testis', label: 'Look down the microscope' } },
+      { id: 'tl-haemo', x: 450, y: 536, label: 'Station 6: haemocytometer', say: 'station 6 in the Teaching Laboratory', lines: ['A haemocytometer: a thick slide with a grid of squares and a chamber exactly 0.1 mm deep, holding cells mixed with trypan blue.'],
+        lab: { key: 'm11:count', slide: 'haemocytometer', label: 'Look down the microscope' } },
+      { id: 'tl-spleen', x: 710, y: 536, label: 'Station 7: spleen', say: 'station 7 in the Teaching Laboratory', lines: ['A slice of human spleen: dark purple patches of white pulp, full of lymphocytes, in a sea of red pulp, full of blood.'],
+        lab: { key: 'm12:spleen', slide: 'spleen', label: 'Look down the microscope' } },
+      { id: 'organbath', x: 922, y: 536, label: 'The organ bath', say: 'the organ bath in the Teaching Laboratory', lines: ['An organ bath: a strip of guinea-pig ileum, part of the small intestine, in warm salt solution with oxygen bubbling through, hung from a force transducer that records how hard it contracts.', 'This one is a simulation, made for the BMS workbench, so no animal was needed.'],
+        lab: { key: 'm08:bath', label: 'Use the organ bath' } },
+      { id: 'tl-screen', x: 770, y: 150, label: 'The projector screen', lines: ['Haematoxylin sticks to the negatively charged phosphate groups of DNA, so it colours nuclei purple. Eosin colours most proteins pink.', 'Every purple dot on a slide is a nucleus, where a cell keeps its DNA.'] }
+    ],
+    exits: [{ to: 'downing', x: 700, w: 180, label: 'Out to the Downing Site', spawnAt: [1910, 300] }],
+    spawn: [700, 850]
   },
 
   genetics: {
@@ -668,7 +733,8 @@ export const ROOMS = {
     ],
     objects: [
       { id: 'report', x: 165, y: 346, label: 'A patient\'s report', lines: ['A report in progress. The family\'s details are hidden; only the variant is on screen.'], task: 'm5-mutation' },
-      { id: 'hb3d', x: 510, y: 160, label: 'The protein on the big screen', lines: ['Haemoglobin, rotating slowly: four chains, each with a haem group that carries oxygen.'], task: 'm5-protein' }
+      { id: 'hb3d', x: 510, y: 160, label: 'The protein on the big screen', lines: ['Haemoglobin, rotating slowly: four chains, each with a haem group that carries oxygen.'], task: 'm5-protein',
+        lab: { key: 'm05:hb3d', label: 'Explore haemoglobin in 3D' } }
     ],
     exits: [{ lift: 'genomiclab', side: 'back', x: 935, label: 'The lift' }],
     spawn: [935, 220]
@@ -690,7 +756,7 @@ export const ROOMS = {
       { t: 'lowtable', x: 120, y: 520, w: 90, kit: ['papers'] }, { t: 'plant', x: 420, y: 160, big: true }, { t: 'cooler', x: 30, y: 170 },
       { t: 'armchair', x: 560, y: 330, col: '#6b7fa8' }, { t: 'armchair', x: 780, y: 330, col: '#6b7fa8' }, { t: 'lowtable', x: 660, y: 430, w: 90, kit: ['tissues'] },
       { t: 'desk', x: 830, y: 170, w: 140, kit: ['monitor'], screen: 'table' }, { t: 'plant', x: 520, y: 640 },
-      { t: 'desk', x: 1150, y: 250, w: 170, kit: ['monitor', 'papers'], screen: 'genome' }, { t: 'chair', x: 1210, y: 330 },
+      { t: 'desk', x: 1150, y: 250, w: 170, kit: ['monitor', 'papers'], screen: 'genome' }, { t: 'chair', x: 1210, y: 330 }, { t: 'ecgcart', x: 1030, y: 230 },
       { t: 'armchair', x: 1050, y: 470 }, { t: 'armchair', x: 1240, y: 470 }, { t: 'shelf', x: 1360, y: 152, w: 110 }, { t: 'plant', x: 1420, y: 770, big: true }
     ],
     people: [
@@ -703,6 +769,8 @@ export const ROOMS = {
     objects: [
       { id: 'familytree', x: 576, y: 164, label: 'The family tree', lines: ['A family tree drawn the standard way: squares for males, circles for females, filled in if affected, a dot for a carrier.'], task: 'm6-history' },
       { id: 'consult-screen', x: 1230, y: 268, label: 'The clinic screen', lines: ['A genome browser, ready for this afternoon\'s results.'], task: 'm10-bayes' },
+      { id: 'ecg-machine', x: 1070, y: 262, label: 'The ECG machine', say: 'the ECG machine in the clinic room', lines: ['An ECG machine. In the clinic for inherited heart conditions, relatives often have an ECG on the same day as their appointment.'],
+        lab: { key: 'm06:ecg', label: 'Look at the ECGs' } },
       { id: 'leaflets', x: 160, y: 512, label: 'The leaflets', lines: ['Leaflets about genomic tests in the NHS, about cystic fibrosis, and about what genetic counselling is. "You don\'t have to decide anything today."'] }
     ],
     exits: [{ to: 'map', x: 300, w: 160, label: 'Out to the campus' }],
@@ -719,6 +787,7 @@ export const ROOMS = {
     furniture: [
       { t: 'bench', x: 40, y: 152, w: 262, kit: ['microscope', 'rack', 'pipettes', 'tubes'] }, { t: 'sink', x: 40, y: 560, w: 80 },
       { t: 'bench', x: 60, y: 440, w: 330, kit: ['plate', 'centrifuge', 'laptop'] }, { t: 'freezer', x: 624, y: 152 },
+      { t: 'desk', x: 420, y: 216, w: 150, kit: ['monitor'], screen: 'mol' },
       { t: 'table', x: 860, y: 360, w: 340, d: 120, kit: ['laptop', 'papers', 'gap', 'mug'] },
       { t: 'chair', x: 900, y: 320 }, { t: 'chair', x: 1000, y: 320 }, { t: 'chair', x: 1100, y: 320 },
       { t: 'chair', x: 900, y: 500 }, { t: 'chair', x: 1000, y: 500 }, { t: 'chair', x: 1100, y: 500 },
@@ -732,7 +801,9 @@ export const ROOMS = {
     objects: [
       { id: 'membrane', x: 175, y: 196, label: 'The bench experiment', lines: ['Airway cells grown on a thin membrane. Their chloride channels can be measured, one dish at a time.'], task: 'm7-membrane' },
       { id: 'screenchart', x: 1000, y: 168, label: 'The screening chart', lines: ['A slide for tomorrow\'s teaching: what happens to 100,000 babies when every one is screened.'], task: 'm7-screen' },
-      { id: 'wardlist', x: 290, y: 484, label: 'The ward list', lines: ['Today\'s ward list. Patients\' names are kept off any screen anyone else can see.'] }
+      { id: 'wardlist', x: 290, y: 484, label: 'The ward list', lines: ['Today\'s ward list. Patients\' names are kept off any screen anyone else can see.'] },
+      { id: 'cftr3d', x: 461, y: 250, label: 'The structure screen', lines: ['CFTR, the chloride channel, as cryo-electron microscopy shows it: sitting in the membrane, with ATP and the three medicines of Kaftrio bound to it.'],
+        lab: { key: 'm07:cftr3d', label: 'See CFTR in 3D' } }
     ],
     exits: [{ to: 'map', x: 300, w: 160, label: 'Out to the campus' }],
     spawn: [300, 810]
@@ -760,7 +831,8 @@ export const ROOMS = {
     objects: [
       { id: 'hood', x: 315, y: 196, label: 'The fume hood', lines: ['A new batch of molecules being made. Two of them are mirror images of each other.'], task: 'm8-shape' },
       { id: 'robot', x: 860, y: 196, label: 'The assay robot', lines: ['The robot adds each new molecule to the enzyme and measures how fast the reaction goes.'], task: 'm8-rates' },
-      { id: 'modelling', x: 1190, y: 438, label: 'The modelling screen', lines: ['The kinase\'s active site in 3D, with a drug molecule sitting in it.'], task: 'm8-enzyme' }
+      { id: 'modelling', x: 1190, y: 438, label: 'The modelling screen', lines: ['The kinase\'s active site in 3D, with a drug molecule sitting in it.'], task: 'm8-enzyme',
+        lab: { key: 'm08:kinase3d', label: 'Explore imatinib in its pocket' } }
     ],
     exits: [{ to: 'map', x: 650, w: 170, label: 'Out to the Science Park' }],
     spawn: [650, 830]
@@ -844,7 +916,7 @@ export const ROOMS = {
     name: 'Science Festival', sub: 'The Guildhall, Market Square', place: 'guildhall', w: 1700, h: 900, wallH: 160,
     floor: { kind: 'wood', a: '#ebdcc0', b: '#d9c6a2' }, wall: { a: '#f0e8da', b: '#ddd0b8' },
     zones: [{ x: 1180, y: 170, w: 500, h: 420, col: '#dfe3ea', label: 'STUDIO', labelBottom: true, rx: 0 }],
-    wallItems: [{ t: 'window', x: 60, w: 120 }, { t: 'banner', x: 260, w: 420, text: 'SCIENCE FESTIVAL: FREE, ALL WEEK' }, { t: 'window', x: 760, w: 120 }, { t: 'window', x: 940, w: 120 },
+    wallItems: [{ t: 'window', x: 60, w: 120 }, { t: 'banner', x: 260, w: 420, text: 'SCIENCE FESTIVAL: FREE, ALL WEEK' }, { t: 'window', x: 740, w: 120 }, { t: 'screen', x: 900, w: 240, content: 'protein', title: 'A virus, in 3D' },
       { t: 'screen', x: 1300, w: 340, content: 'epidemic', title: 'New cases each day' }, { t: 'sign', x: 1196, y: 12, w: 84, text: 'ON AIR', col: '#c8102e' }],
     furniture: [
       { t: 'stall', x: 60, y: 340, w: 220, banner: 'DNA FROM A STRAWBERRY', col: '#6b46c1', kit: ['beakers', 'tubes', 'flask'] },
@@ -864,7 +936,9 @@ export const ROOMS = {
     ],
     objects: [
       { id: 'epi-screen', x: 1470, y: 170, label: 'The studio screen', lines: ['The graph for tonight: new cases each day, and a model of how fast they could grow.'], task: 'm12-model' },
-      { id: 'helixstall', x: 690, y: 330, label: 'The helix stall', lines: ['Children are building a double helix from sweets and cocktail sticks. A volunteer is checking that every one turns the right way.'] }
+      { id: 'helixstall', x: 690, y: 330, label: 'The helix stall', lines: ['Children are building a double helix from sweets and cocktail sticks. A volunteer is checking that every one turns the right way.'] },
+      { id: 'spike3d', x: 1020, y: 160, label: 'The 3D screen', lines: ['The spike protein of the virus that causes COVID-19, holding on to ACE2, a protein on the surface of human cells. Both are real structures, from the Protein Data Bank.'],
+        lab: { key: 'm12:spike3d', label: 'See how the virus binds' } }
     ],
     exits: [{ to: 'map', x: 300, w: 180, label: 'Out to Market Square' }],
     spawn: [300, 850]

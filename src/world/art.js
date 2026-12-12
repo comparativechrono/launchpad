@@ -122,6 +122,23 @@ const KIT = {
   notebook(x, sy) { return `<g transform="rotate(-8 ${x + 18} ${sy - 4})">${rr(x, sy - 8, 36, 8, 2, '#7a4a2e')}${r(x + 2, sy - 7, 32, 2, '#efe3cc')}</g>`; },
   model(x, sy) { // a right-handed DNA model on a stand
     return rr(x, sy - 6, 34, 6, 2, '#3a4a60') + helixSvg(x + 17, sy - 68, sy - 10, 12, { turns: 1, rungs: 8, strand: 2.2, rung: 2.2, balls: 2, core: r(x + 16, sy - 70, 2, 64, '#5f7590') });
+  },
+  scope(x, sy, slide = 'he') { // a teaching microscope from the side: base and lamp, arm, stage with its slide, three objectives, binocular head
+    const smear = slide === 'micrometer' ? r(x + 15, sy - 32.6, 12, 1.4, '#13223b')
+      : slide === 'haemo' ? r(x + 13, sy - 33, 16, 2.4, '#cfe3f5') + circ(x + 17, sy - 31.8, 0.9, '#3a6fc0') + circ(x + 23, sy - 31.8, 0.9, '#9fb4cc')
+      : ell(x + 21, sy - 31.6, 7, 1.8, '#f2b8c9') + circ(x + 18, sy - 31.7, 0.9, '#7a3f9a') + circ(x + 23, sy - 31.4, 0.9, '#7a3f9a');
+    return ell(x + 24, sy - 2, 24, 4, 'rgba(19,34,59,.18)') + rr(x + 2, sy - 10, 44, 10, 4, '#2c3a52') + ell(x + 20, sy - 10, 6, 2.2, '#ffe9a8') +
+      `<path d="M${x + 36} ${sy - 9} V ${sy - 44} Q ${x + 36} ${sy - 60} ${x + 22} ${sy - 62}" fill="none" stroke="#3a4a60" stroke-width="9" stroke-linecap="round"/>` +
+      circ(x + 37, sy - 22, 5, '#5f7590') + circ(x + 37, sy - 22, 2, '#9cb0c6') +
+      rr(x + 4, sy - 30, 34, 5, 1.5, '#5f7590') + rr(x + 8, sy - 34, 26, 4, 1, '#f4fbff', 'stroke="#9fb4cc" stroke-width=".8"') + smear +
+      rr(x + 10, sy - 48, 20, 6, 2, '#2c3a52') + r(x + 12, sy - 42, 3.5, 8, '#9cb0c6') + r(x + 18, sy - 42, 3.5, 6, '#9cb0c6') + r(x + 24, sy - 42, 3, 4, '#9cb0c6') +
+      r(x + 12, sy - 38, 3.5, 1.6, C.red) + r(x + 18, sy - 40, 3.5, 1.6, '#e08a00') + r(x + 24, sy - 41, 3, 1.4, C.A) +
+      rr(x + 9, sy - 63, 24, 14, 4, '#3a4a60') + `<path d="M${x + 14} ${sy - 62} l-7 -11 M${x + 23} ${sy - 62} l-5 -12" stroke="#2c3a52" stroke-width="5" stroke-linecap="round"/>`;
+  },
+  slidebox(x, sy) { // a box of glass slides, standing on edge
+    let t = rr(x, sy - 12, 34, 12, 2, '#4a5d7a') + r(x + 2, sy - 12, 30, 2, '#2c3a52');
+    for (let i = 0; i < 6; i++) t += r(x + 4 + i * 4.6, sy - 18, 3, 7, '#f4fbff', 'stroke="#9fb4cc" stroke-width=".6"');
+    return t;
   }
 };
 
@@ -243,6 +260,47 @@ export const FURN = {
     return { w, d, H, A, svg: s };
   },
   model() { const w = 40, d = 34, H = 20; return { w, d, H, A: 70, svg: shadowUnder(w, d, H) + box(w, d, H, '#3a4a60', '#2c3a52') + KIT.model(3, 22) }; },
+  scopebench({ w = 240, n = 1, name = '', slide = 'he', d = 70 } = {}) { // a station in a teaching lab: a microscope, its slide, a box of slides, and a card on the front saying which slide
+    const H = 52, A = 80;
+    let s = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 4, C.benchF) + rr(0, 0, w, d, 4, C.bench) + r(0, d - 3, w, 3, C.benchFF);
+    const doors = Math.max(1, Math.round(w / 80));
+    for (let i = 0; i < doors; i++) { const dw = w / doors; s += rr(i * dw + 5, d + 6, dw - 10, H - 12, 3, shade(C.benchF, 0.08)); }
+    const cw = Math.min(w - 16, Math.max(120, boxWidthFor(name, 11, 8) + 34)), cx = (w - cw) / 2;
+    s += rr(cx, d + 13, cw, 24, 5, '#ffffff', `stroke="${C.ink}" stroke-width="1.5"`) + circ(cx + 14, d + 25, 9, C.ink) +
+      boxText(String(n), [cx + 5, d + 16, cx + 23, d + 34], { size: 11, min: 8, pad: 1 }) + boxText(name, [cx + 24, d + 13, cx + cw, d + 37], { size: 11, min: 7, fill: C.ink, align: 'start', pad: 6 });
+    s += KIT.papers(14, 46) + KIT.scope(w / 2 - 24, 42, slide) + KIT.slidebox(w - 56, 44);
+    return { w, d, H, A, svg: s };
+  },
+  organbath({ w = 300, d = 70 } = {}) { // an organ bath on a bench: a strip of gut in warm, bubbling salt solution, hung from a force transducer, and the recording on a laptop
+    const H = 52, A = 112;
+    let s = shadowUnder(w, d, H) + rr(0, 0, w, d + H, 4, C.benchF) + rr(0, 0, w, d, 4, C.bench) + r(0, d - 3, w, 3, C.benchFF);
+    for (let i = 0; i < 4; i++) s += rr(i * w / 4 + 5, d + 6, w / 4 - 10, H - 12, 3, shade(C.benchF, 0.08));
+    const cw = 150, cx = (w - cw) / 2;
+    s += rr(cx, d + 13, cw, 24, 5, '#ffffff', `stroke="${C.ink}" stroke-width="1.5"`) + boxText('ORGAN BATH', [cx, d + 13, cx + cw, d + 37], { size: 11, min: 8, fill: C.ink, pad: 8 });
+    const bx = 30;
+    s += rr(bx - 16, 38, 56, 8, 2, '#3a4a60') + r(bx - 2, -104, 5, 144, '#5f7590') + r(bx, -92, 40, 4, '#5f7590');            // a stand and its clamp
+    s += rr(bx + 30, -104, 24, 15, 3, '#2c3a52') + r(bx + 34, -100, 16, 3, '#65c9ff');                                    // the force transducer
+    s += `<path d="M${bx + 42} -89 V -34" stroke="#44546f" stroke-width="1.2"/>`;                                          // the thread
+    s += rr(bx + 24, -60, 36, 96, 9, '#eef7fc', 'stroke="#9fb4cc" stroke-width="2"') + rr(bx + 30, -52, 24, 80, 7, '#ffffff', 'stroke="#9db6cf" stroke-width="1.5"') +
+      rr(bx + 31.5, -34, 21, 60, 6, '#d6ecf8') + rr(bx + 39.5, -36, 5, 34, 2.5, '#e9a6a0', 'stroke="#b25f58" stroke-width="1"') +   // the water jacket, the bath, the solution, the tissue
+      [[48, -2, 1.7], [47, -12, 1.4], [49, -20, 1.2], [47, -27, 1]].map(([dx, dy, rad]) => circ(bx + dx, dy, rad, '#ffffff', 'stroke="#8fb3cf" stroke-width=".6"')).join('');
+    s += `<path d="M${bx + 60} 18 q 20 0 26 -22 M${bx + 60} -44 q 30 -4 36 -30 M${bx + 49} -54 q 0 -20 20 -22" fill="none" stroke="#8aa3bb" stroke-width="2.4"/>`;   // warm water in and out, and the gas line
+    s += rr(bx + 82, -12, 26, 52, 7, '#e4f2fb', 'stroke="#9fb4cc" stroke-width="1.5"') + r(bx + 84, 6, 22, 32, '#cfe7f5') + r(bx + 89, -19, 12, 8, '#5f7590');   // a bottle of salt solution
+    const lx = w - 96;
+    s += `<path d="M${lx} 38 h62 l6 7 h-74 z" fill="${C.steelD}"/>` + rr(lx + 3, -2, 56, 40, 2, '#33475f') + r(lx + 6, 1, 50, 34, '#0e1a2e') +
+      `<path d="M${lx + 9} 26 h8 l3 -10 l3 10 h7 l3 -16 l3 16 h7 l3 -6 l3 6 h7" fill="none" stroke="#65c9ff" stroke-width="1.6" stroke-linejoin="round"/>`;
+    return { w, d, H, A, svg: s };
+  },
+  ecgcart() { // an ECG machine on a trolley: the trace on its screen, paper coming out of the side, and the leads in the basket
+    const w = 80, d = 44, H = 66, A = 52;
+    let s = ell(w / 2, d + H - 2, 36, 6, 'rgba(19,34,59,.12)') + r(10, d + H - 12, w - 20, 6, '#5f7590') + circ(14, d + H - 4, 5, '#2c3a52') + circ(w - 14, d + H - 4, 5, '#2c3a52');
+    s += r(w / 2 - 3, 0, 6, d + H - 10, '#7d93ab') + rr(10, d + 2, w - 20, 22, 4, '#e3eaf2', 'stroke="#b9c6d6"');
+    ['#c8102e', '#e0b400', '#17803a', '#13223b'].forEach((c, i) => { s += `<path d="M${16 + i * 13} ${d + 8} q 4 10 9 2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; });
+    s += rr(2, -44, w - 4, 50, 6, '#e8eef5', 'stroke="#b9c6d6" stroke-width="1.5"') + rr(8, -38, w - 30, 30, 2, '#0e1a2e') +
+      `<path d="M10 -20 h7 l2 -3 l2 3 h2 l3 -11 l3 15 l2 -4 h7 l2 -3 l2 3 h2 l3 -11 l3 15 l2 -4 h5" fill="none" stroke="#5cd67a" stroke-width="1.4" stroke-linejoin="round"/>` +
+      r(w - 18, -36, 10, 26, '#cfd9e5') + rr(w - 16, -12, 14, 22, 1, '#fff5f3', 'stroke="#ecc4bf"') + `<path d="M${w - 15} 2 l3 -6 l2 4 l2 -8 l3 9 l2 -2" fill="none" stroke="#c8102e" stroke-width="1"/>`;
+    return { w, d, H, A, svg: s };
+  },
   heartmodel() { const w = 46, d = 36, H = 70, A = 34; return { w, d, H, A, svg: shadowUnder(w, d, H) + r(20, 0, 6, d + H, '#5f7590') + rr(6, d + H - 8, 34, 8, 3, '#3a4a60') + `<path d="M23 -26 c -14 -14 -30 4 -16 18 l16 16 l16 -16 c 14 -14 -2 -32 -16 -18 z" fill="#d9707f"/>` + `<path d="M8 -6 q -8 10 -2 22 q 8 4 12 -6 z M38 -6 q 8 10 2 22 q -8 4 -12 -6 z" fill="#f0a3ad"/>` }; },
   tree({ size = 1 } = {}) { const w = 110 * size, d = 50 * size, H = 20, A = 130 * size; const cx = w / 2; return { w, d, H, A, svg: ell(cx, d + H - 6, w * 0.46, 12 * size, 'rgba(19,34,59,.14)') + r(cx - 7 * size, -30 * size, 14 * size, d + H - 4 + 30 * size, '#8c6239') + circ(cx - 26 * size, -46 * size, 36 * size, '#3f8f56') + circ(cx + 24 * size, -56 * size, 40 * size, '#5aa86c') + circ(cx, -90 * size, 38 * size, '#2f7d48') + circ(cx + 6 * size, -60 * size, 30 * size, '#4f9e63') }; },
   hedge({ w = 160 } = {}) { const d = 34, H = 40, A = 10; let s = shadowUnder(w, d, H) + rr(0, -6, w, d + H + 6, 16, '#3f8f56'); for (let i = 0; i < w / 30; i++) s += circ(16 + i * 30, 2, 16, '#4f9e63'); return { w, d, H, A, svg: s }; },
@@ -555,6 +613,12 @@ const WALL_ITEMS = {
     if (it.content === 'zoom') { [[0.12, 30, C.ink3], [0.32, 22, C.A], [0.52, 16, C.Cb], [0.72, 10, C.G]].forEach(([f, rad, c]) => { s += circ(it.x + w * f, y + hh / 2 + 4, rad, 'none', `stroke="${c}" stroke-width="3"`); }); s += boxText('From body to base pair', [it.x, y + hh - 24, it.x + w, y + hh], { size: 13, min: 9, fill: C.ink, align: 'start', pad: 14, baseline: y + hh - 8 }); }
     if (it.content === 'genome') { for (let i = 0; i < 18; i++) s += r(it.x + 14 + i * ((w - 28) / 18), y + (it.title ? 32 : 20) + (i % 5) * (it.title ? 10 : 12), (w - 28) / 18 - 3, 8, BASES[i % 4]); s += r(it.x + 14, y + hh - 22, w - 28, 6, '#9fb4cc'); }
     if (it.content === 'protein') { const py = y + hh / 2 + (it.title ? 12 : 0); s += `<path d="M${it.x + 30} ${py} c 20 -40 40 40 60 0 s 40 -40 60 0 s 40 40 60 0" fill="none" stroke="#7d93ab" stroke-width="10" stroke-linecap="round"/>` + circ(it.x + w * 0.6, py - 6, 12, C.G); }
+    if (it.content === 'histology') { // a slide of liver on the projector: pink cells, purple nuclei, and a vein
+      const R = rng(it.x * 3 + 7), top = y + (it.title ? 30 : 8), bottom = y + hh - 8;
+      s += r(it.x + 6, top, w - 12, bottom - top, '#f7d6e0');
+      for (let i = 0; i < Math.round(w * 0.22); i++) { const px = it.x + 12 + R() * (w - 24), py = top + 5 + R() * (bottom - top - 10); s += circ(px, py, 1.8 + R() * 1.8, R() > 0.25 ? '#7a3f9a' : '#a56bc8', 'opacity=".85"'); }
+      s += ell(it.x + w * 0.64, (top + bottom) / 2, 18, 12, '#fff7fa', 'stroke="#e6a6bb" stroke-width="3"');
+    }
     if (it.content === 'chart') { // a falling bar chart, as on a teaching slide
       const n = 6, bw = (w - 48) / n;
       [0.8, 0.55, 0.4, 0.28, 0.18, 0.1].forEach((f, i) => { const bh = f * (hh - 46); s += r(it.x + 26 + i * bw, y + hh - 16 - bh, bw - 10, bh, [C.Cb, C.A, C.G, C.red, C.violet, C.ink3][i]); });

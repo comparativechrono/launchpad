@@ -1,5 +1,6 @@
 /* Module 6, Families, inheritance and risk, with the genetic counsellor, at Clinical Genetics.
-   The family is invented: Amira and Joe, whose son Sami, who is two, has cystic fibrosis. */
+   The families are invented: Amira and Joe, whose son Sami, who is two, has cystic fibrosis; and Ellie, 15, who has long
+   QT syndrome (the course's chapter "A heart rhythm that runs in families"). The ECGs are real, from PhysioNet. */
 export default [
   { id: 'm6-history', guide: 'genetic-counsellor', at: 'familytree', title: 'A family history', strands: ['bio', 'maths'], bp: 130,
     spec: [['aqa-bio', '3.7.1', 'Inheritance'], ['ocr-bio', '6.1.2(b), (c), (f)', 'Genetic diagrams'], ['maths', 'M1, M2', 'Independent events']],
@@ -34,6 +35,26 @@ export default [
     brief: ['Joe\'s sister has asked whether she might be a carrier. For a family, we test. For a whole population, Hardy–Weinberg lets us estimate how common carriers are: p² + 2pq + q² = 1.'],
     steps: [{ q: 'm6-final-3' }, { q: 'm6-pku' }, { q: 'm6-assume' }, { q: 'm6-drift-q' }],
     after: 'About one person in 25 in the UK carries a cystic fibrosis variant. Most never know.' },
+
+  { id: 'm6-ecg', guide: 'genetic-counsellor', at: 'ecg-machine', title: 'Reading an ECG', strands: ['bio', 'maths'], bp: 130,
+    spec: [['aqa-bio', '3.6.1.3', 'Control of heart rate: the SAN, AVN, bundle of His and Purkyne tissue'], ['ocr-bio', '3.1.2(g), (h)', 'How the heartbeat is started and coordinated; ECG traces']],
+    brief: ['Some families come to us because of a heart condition. This week it\'s Ellie, who is 15. Last summer she fainted while swimming, and in hospital her ECG showed a long QT interval. Before we talk about her family, you need to be able to read an ECG.',
+      'Each beat starts in the sinoatrial node, the heart\'s pacemaker. A wave of electrical activity spreads over the atria, which contract; the atrioventricular node holds it back for a moment, then passes it down the bundle of His and the Purkyne fibres to the bottom of the ventricles. ECG paper moves at 25 mm a second, so each small square is 0.04 s and each large square 0.2 s.'],
+    steps: [
+      { type: 'lab', lab: 'm06:ecg', text: '<p>Start with a healthy heart. One beat is the time between two R waves, the tops of two QRS complexes, and the heart rate in beats a minute is 60 ÷ that R–R interval in seconds.</p>', todo: ['m6-ecg-rr', 'm6-ecg-pr', 'm6-ecg-qt'] },
+      { q: 'm6-ecg-rate' }, { q: 'm6-ecg-pri' }, { q: 'm6-ecg-qti' }],
+    after: 'Seventy-two beats a minute, a PR interval of 0.17 s and a QT interval of 0.40 s: a normal resting ECG. Most of the PR interval is the pause at the atrioventricular node.' },
+
+  { id: 'm6-longqt', guide: 'genetic-counsellor', at: 'ecg-machine', needs: ['m6-ecg'], title: 'A heart rhythm that runs in families', strands: ['bio', 'maths'], bp: 140,
+    spec: [['ocr-bio', '3.1.2(g), (h)', 'How the heartbeat is started and coordinated; ECG traces'], ['aqa-bio', '3.7.1', 'Inheritance'], ['aqa-bio', '3.8.4.2', 'Screening, genetic counselling and personalised medicine']],
+    brief: ['Ellie\'s genetic test found a variant in KCNQ1, a gene for a potassium channel in heart muscle cells. She has long QT syndrome, which affects about 1 person in 2,000. It\'s usually autosomal dominant, like Huntington\'s disease, so her family needs us too.',
+      'First, two rhythms that are not normal, so that you can see what can go wrong. Then Ellie\'s own numbers.'],
+    steps: [
+      { type: 'lab', lab: 'm06:ecg', text: '<p>Ectopic beats start somewhere other than the sinoatrial node, and come early. In fibrillation, part of the heart quivers instead of contracting together. The ECG has a real example of each, from a database that cardiologists marked beat by beat.</p>', todo: ['m6-ecg-ect', 'm6-ecg-af'] },
+      { q: 'm6-ecg-v' }, { q: 'm6-ecg-afq' },
+      { type: 'info', html: '<p>The QT interval gets shorter as the heart rate rises, so doctors correct it for the rate. One common way is Bazett\'s formula:</p><p class="formula">QTc = QT ÷ √(R–R interval)</p><p>with both in seconds. A QTc of 0.48 s (480 ms) or more is one of the strongest signs of long QT syndrome.</p><p>In Ellie\'s kind, the potassium channels let too little potassium out of the heart muscle cells, so they take longer to repolarise and the QT is long. Then a dangerous rhythm can start, often during exercise: swimming is a well-known trigger.</p>' },
+      { q: 'm6-ecg-qtc' }, { q: 'm6-ecg-brother' }],
+    after: 'Each of her father\'s children has a 1 in 2 chance of carrying the variant. Some people who carry it have a normal ECG at rest, so we offer relatives the genetic test as well as an ECG.' },
 
   { id: 'm6-ethics', guide: 'genetic-counsellor', title: 'One test, two futures', strands: ['ethics'], bp: 100, kicker: 'Ethics, with the genetic counsellor',
     spec: [['aqa-bio', '3.8.4.2', 'Screening, genetic counselling and personalised medicine'], ['aqa-phil', '3.2.1', 'Kantian ethics; utilitarianism'], ['ocr-rs', 'H573/02', 'Kantian ethics; utilitarianism']],

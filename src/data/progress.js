@@ -43,6 +43,17 @@ export function guideObjectHints(guideId, room) {
   const ids = new Set((room.objects || []).map((o) => o.id));
   return TASKS.filter((t) => t.guide === guideId && t.at && ids.has(t.at) && available(t)).map((t) => room.objects.find((o) => o.id === t.at));
 }
+/** Tasks of this guide that wait on things in other rooms, anywhere in the city: [{ task, object, room, place }]. */
+export function guideAwayHints(guideId, roomId) {
+  const out = [];
+  for (const t of TASKS) {
+    if (t.guide !== guideId || !t.at || !available(t)) continue;
+    const rid = Object.keys(ROOMS).find((r) => (ROOMS[r].objects || []).some((o) => o.id === t.at));
+    if (!rid || rid === roomId) continue;
+    out.push({ task: t, object: ROOMS[rid].objects.find((o) => o.id === t.at), room: ROOMS[rid], place: PLACES.find((p) => p.id === ROOMS[rid].place) || null });
+  }
+  return out;
+}
 export function guideProgress(g) {
   const own = moduleTasksOfGuide(g);
   return { done: own.filter((t) => done(t.id)).length, total: own.length };
@@ -89,6 +100,7 @@ export function placeStatus(place) {
     news: avail ? String(avail) : '',
     here: game.save.lastPlace === place.id,
     caseNote: nextCases.length ? 'Your cases continue here: ' + nextCases.map((c) => c.title).join(', ') + '.' : '',
+    visitNote: visitNote(place, tasks),
     // a place to explore has no tasks of its own, but cases pass through it: each step here, and how far you are with it
     caseSteps: place.explore ? tasks.filter((t) => t.case).map((t) => {
       const c = CASES.find((k) => k.id === t.case);
@@ -96,6 +108,19 @@ export function placeStatus(place) {
     }) : []
   };
   return st;
+}
+
+/* Tasks left here by guides who work somewhere else: the microscopes and the organ bath in the Teaching Laboratory,
+   say. "Also here, in the Teaching Laboratory: 6 tasks from the clinical lecturer, … and the PhD student." */
+const andList = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+function visitNote(place, tasks) {
+  if (place.explore) return '';
+  const visiting = tasks.filter((t) => t.at && t.guide && !t.case && !place.guides.includes(t.guide) && available(t));
+  if (!visiting.length) return '';
+  const roomOf = (id) => Object.values(ROOMS).find((r) => (r.objects || []).some((o) => o.id === id));
+  const rooms = [...new Set(visiting.map((t) => roomOf(t.at)).filter(Boolean).map((r) => r.name.replace(/^The /, 'the ')))];
+  const who = [...new Set(visiting.map((t) => t.guide))].map((g) => 'the ' + guideTitle(g, true));
+  return `Also here, in ${andList(rooms)}: ${visiting.length === 1 ? 'a task' : visiting.length + ' tasks'} from ${andList(who)}.`;
 }
 
 export function guideStatus(g) {
