@@ -103,7 +103,11 @@ you've done everything with them. Things with a task on them show `!` too.
 
 **Conversations** happen in a box along the bottom, with the guide's portrait from the course. The first time
 you meet a guide, they introduce themselves in the words of the course's mission briefing; after that they offer
-their tasks, tell you about their day and how they got the job, and point you at things in the room.
+their tasks, tell you about their day and how they got the job, and point you at things in the room. Every line
+waits until you press Next (or tap the words, or press Enter), the last one too, so the replies never arrive before
+you've read what was said, and the words stay above the replies when they do. The box never grows past the bar at
+the top: on a small screen a long list of replies scrolls instead, and messages that pop up while someone is
+talking sit just above the box rather than over it.
 
 **Tasks** open in a box of their own: a brief from the guide, the subjects and base pairs, "where this is in
 your A levels", then the steps one at a time, and a line from the guide at the end. Every course question gives

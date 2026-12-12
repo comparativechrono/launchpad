@@ -1,5 +1,8 @@
 /* What people say: a box at the foot of the scene with the speaker's portrait, their words typed out (or all at
-   once, if the player prefers) and, at the end, the things you can say back. Screen readers hear each line. */
+   once, if the player prefers) and, at the end, the things you can say back. Every line waits for the player to press
+   Next (or tap the words, or press Enter), the last one too, so the replies never arrive before the words have been
+   read. The box stays below the bar at the top, so the words stay in view with the replies under them, and a long
+   list of replies scrolls. Screen readers hear each line once it is all there. */
 import { h, rich, put, reducedMotion } from '../core/util.js';
 import { game } from '../core/state.js';
 import { sfx } from '../core/audio.js';
@@ -14,44 +17,58 @@ export function createDialogue(host) {
   box.append(portrait, h('div', { class: 'dlg-body' }, name, text, h('div', { class: 'dlg-foot' }, choices, next)));
   host.append(box);
   let state = null;
+  // messages that pop up while someone is talking go just above the box (game.css), so they need its height
+  const root = document.documentElement;
+  new ResizeObserver(() => { if (state) root.style.setProperty('--talk-h', Math.ceil(box.getBoundingClientRect().height) + 'px'); }).observe(box);
 
+  let typer = null;   // the line being typed, if any
+  function stopTyping() {
+    if (!typer) return;
+    typer.stop = true; typer = null;
+    portrait.classList.remove('talking'); text.removeAttribute('aria-busy');
+  }
   function typeLine(html, done) {
+    stopTyping();   // a line still being typed from before must not carry on over this one
     text.innerHTML = '';
     const target = rich('p', html);
     if (!game.settings.typewriter || reducedMotion()) { text.append(target); done(); return () => {}; }
     // type the text content, then swap in the rich version (keeps <sup>, <i> and so on)
     const plain = target.textContent;
     const p = h('p'); text.append(p);
-    let i = 0, stop = false;
-    portrait.classList.add('talking');
+    const me = { stop: false }; typer = me;
+    let i = 0;
+    portrait.classList.add('talking'); text.setAttribute('aria-busy', 'true');
+    const finish = () => { if (me.stop) return; stopTyping(); text.innerHTML = ''; text.append(target); done(); };
     const tick = () => {
-      if (stop) return;
+      if (me.stop) return;
       i = Math.min(plain.length, i + 2);
       p.textContent = plain.slice(0, i);
       if (i % 6 === 0) sfx('talk');
-      if (i < plain.length) setTimeout(tick, 16);
-      else { text.innerHTML = ''; text.append(target); portrait.classList.remove('talking'); done(); }
+      if (i < plain.length) setTimeout(tick, 16); else finish();
     };
     tick();
-    return () => { stop = true; text.innerHTML = ''; text.append(target); portrait.classList.remove('talking'); done(); };
+    return finish;
   }
 
+  const replies = (s) => { const list = typeof s.choices === 'function' ? s.choices() : (s.choices || []); return list.length ? list : [{ label: 'Goodbye', bye: true }]; };
   function showLine() {
     const s = state;
     const line = s.lines[s.i];
-    choices.innerHTML = ''; next.hidden = false;
-    s.typing = true;
-    s.skip = typeLine(line, () => {
+    choices.innerHTML = ''; next.hidden = false; s.atChoices = false;
+    if (!String(line ?? '').trim()) {   // nothing to read: on to the next line, or the replies
       s.typing = false;
-      if (s.i === s.lines.length - 1) showChoices();
-    });
+      if (s.i < s.lines.length - 1) { s.i++; showLine(); } else showChoices();
+      return;
+    }
+    s.typing = true;
+    // when the line is all there it stays, with Next, until the player moves on
+    s.skip = typeLine(line, () => { s.typing = false; });
   }
   function showChoices() {
     const s = state;
-    next.hidden = true;
+    next.hidden = true; s.atChoices = true;
     choices.innerHTML = '';
-    const list = typeof s.choices === 'function' ? s.choices() : (s.choices || []);
-    const items = list.length ? list : [{ label: 'Goodbye', bye: true }];
+    const items = replies(s);
     for (const c of items) {
       const b = h('button', { class: 'dlg-choice' + (c.task ? ' task' : '') + (c.bye ? ' bye' : ''), type: 'button' },
         c.icon ? h('span', { class: 'dlg-ic', 'aria-hidden': 'true' }, c.icon) : null, h('span', { class: 'dlg-l' }, c.label), c.sub ? h('span', { class: 'dlg-sub' }, c.sub) : null);
@@ -65,9 +82,10 @@ export function createDialogue(host) {
     const first = choices.querySelector('button'); if (first) first.focus({ preventScroll: true });
   }
   function advance() {
-    const s = state; if (!s) return;
-    if (s.typing && s.skip) { s.skip(); return; }
+    const s = state; if (!s || s.atChoices) return;
+    if (s.typing && s.skip) { s.skip(); return; }       // the first press shows the whole line at once
     if (s.i < s.lines.length - 1) { s.i++; showLine(); sfx('click'); }
+    else { showChoices(); sfx('click'); }                // after the last line, the replies
   }
   next.addEventListener('click', advance);
   box.addEventListener('keydown', (e) => {
@@ -102,9 +120,10 @@ export function createDialogue(host) {
   function close() {
     if (!state) return;
     const s = state; state = null;
+    stopTyping();
     box.hidden = true;
-    document.body.classList.remove('in-talk');
+    document.body.classList.remove('in-talk'); root.style.removeProperty('--talk-h');
     if (s.onClose) s.onClose();
   }
-  return { open, say, close, isOpen: () => !!state, refreshChoices: () => { if (state && !state.typing && state.i === state.lines.length - 1) showChoices(); } };
+  return { open, say, close, isOpen: () => !!state, refreshChoices: () => { if (state && state.atChoices) showChoices(); } };
 }

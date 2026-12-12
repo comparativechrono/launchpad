@@ -47,6 +47,9 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   const overlay = h('div', { class: 'stage-overlay' });
   root.append(hud, stage, overlay);
   const dialogue = createDialogue(overlay);
+  // the conversation box stays below the bar, however tall the bar is (it wraps onto more lines on narrow screens)
+  const hudSize = new ResizeObserver(() => root.style.setProperty('--hud-h', Math.ceil(hud.getBoundingClientRect().height) + 'px'));
+  hudSize.observe(hud);
 
   function updateHud() {
     const L = game.level, cur = LEVELS[L], next = LEVELS[L + 1];
@@ -299,7 +302,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   }
 
   return {
-    unmount() { window.removeEventListener('keydown', onKey); offSaved(); clearStage(); dialogue.close(); }
+    unmount() { window.removeEventListener('keydown', onKey); offSaved(); clearStage(); dialogue.close(); hudSize.disconnect(); root.style.removeProperty('--hud-h'); }
   };
 }
 export { plural, chips, CASES, taskById };

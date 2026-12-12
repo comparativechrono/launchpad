@@ -8,6 +8,7 @@ import { game } from '../src/core/state.js';
 import { runTask } from '../src/ui/challenge.js';
 import { CODE } from '../src/ui/challenges/molecular.js';
 import { checkDrawings } from './drawings.js';
+import { createDialogue } from '../src/ui/dialogue.js';
 
 const q = new URLSearchParams(location.search);
 const only = q.get('only') || '';
@@ -184,12 +185,55 @@ async function play(task) {
   return true;
 }
 
+// conversations: every line waits for the player to press Next, the last one too, so the replies never arrive
+// before the words have been read and never take them away; and a line still being typed stops when the box closes
+async function checkTalk() {
+  const host = document.createElement('div'); document.body.append(host);
+  const dlg = createDialogue(host);
+  const next = host.querySelector('.dlg-next'), text = host.querySelector('.dlg-text');
+  const replies = () => host.querySelectorAll('.dlg-choice').length;
+  // wait until the line is all there: not marked busy, and no longer changing
+  const typedOut = async () => {
+    let last = null, still = 0;
+    for (let k = 0; k < 800 && still < 15; k++) { await wait(10); const t = text.textContent; if (t === last && text.getAttribute('aria-busy') !== 'true') still++; else { still = 0; last = t; } }
+    await wait(300);
+  };
+  const problems = [], keep = game.settings.typewriter;
+  try {
+    for (const typing of [true, false]) {
+      game.settings.typewriter = typing;
+      const how = typing ? 'typed out' : 'shown at once';
+      dlg.open({ speaker: { name: 'Test' }, lines: ['A first line.', 'A last line, for the player to read before they reply.'], choices: [{ label: 'A reply' }, { label: 'Goodbye', bye: true }] });
+      await typedOut();
+      if (replies() || next.hidden) problems.push(`first line (${how}): the replies came without Next`);
+      click(next); await typedOut();
+      if (replies() || next.hidden) problems.push(`last line (${how}): the replies came before Next was pressed`);
+      const words = text.textContent;
+      click(next);
+      if (replies() !== 2 || !next.hidden) problems.push(`last line (${how}): Next didn't bring the replies`);
+      if (text.textContent !== words) problems.push(`last line (${how}): the words went when the replies came`);
+      dlg.close();
+    }
+    game.settings.typewriter = true;
+    dlg.open({ speaker: { name: 'Test' }, lines: ['An old line, long enough to be still typing when the box is closed, with a few more words to be sure of it.'] });
+    await wait(30); dlg.close();
+    dlg.open({ speaker: { name: 'Test' }, lines: ['A new line.'] });
+    await wait(2500);
+    if (text.textContent !== 'A new line.') problems.push(`a line typed before the box closed came back over the next one: "${text.textContent.slice(0, 30)}…"`);
+    dlg.close();
+  } finally { game.settings.typewriter = keep; host.remove(); }
+  return problems;
+}
+
 async function runAll() {
   log.textContent = '';
   const d = await checkDrawings();
   say(`Words on signs, posters and boards: ${d.count} checked, ${d.problems.length} that don't fit.`, d.problems.length > 0);
   for (const p of d.problems) say('  ✗ ' + p, true);
   window.__drawings = d;
+  const talk = await checkTalk();
+  say(`Conversations wait for Next after every line, the last one too: ${talk.length ? talk.length + ' problems' : 'yes'}.`, talk.length > 0);
+  for (const p of talk) say('  ✗ ' + p, true);
   const errors = [];
   const onErr = (e) => errors.push(String(e.message || e.reason || e));
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
@@ -207,7 +251,7 @@ async function runAll() {
   if (ACTIVITIES.some((a) => game.save.done[a.id])) { say('  ✗ an activity was recorded as done', true); bad.push('activities-done'); }
   say(`${aok} of ${acts.length} activities finished, with no base pairs earned.`, aok < acts.length);
   if (errors.length) say('Errors in the page:\n  ' + errors.join('\n  '), true);
-  window.__selftest = { ok, total: list.length, acts: aok, actsTotal: acts.length, bad, errors, bp: game.save.bp };
+  window.__selftest = { ok, total: list.length, acts: aok, actsTotal: acts.length, bad, errors, bp: game.save.bp, talk };
   say(`Base pairs earned: ${game.save.bp.toLocaleString('en-GB')}.`);
 }
 document.getElementById('go').addEventListener('click', runAll);

@@ -151,7 +151,8 @@ Then serve the folder and open `http://localhost:8000/tools/selftest.html`. It c
 sign, poster, board and label fit the shape they are written on, then plays every task in the game, choosing the
 right answers, and lists anything that doesn't fit or can't be finished. On the way it checks that each base pair's
 hydrogen bonds sit exactly between its two bases (three for G and C, two for A and T), and that two sequences being
-compared line up base for base. It doesn't touch your saved game.
+compared line up base for base, and that a conversation waits for Next after every line, the last one too. It
+doesn't touch your saved game.
 `check.mjs` also makes sure no writing on a wall is hidden behind the furniture in front of it, and that from
 every way into a room you can walk to every person, thing and door in it, on the same grid the game uses. While you
 work on a room, `http://localhost:8000/?continue&room=lab-pcr` opens it directly (once you have a saved game).
@@ -167,8 +168,9 @@ they are.
 
 - No accounts, no analytics, no cookies, and nothing loaded from anywhere else. Your game is saved in your browser
   (local storage), and the notebook can download it as a file and load it again on another computer.
-- Everything can be done from the keyboard: arrow keys or WASD to walk, E or Enter to talk, Tab to move between
-  people and things, M for the map, Escape to close a box.
+- Everything can be done from the keyboard: arrow keys or WASD to walk, E or Enter to talk (and Enter for each
+  next line), Tab to move between people and things, M for the map, Escape to close a box. Every line of a
+  conversation waits for the player, so no one is hurried.
 - Settings for text size, sound, reduced motion (also taken from your system setting) and the typewriter effect.
 - Fonts and colours are the course's: Atkinson Hyperlegible Next for reading, and colours are never the only way
   to tell things apart.
