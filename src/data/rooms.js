@@ -153,7 +153,7 @@ export const ROOMS = {
         lab: { key: 'm11:count', slide: 'haemocytometer', label: 'Look down the microscope' } },
       { id: 'tl-spleen', x: 710, y: 536, label: 'Station 7: spleen', say: 'station 7 in the Teaching Laboratory', lines: ['A slice of human spleen: dark purple patches of white pulp, full of lymphocytes, in a sea of red pulp, full of blood.'],
         lab: { key: 'm12:spleen', slide: 'spleen', label: 'Look down the microscope' } },
-      { id: 'organbath', x: 922, y: 536, label: 'The organ bath', say: 'the organ bath in the Teaching Laboratory', lines: ['An organ bath: a strip of guinea-pig ileum, part of the small intestine, in warm salt solution with oxygen bubbling through, hung from a force transducer that records how hard it contracts.', 'This one is a simulation, made for the BMS workbench, so no animal was needed.'],
+      { id: 'organbath', x: 922, y: 536, label: 'The organ bath', say: 'the organ bath in the Teaching Laboratory', lines: ['An organ bath: a strip of guinea-pig ileum, part of the small intestine, in warm salt solution with oxygen bubbling through, hung from a force transducer that records how hard it contracts.', 'This one is a simulation, so no animal was needed.'],
         lab: { key: 'm08:bath', label: 'Use the organ bath' } },
       { id: 'tl-screen', x: 770, y: 150, label: 'The projector screen', lines: ['Haematoxylin sticks to the negatively charged phosphate groups of DNA, so it colours nuclei purple. Eosin colours most proteins pink.', 'Every purple dot on a slide is a nucleus, where a cell keeps its DNA.'] }
     ],

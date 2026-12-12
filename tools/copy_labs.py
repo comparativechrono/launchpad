@@ -5,8 +5,8 @@
     python3 tools/copy_labs.py ../nextgenmed
 
 The game opens four of the course's labs in pop-ups: the microscope (scope), the 3D viewer (mol3d), the organ bath
-(organbath) and the ECG (ecg). Their scripts run unchanged: src/labs/host.js gives them what a page of the course
-would give them, with course/ as the root of the site. So everything is copied as it is, into course/, in the same
+(organbath) and the ECG (ecg). Their scripts run as they are: src/labs/host.js gives them what a page of the course
+would give them, with course/ as the root of the site. So everything is copied, into course/, in the same
 folders as on the course's site:
 
   course/assets/js/labs/          the lab scripts, and common.js, the helpers they share
@@ -18,10 +18,13 @@ folders as on the course's site:
 What is copied is worked out from LABS in src/data/course.js: the kinds of lab it uses, and the structures, slides
 and recordings their settings name. Files in course/ that are no longer needed are deleted (course/README.md is
 kept). The credits and licences are in THIRD_PARTY.md. Run tools/check.mjs afterwards.
+
+A few words are changed on the way in (EDITS, below): the course tells its students that the slides and the organ
+bath were first made for the BMS workbench, which players of the game don't need to know and would only find
+confusing. THIRD_PARTY.md still credits the workbench.
 """
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +33,35 @@ KINDS = ('scope', 'mol3d', 'organbath', 'ecg')
 VENDOR = {'mol3d': ['assets/vendor/ngl/ngl.js', 'assets/vendor/ngl/LICENSE'],
           'scope': ['assets/vendor/openseadragon/openseadragon.min.js', 'assets/vendor/openseadragon/LICENSE.txt']}
 KEEP = {'README.md'}
+
+# Words the game changes in the course's files as it copies them (see above). Each must be found exactly once, so that
+# if the course changes them, copying stops and says so, rather than letting the old words through.
+DRAWING = ('"credit": "A drawing made for the BMS workbench (not a photograph). CC0."', '"credit": "A drawing, not a photograph. CC0."')
+EDITS = {
+    'assets/js/labs/scope.js': [
+        (""" + ' The slides come from the <a href="https://github.com/comparativechrono/BMS-workbench">BMS workbench</a> and are drawn with <a href="https://openseadragon.github.io/">OpenSeadragon</a>.';""",
+         """ + ' The slide is drawn with <a href="https://openseadragon.github.io/">OpenSeadragon</a>.';""")],
+    'assets/js/labs/organbath.js': [
+        ("""'A teaching simulation, not data from real tissue: its model and values come from the ', h('a', { href: 'https://github.com/comparativechrono/BMS-workbench' }, 'BMS workbench'), '\\'s organ bath, where they are explained. No animal was used.')""",
+         """'A teaching simulation, not data from real tissue. No animal was used.')""")],
+    'assets/slides/haemocytometer/slide.json': [DRAWING],
+    'assets/slides/stage-micrometer/slide.json': [DRAWING],
+}
+
+
+def content(site, rel):
+    """A file of the course as the game keeps it: its bytes, with the game's edits made."""
+    data = (site / rel).read_bytes()
+    if rel not in EDITS:
+        return data
+    text = data.decode('utf-8')
+    for old, new in EDITS[rel]:
+        n = text.count(old)
+        if n != 1:
+            sys.exit(f'{rel}: expected to find these words once, found them {n} times, so the course has changed them. '
+                     f'Look at EDITS in tools/copy_labs.py:\n  {old}')
+        text = text.replace(old, new)
+    return text.encode('utf-8')
 
 
 def read_labs(here):
@@ -66,10 +98,6 @@ def needed(site, labs):
     return sorted(set(out))
 
 
-def digest(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
-
 def main():
     site = Path(sys.argv[1] if len(sys.argv) > 1 else '../nextgenmed').resolve()
     here = Path(__file__).resolve().parent.parent
@@ -80,12 +108,12 @@ def main():
     files = needed(site, labs)
     copied = same = 0
     for rel in files:
-        src, dst = site / rel, dest / rel
-        if dst.is_file() and dst.stat().st_size == src.stat().st_size and digest(dst) == digest(src):
+        data, dst = content(site, rel), dest / rel
+        if dst.is_file() and dst.stat().st_size == len(data) and hashlib.sha256(dst.read_bytes()).digest() == hashlib.sha256(data).digest():
             same += 1
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
+        dst.write_bytes(data)
         copied += 1
     wanted = {dest / f for f in files}
     removed = 0
@@ -97,7 +125,7 @@ def main():
             p.rmdir()
     size = sum((dest / f).stat().st_size for f in files)
     print(f'course/: {len(files)} files ({size / 1e6:.1f} MB) for {len(labs)} labs; '
-          f'{copied} copied, {same} already up to date, {removed} removed.')
+          f'{copied} copied, {same} already up to date, {removed} removed; {sum(len(e) for e in EDITS.values())} edits made.')
 
 
 if __name__ == '__main__':

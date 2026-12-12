@@ -136,7 +136,7 @@ the course's own feedback for each option and its worked answer. A typed answer 
 "show me the answer" after two, so no one gets stuck.
 
 **The course's labs** open in the game as they are in the course: the microscope, the 3D viewer, the organ bath
-and the ECG. Their scripts are copied from the course unchanged (`tools/copy_labs.py`), with the libraries they use
+and the ECG. Their scripts are copied from the course (`tools/copy_labs.py`), with the libraries they use
 and the files they open, into `course/`, and `src/labs/host.js` gives them what a page of the course would. So a
 slide, a molecule or an ECG looks and behaves exactly as it does in the course, and a change to a lab there comes
 across with the next copy.

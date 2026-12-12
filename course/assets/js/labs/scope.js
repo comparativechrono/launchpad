@@ -285,7 +285,7 @@
       let t = esc(src.credit || '');
       if (src.licence && src.licence_url) t = t.replace(esc(src.licence), '<a href="' + esc(src.licence_url) + '">' + esc(src.licence) + '</a>');
       if (src.changes) t += ' ' + esc(src.changes);
-      return t + ' The slides come from the <a href="https://github.com/comparativechrono/BMS-workbench">BMS workbench</a> and are drawn with <a href="https://openseadragon.github.io/">OpenSeadragon</a>.';
+      return t + ' The slide is drawn with <a href="https://openseadragon.github.io/">OpenSeadragon</a>.';
     }
 
     /* ---------- objectives, the eyepiece, the tools ---------- */

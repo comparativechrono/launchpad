@@ -1,4 +1,4 @@
-/* Runs the course's labs inside the game, unchanged.
+/* Runs the course's labs inside the game.
 
    On the course's pages a lab is a script that registers itself (LP.Labs.register(kind, fn)) and is mounted as
    fn(element, settings, api), with a few helpers on window.LP. This file gives the labs the same helpers and the same

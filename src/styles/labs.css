@@ -47,10 +47,22 @@
   .labpop-head h2 { font-size: 1.05rem; }
   .labpop-head .lab-ic { width: 32px; height: 32px; padding: 5px; }
   .labpop-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  /* with nothing beside it (just looking at the organ bath, an ECG or a molecule), the lab takes the only row: in an
+     auto-sized row it would have no height at all, because everything in it is positioned over it */
+  .labpop-main.solo { grid-template-rows: minmax(0, 1fr); }
   .labpop-side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 42dvh; padding: .5rem .8rem .6rem; }
   .labpop-todo > summary { padding: .2rem 0; }
   .labpop-todo[open] > summary { padding-bottom: .4rem; }
   .labpop-lab .lab { padding: .7rem .8rem 1.2rem; }
+}
+
+/* a phone on its side: the whole screen, and a smaller heading */
+@media (max-height: 520px) and (min-width: 761px) {
+  .lab-shade { padding: 0; }
+  .modal-card.lab-modal { height: 100dvh; border-radius: 0; }
+  .labpop-head { padding: .4rem 3.4rem .4rem .9rem; }
+  .labpop-head h2 { font-size: 1.05rem; }
+  .labpop-head .eyebrow { display: none; }
 }
 
 /* ---------- the things to do, in the pop-up and in the task ---------- */

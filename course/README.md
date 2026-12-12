@@ -1,8 +1,10 @@
 # Copied from the course
 
-Everything in this folder except this file is copied, unchanged, from the course website
-([comparativechrono/nextgenmed](https://github.com/comparativechrono/nextgenmed)) by `tools/copy_labs.py`. Don't
-edit it here: change the course, then run
+Everything in this folder except this file is copied from the course website
+([comparativechrono/nextgenmed](https://github.com/comparativechrono/nextgenmed)) by `tools/copy_labs.py`, unchanged
+except for a few words: the course tells its students that the slides and the organ bath were first made for the BMS
+workbench, which the game's players don't need to know, so the copier changes those words (`EDITS` in
+`tools/copy_labs.py`). Don't edit anything here: change the course, or `EDITS`, then run
 
     python3 tools/import_course.py ../nextgenmed
     python3 tools/copy_labs.py ../nextgenmed

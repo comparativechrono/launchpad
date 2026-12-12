@@ -92,6 +92,9 @@ async function runAll() {
     if (!problem) {
       try { problem = await TRY[lab.kind](inst.el, lab.config || {}, heard); } catch (e) { problem = e.message; }
     }
+    // the course tells its students where its slides and organ bath were first made; the game's players needn't know
+    // (tools/copy_labs.py changes those words as it copies the labs)
+    if (!problem && /workbench/i.test(inst.el.textContent)) problem = 'it mentions the BMS workbench: ' + inst.el.textContent.match(/[^.]*workbench[^.]*/i)[0].trim();
     inst.destroy();
     await wait(400);
     const OSD = window.OpenSeadragon;

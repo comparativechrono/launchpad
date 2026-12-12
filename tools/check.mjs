@@ -109,6 +109,20 @@ for (const [rid, r] of Object.entries(ROOMS)) for (const o of r.objects || []) i
 for (const k of ['common.js']) if (!served('course/assets/js/labs/' + k)) bad(`course/assets/js/labs/${k} is missing (run tools/copy_labs.py)`);
 if (Object.values(LABS).some((l) => l.kind === 'mol3d') && !served('course/assets/vendor/ngl/ngl.js')) bad('NGL is missing from course/assets/vendor (run tools/copy_labs.py)');
 if (Object.values(LABS).some((l) => l.kind === 'scope') && !served('course/assets/vendor/openseadragon/openseadragon.min.js')) bad('OpenSeadragon is missing from course/assets/vendor (run tools/copy_labs.py)');
+// nothing a player reads in the game mentions the BMS workbench, where the course's slides and organ bath were first
+// made: the course credits it, but in the game it would only confuse (tools/copy_labs.py changes the labs' own words)
+{
+  const said = (x, where) => {
+    if (typeof x === 'string') { if (/workbench/i.test(x)) bad(`${where} mentions the BMS workbench: "${x.slice(0, 80)}…"`); }
+    else if (Array.isArray(x)) x.forEach((y, i) => said(y, where));
+    else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) said(v, where);
+  };
+  for (const t of TASKS) said(t, 'task ' + t.id);
+  for (const a of ACTIVITIES) said(a, 'activity ' + a.id);
+  for (const [rid, r] of Object.entries(ROOMS)) said(r, 'room ' + rid);
+  said(TOUR, 'the tour');
+  for (const p of PLACES) said(p, 'place ' + p.id);
+}
 // every step of the course that ticks itself must be readable, as the course reads it
 for (const [id, st] of Object.entries(LAB_STEPS)) if (st.auto && parseAuto(st.auto).some((c) => !c)) bad(`the course's step ${id} has a condition that can't be read: ${st.auto}`);
 

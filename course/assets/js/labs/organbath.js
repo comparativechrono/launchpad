@@ -640,7 +640,7 @@
     const table = h('table', { class: 'ob-table' }, h('thead', null, h('tr', null, h('th', null, 'Agonist'), h('th', null, 'Concentration'), h('th', null, 'In the bath as well'), h('th', null, 'Rise in tension'), h('th', null, '% of the control maximum'))), tbody);
     const details = h('details', { class: 'ob-details' }, h('summary', null, 'All the responses'), table);
     el.append(h('h4', null, 'Concentration–response curves'), graph, ecBox, details, h('div', { class: 'controls' }, freshBtn),
-      h('p', { class: 'small muted' }, 'A teaching simulation, not data from real tissue: its model and values come from the ', h('a', { href: 'https://github.com/comparativechrono/BMS-workbench' }, 'BMS workbench'), '\'s organ bath, where they are explained. No animal was used.'));
+      h('p', { class: 'small muted' }, 'A teaching simulation, not data from real tissue. No animal was used.'));
 
     /* ---------- the experiment ---------- */
     let E = null, running = null, holdUntil = 0;
