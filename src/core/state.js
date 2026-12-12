@@ -30,7 +30,7 @@ function blank() {
     met: {},                   // guideId -> true, once you have talked to them
     careers: {},               // guideId -> true, once their career file is unlocked
     words: {},                 // glossary terms met
-    flags: {},                 // tutorial and story flags
+    flags: { tour: 'offer' },  // tutorial and story flags: a new game starts by offering the tour (ui/tour.js)
     suggested: [],             // guides suggested by the careers quiz
     lastPlace: null
   };

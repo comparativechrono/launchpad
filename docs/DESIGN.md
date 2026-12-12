@@ -36,6 +36,23 @@ clinic or a desk. You choose a favourite subject: tasks that use it earn 20% mor
 
 **A five-question quiz** (which you can skip) suggests three guides to start with. Their places get a star.
 
+**The tour** comes next, on a new game. The medical student meets you off the train and shows you round: how the
+map works (you at the station, dragging and zooming, what a pin's faces and number mean, and the boxes for places
+out of town), then the Genomic Laboratory on the Biomedical Campus (walking, talking to someone, the lift and what
+`!` means), then the Medical School on the Downing Site (the doors, and things with `i` to read), and back to the
+map for the bar along the top. It ends on the map, where the game carries on as normal. It is short (seventeen
+steps, most of them a sentence or two) and you learn by doing: she asks you to choose a place, go in, walk, talk to
+someone or go back to the map, and waits until you have. A ring points at what she is talking about, with the rest
+of the screen dimmed a little (not round a card, which is there to be read); her box keeps clear of the ring, of
+you, and of a card you have opened, at the top or the foot of the screen, or down one side on a phone held
+sideways. In a room she walks beside you, and the view keeps what she points at in sight as well as you. While it
+runs, only the place she is heading for can be entered from the map; anywhere you reach another way (through the
+Cases tab) she calls a detour, and picks up again when you are back on the map. You can skip it at any point
+(skipping at the start shows the welcome box instead), it carries on where it was after a reload, and it can be
+taken again from Settings. Afterwards, when you first talk to her in the lecture theatre, she doesn't introduce
+herself all over again. What she says, and what each step points at, is in `src/data/tour.js`, which
+`tools/check.mjs` checks against the rooms and places.
+
 **The map** is drawn from OpenStreetMap by `tools/build_map.py`, so every street, building, college, green and
 stretch of river is where it really is: the city at 800 pixels to the kilometre with north at the top, and three
 insets on cards beside it, each at its own scale with its own scale bar and north arrow: the Science Park, the

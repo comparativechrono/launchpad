@@ -43,6 +43,7 @@ Nothing needs installing or building, and the game makes no network requests of 
 | **8 activities** | Just for interest, with no base pairs: Bateson, Saunders and Punnett's sweet peas; who did what in early genetics; a hundred years of the Cavendish; pairing bases as Watson and Crick did; women in Cambridge science, from Newnham's first students to degrees in 1948; Darwin's snapdragons; crossing plants by hand; the scorer's sums at the cricket. |
 | **89 tasks** | 150 of the course's 209 questions, the twelve ethics labs, and hands-on steps: build the other strand of DNA, copy mRNA, translate codons, read a gel, find a changed base, mark every PAM, write SQL, filter a family's variants, fill in a Punnett square. |
 | **5 cases** | A family's question about their new baby, which goes back to where the words of genetics began, at the Department of Genetics, Newnham and the Botanic Garden; an unusual haemoglobin, from heel-prick test to gene therapy and a film at the Old Cavendish; a teenager with cystic fibrosis, from his chest infection to the cricket pitch; a new virus, live on the evening news, with a reporter stuck in the punt jam; and a diagnosis for Maya, which opens once you have worked with eight guides. |
+| **A tour** | On a new game the medical student shows you round: how the map works, the Genomic Laboratory and the Medical School. It can be skipped, and taken again from Settings. |
 | **Your notebook** | Career files, every word you have met from the course glossary, and your saved game. |
 | **A levels** | Every AQA and OCR point the tasks cover (biology, chemistry, computer science, maths, philosophy and religious studies), ticked off as you go. |
 
@@ -76,11 +77,13 @@ src/
   avatar/               the avatar parts and drawing code (GPL-3.0, see below), and the twelve guides' looks
   world/                art.js (rooms, furniture, people), room.js (walking about), map.js and mapart.js (the city),
                         mapdata.js (made by tools/build_map.py: frames, names and where they go)
-  ui/                   title.js, builder.js (make yourself), quiz.js, game.js (the game screen),
-                        dialogue.js, challenge.js (a task), challenges/ (every kind of step), views/ (the tabs)
+  ui/                   title.js, builder.js (make yourself), quiz.js, game.js (the game screen), tour.js (the
+                        tour for new players), dialogue.js, challenge.js (a task), challenges/ (every kind of
+                        step), views/ (the tabs)
   data/                 course.js (made from the course), tasks/ (one file per module), cases.js, rooms.js,
                         places.js, guides.js, progress.js (what is open and what comes next), fair.js,
-                        landmarks.js, activities.js (things to do just for interest)
+                        landmarks.js, activities.js (things to do just for interest), tour.js (what the
+                        medical student says on the tour, and what she points at)
   styles/               base.css (the course's design tokens and components), game.css
 assets/                 fonts, the twelve avatars and the department logo, all from the course;
                         map/cambridge.svg, the drawing of the map (made by tools/build_map.py)
@@ -144,7 +147,7 @@ python3 tools/import_course.py ../nextgenmed
 **Check your changes** before you publish them:
 
 ```sh
-node tools/check.mjs   # every question, task, case, room, door, lift and person points at something real
+node tools/check.mjs   # every question, task, case, room, door, lift, person and tour step points at something real
 ```
 
 Then serve the folder and open `http://localhost:8000/tools/selftest.html`. It checks that the words on every

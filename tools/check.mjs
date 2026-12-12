@@ -16,6 +16,7 @@ import { LANDMARKS } from '../src/data/landmarks.js';
 import { FRAMES } from '../src/world/mapdata.js';
 import { FURN, furniture, roomBackground, HAIR_STYLES } from '../src/world/art.js';
 import { STEP_TYPES_LIST } from './step-types.mjs';
+import { TOUR, TOUR_GUIDE, TOUR_PLACES } from '../src/data/tour.js';
 
 const problems = [];
 const bad = (m) => problems.push(m);
@@ -271,6 +272,41 @@ for (const [rid, r] of Object.entries(ROOMS)) {
       if (y1 > top + 2 && it.y < y1 + f.d + f.H && x1 > it.x + 2 && x0 < it.x + f.w - 2 && y1 <= (r.wallH ?? 150)) bad(`${rid}: "${t}" on the wall is hidden behind a ${it.t}`);
     }
   }
+}
+
+// the tour (data/tour.js): every place, room, person, door and thing it points at is in the game
+{
+  const placeIds = new Set(PLACES.map((p) => p.id)), stepIds = new Set(TOUR.map((st) => st.id));
+  const placeOk = (id, where) => { if (!placeIds.has(id)) bad(`tour ${where}: no place ${id}`); };
+  if (!GUIDE_HOME[TOUR_GUIDE]) bad(`tour: no guide ${TOUR_GUIDE}`);
+  for (const id of Object.keys(TOUR_PLACES)) placeOk(id, 'names');
+  TOUR.forEach((st, i) => {
+    const at = st.id, t = st.target || {}, R = ROOMS[st.at];
+    if (st.at !== 'map' && st.at !== 'room' && !R) bad(`tour ${at}: no room ${st.at}`);
+    if (!st.say) bad(`tour ${at}: says nothing`);
+    if (!st.next && !st.done && !st.until) bad(`tour ${at}: nothing moves it on`);
+    for (const id of [t.pin, st.lock, st.move && st.move.place, st.until && st.until.select, st.until && st.until.enter, t.card].filter(Boolean)) placeOk(id, at);
+    for (const f of [t.frame, st.move && st.move.frame].filter(Boolean)) if (!FRAMES[f] || f === 'city') bad(`tour ${at}: no box ${f} on the map`);
+    if (st.back && !stepIds.has(st.back)) bad(`tour ${at}: goes back to unknown step ${st.back}`);
+    // going into a place moves the tour on to its first step in that place's room
+    if (st.until && st.until.enter) {
+      const next = TOUR[i + 1], room = PLACES.find((p) => p.id === st.until.enter).room;
+      if (!next || next.at !== room) bad(`tour ${at}: ${st.until.enter} opens on ${room}, but the next step is in ${next && next.at}`);
+    }
+    if (t.person === 'nearest' && R && !(R.people || []).some((p) => !p.guide && p.lines)) bad(`tour ${at}: nobody in ${st.at} has anything to say`);
+    if (t.person && t.person !== 'nearest' && R && !(R.people || []).some((p) => p.label === t.person && p.lines)) bad(`tour ${at}: nobody called ${t.person} with something to say in ${st.at}`);
+    if (t.exit && R) {
+      const e = (R.exits || []).find((x) => x.side === 'back' && x.label === t.exit);
+      if (!e) bad(`tour ${at}: no door "${t.exit}" in ${st.at}`);
+      else if (!(R.wallItems || []).some((w) => (w.t === 'door' || w.t === 'lift') && e.x >= w.x && e.x <= w.x + (w.w || 90))) bad(`tour ${at}: no door drawn on the wall at "${t.exit}"`);
+    }
+    if (t.thing && R) {
+      const o = (R.objects || []).find((x) => x.id === t.thing);
+      if (!o) bad(`tour ${at}: no thing ${t.thing} in ${st.at}`);
+      else if (!(R.furniture || []).some((f) => FURN[f.t] && o.x >= f.x && o.x <= f.x + furniture(f).w && Math.abs(o.y - f.y) < 90)) bad(`tour ${at}: nothing drawn under ${t.thing}`);
+    }
+  });
+  if (!TOUR.some((st) => st.resume) || !TOUR[0].resume) bad('tour: it must be able to start again from its first step');
 }
 
 const total = TASKS.reduce((a, t) => a + t.bp, 0) + CASES.reduce((a, c) => a + c.bonus, 0);

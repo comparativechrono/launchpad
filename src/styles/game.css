@@ -372,6 +372,46 @@
 .room-hint { position: absolute; left: 50%; top: .7rem; transform: translate(-50%, -10px); margin: 0; background: rgba(19,34,59,.85); color: #fff; padding: .4rem .9rem; border-radius: 999px; font-size: .88rem; opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none; z-index: 10; text-align: center; max-width: calc(100% - 2rem); }
 .room-hint.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- the tour (ui/tour.js): the medical student's box, and a ring round what she is talking about ---------- */
+.tour { position: fixed; left: .75rem; width: min(600px, calc(100% - 1.5rem)); z-index: 46; display: grid; grid-template-columns: 64px 1fr; gap: .85rem; align-items: start;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-l); padding: .9rem 1rem .8rem; box-shadow: 0 18px 50px -12px rgba(8,14,26,.55); animation: rise .2s ease-out; }
+.tour[data-at="bottom"] { bottom: .75rem; }
+.tour[data-at="top"] { top: calc(var(--hud-h) + .6rem); }
+/* on a short wide screen (a phone on its side) it goes down one side instead */
+.tour[data-at="left"], .tour[data-at="right"] { top: calc(var(--hud-h) + .6rem); width: min(340px, 42vw); max-height: calc(100vh - var(--hud-h) - 1.4rem); overflow-y: auto; grid-template-columns: 44px 1fr; gap: .6rem; padding: .8rem .75rem .7rem; }
+.tour[data-at="left"] .tour-face img, .tour[data-at="right"] .tour-face img, .tour[data-at="left"] .tour-face .pic-drawn, .tour[data-at="right"] .tour-face .pic-drawn { width: 44px; height: 44px; }
+.tour[data-at="left"] .tour-text, .tour[data-at="right"] .tour-text { font-size: .98rem; }
+.tour[data-at="right"] { left: auto; right: .75rem; }
+.tour-progress { position: absolute; left: 1.1rem; right: 1.1rem; top: 0; height: 4px; background: var(--panel-2); border-radius: 0 0 4px 4px; overflow: hidden; }
+.tour-progress i { display: block; height: 100%; width: 0; background: var(--link); transition: width .35s ease; }
+.tour-face img, .tour-face .pic-drawn { width: 64px; height: 64px; display: block; }
+.tour-name { margin: 0 0 .15rem; display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.tour-name b { font-family: var(--display); font-size: 1.05rem; }
+.tour-name span { color: var(--ink-2); font-size: .84rem; }
+.tour-text { margin: 0; font-size: 1.04rem; line-height: 1.5; }
+.tour-note { margin: .45rem 0 0; }
+.tour-foot { display: flex; align-items: center; gap: .8rem; margin-top: .65rem; flex-wrap: wrap; }
+.tour-skip { font-size: .9rem; color: var(--ink-2); }
+.tour-next { margin-left: auto; }
+@media (max-width: 640px) {
+  .tour { grid-template-columns: 44px 1fr; gap: .6rem; padding: .8rem .75rem .7rem; }
+  .tour-face img, .tour-face .pic-drawn { width: 44px; height: 44px; }
+  .tour-text { font-size: 1rem; }
+}
+/* the ring dims everything round it (a wide shadow that doesn't change), and a halo pulses outside it (moving only
+   its own transform and opacity, which is cheap to draw) */
+.tour-ring { position: fixed; z-index: 45; pointer-events: none; border-radius: 16px;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--link), 0 0 0 200vmax rgba(13,22,38,.28); }
+.tour-ring::after { content: ''; position: absolute; inset: -12px; border-radius: inherit; border: 5px solid rgba(101,201,255,.55); animation: tourpulse 1.5s ease-in-out infinite; }
+.tour-ring.round, .tour-ring.round::after { border-radius: 50%; }
+.tour-ring.plain { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--link); }
+@keyframes tourpulse { 0%, 100% { transform: scale(.97); opacity: .9; } 50% { transform: scale(1.04); opacity: .35; } }
+.reduce-motion .tour-ring::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tour-ring::after { animation: none; } }
+body.in-tour .map-tip { display: none; }
+.map-card .note.tour-held { border-left-color: var(--link); }
+.set-tour { align-self: flex-start; margin-top: .35rem; }
+
 /* ---------- conversations ---------- */
 .dlg { width: min(860px, 100%); background: var(--paper); border-radius: var(--r-l); box-shadow: 0 20px 60px -14px rgba(8,14,26,.6); border: 2px solid var(--ink); display: grid; grid-template-columns: 120px 1fr; gap: 1rem; padding: .9rem 1rem; animation: rise .2s ease-out; }
 .dlg-portrait { width: 120px; height: 120px; align-self: start; }

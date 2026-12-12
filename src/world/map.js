@@ -294,6 +294,44 @@ export function mountMap(container, ctx) {
     const c = coverOf(list, scale, withYou);
     tx = W / 2 - (c[0] + c[2]) / 2; ty = Hh / 2 - (c[1] + c[3]) / 2; clampPan(); apply();
   }
+  /** Glide the view so that world point (x, y) is in the middle, at scale s (or jump, with reduced motion). */
+  let flight = 0;
+  function flyTo(x, y, s) {
+    cancelAnimationFrame(flight);
+    const s0 = scale, s1 = clamp(s, minScale, MAX_SCALE), c0 = { x: (W / 2 - tx) / scale, y: (Hh / 2 - ty) / scale };
+    const t0 = performance.now(), dur = reducedMotion() ? 0 : 650;
+    const step = (now) => {
+      const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = easeOut(t);
+      setScale(s0 * Math.pow(s1 / s0, e));
+      tx = W / 2 - (c0.x + (x - c0.x) * e) * scale; ty = Hh / 2 - (c0.y + (y - c0.y) * e) * scale; clampPan(); apply();
+      if (t < 1) flight = requestAnimationFrame(step);
+    };
+    flight = requestAnimationFrame(step);
+  }
+  const placeOf = (id) => ctx.places().find((x) => x.id === id);
+  const pinOf = (id) => { const p = pins.find((q) => q.place.id === id); return p ? p.el : null; };
+  /** A place's pin, with its faces and label, is in full view (and big enough to see its faces). */
+  function pinShown(id, clear) {
+    const el = pinOf(id); if (!el || scale < COMPACT) return false;
+    const v = vp.getBoundingClientRect(), a = area(clear);
+    return [...el.children].every((c) => { const r = c.getBoundingClientRect(); return !r.width || (r.left >= v.left + a.l + 8 && r.right <= v.left + a.r - 8 && r.top >= v.top + a.t + 8 && r.bottom <= v.top + a.b - 8); });
+  }
+  /** The part of the view not covered by something laid over it (the tour's box): clear says how many pixels each
+   *  side loses. */
+  const area = (clear = {}) => ({ l: clear.left || 0, t: clear.top || 0, r: W - (clear.right || 0), b: Hh - (clear.bottom || 0) });
+  /** Glide so that world point (x, y) shows in the middle of that part of the view, at scale s. */
+  function flyInto(x, y, s, clear) {
+    const a = area(clear), s1 = clamp(s, minScale, MAX_SCALE);
+    flyTo(x + (W / 2 - (a.l + a.r) / 2) / s1, y + (Hh / 2 - (a.t + a.b) / 2) / s1, s1);
+  }
+  /** One of the map's boxes (the insets), with its title, in screen pixels. */
+  function frameRect(id) {
+    const f = FRAMES[id], v = vp.getBoundingClientRect();
+    if (!f) return null;
+    const x0 = f.x - 14, y0 = f.y - 66, x1 = f.x + f.w + 14, y1 = f.y + f.h + 14;
+    return { left: v.left + tx + x0 * scale, top: v.top + ty + y0 * scale, width: (x1 - x0) * scale, height: (y1 - y0) * scale };
+  }
+
   function zoomAt(f, cx = W / 2, cy = Hh / 2) {
     const mx = (cx - tx) / scale, my = (cy - ty) / scale;
     setScale(scale * f); tx = cx - mx * scale; ty = cy - my * scale; clampPan(); apply();
@@ -312,6 +350,7 @@ export function mountMap(container, ctx) {
   const dragged = () => performance.now() - movedAt < 250;
   vp.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.pin, .map-card')) return;
+    cancelAnimationFrame(flight);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     moved = false;
     if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, tx, ty, id: e.pointerId, captured: false };
@@ -337,7 +376,7 @@ export function mountMap(container, ctx) {
   });
   const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { drag = null; if (!moved && !e.target.closest('.pin, .map-card, .lm')) closeCard(); } };
   vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
-  vp.addEventListener('wheel', (e) => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  vp.addEventListener('wheel', (e) => { e.preventDefault(); cancelAnimationFrame(flight); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   vp.addEventListener('keydown', (e) => {
     const step = 80;
     if (e.target !== vp) return;
@@ -375,7 +414,9 @@ export function mountMap(container, ctx) {
       const gs = ctx.guideStatus(g);
       return h('li', null, h('img', { src: portraitFor(g, 160), alt: '', width: 52, height: 52 }), h('span', null, h('b', null, guideTitle(g)), h('span', { class: 'small muted' }, gs)));
     }));
-    const go = h('button', { class: 'btn', type: 'button', disabled: st.locked ? true : null }, st.locked ? 'Not open yet' : (st.here ? 'Go back in' : 'Go there'));
+    // during the tour, only the place it is going to can be entered (ctx.canEnter gives the reason for the others)
+    const held = !st.locked && ctx.canEnter ? ctx.canEnter(place) : true;
+    const go = h('button', { class: 'btn', type: 'button', disabled: st.locked || held !== true ? true : null }, st.locked ? 'Not open yet' : held !== true ? 'Not yet' : (st.here ? 'Go back in' : 'Go there'));
     go.addEventListener('click', () => travel(place));
     put(card, h('button', { class: 'modal-x', type: 'button', 'aria-label': 'Close', onclick: closeCard }, '×'),
       h('p', { class: 'eyebrow' }, place.area), h('h2', null, place.name), h('p', null, place.blurb),
@@ -386,10 +427,12 @@ export function mountMap(container, ctx) {
         h('i', { class: 'case-dot', style: `background:${c.colour}`, 'aria-hidden': 'true' }),
         h('span', null, h('b', null, c.title), h('span', { class: 'small muted' }, `${c.caseTitle} · ${STEP_STATE[c.state]}`))))) : null,
       st.locked ? h('p', { class: 'note' }, st.lockText) : null,
+      held !== true ? h('p', { class: 'note tour-held' }, held) : null,
       st.caseNote && !place.explore ? h('p', { class: 'note career' }, st.caseNote) : null,
       h('p', { class: 'card-go' }, go, h('span', { class: 'small muted' }, st.label)));
     card.hidden = false;
     go.focus({ preventScroll: true });
+    if (ctx.onSelect) ctx.onSelect(place);
   }
   function selectLandmark(L) {
     selected = L; sfx('click');
@@ -404,14 +447,14 @@ export function mountMap(container, ctx) {
     card.hidden = false;
     ok.focus({ preventScroll: true });
   }
-  function closeCard() { card.hidden = true; selected = null; clearSel(); }
+  function closeCard() { const was = selected; card.hidden = true; selected = null; clearSel(); if (was && ctx.onSelect) ctx.onSelect(null); }
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeCard(); vp.focus(); } });
 
   /* ---------- travelling ---------- */
   let travelling = false;
   function travel(place) {
     if (travelling) return;
-    travelling = true; closeCard(); sfx('bike');
+    travelling = true; cancelAnimationFrame(flight); card.hidden = true; selected = null; clearSel(); sfx('bike');
     const from = { ...tokenPos }, to = { x: place.x, y: place.y }, b0 = beside;
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
     const dur = reducedMotion() ? 1 : clamp(dist * 0.9, 500, 1600);
@@ -456,6 +499,24 @@ export function mountMap(container, ctx) {
     refresh: buildPins,
     select: (id) => { const p = ctx.places().find((x) => x.id === id); if (p) { centreOn(p.x, p.y); select(p); } },
     landmark: (id) => { const L = landmarkById[id]; if (L) selectLandmark(L); },
-    destroy() { ro.disconnect(); container.innerHTML = ''; }
+    closeCard: () => { if (!card.hidden) closeCard(); },
+    // for the tour: bring a place (big enough to see its faces) or one of the boxes into view, and find them on screen
+    // clear: the pixels on each side covered by the tour's box, which the place or box should keep out of
+    show: (id, { ifHidden = false, clear } = {}) => {
+      const p = placeOf(id); if (!p || (ifHidden && pinShown(id, clear))) return;
+      if (!card.hidden) closeCard();
+      // big enough to show its faces, and a little above the middle, so that they are in view too
+      const s1 = Math.max(scale, 0.62);
+      flyInto(p.x, p.y - 35 / s1, s1, clear);
+    },
+    showFrame: (id, { clear } = {}) => {
+      const f = FRAMES[id]; if (!f) return;
+      if (!card.hidden) closeCard();
+      const a = area(clear);
+      flyInto(f.x + f.w / 2, f.y + (f.h - 66) / 2, Math.min((a.r - a.l - 40) / (f.w + 28), (a.b - a.t - 40) / (f.h + 80)), clear);
+    },
+    frameRect,
+    pinEl: pinOf,
+    destroy() { cancelAnimationFrame(flight); ro.disconnect(); container.innerHTML = ''; }
   };
 }

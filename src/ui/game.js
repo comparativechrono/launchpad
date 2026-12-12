@@ -21,6 +21,8 @@ import { portraitSvg } from '../avatar/avatar.js';
 import { guideSvg, preloadGuides } from './portrait.js';
 import { openCareer } from './career.js';
 import { quizWidget, resultCards } from './quiz.js';
+import { createTour, tourWaiting } from './tour.js';
+import { TOUR_GUIDE } from '../data/tour.js';
 
 export function mount(root, { show, intro, view: startView, room: startRoom, zoom: startZoom }) {
   const s = game.save;
@@ -36,7 +38,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     b.addEventListener('click', () => { sfx('click'); go(id); });
     tabs[id] = b; tabNav.append(b);
   }
-  const gear = h('button', { type: 'button', class: 'hud-tab gear', 'aria-label': 'Settings', onclick: () => openSettings() }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⚙'), h('span', { class: 'lbl', 'aria-hidden': 'true' }, 'Settings'));
+  const gear = h('button', { type: 'button', class: 'hud-tab gear', 'aria-label': 'Settings', onclick: () => openSettings({ tour: () => tour.start() }) }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⚙'), h('span', { class: 'lbl', 'aria-hidden': 'true' }, 'Settings'));
   const saved = h('span', { class: 'hud-saved', 'aria-hidden': 'true' }, '✓ saved');
   tabNav.append(gear);
   const hud = h('header', { class: 'hud' },
@@ -63,6 +65,12 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
 
   /* ---------- views ---------- */
   let view = null, map = null, room = null, roomId = null, placeId = s.lastPlace || null;
+
+  /* ---------- the tour: the medical student shows a new player round (ui/tour.js) ---------- */
+  const tour = createTour({
+    root, hud, view: () => view, roomId: () => roomId, map: () => map, room: () => room,
+    talking: () => dialogue.isOpen(), toMap: () => go('map'), welcome: () => welcome()
+  });
   function clearStage() {
     if (map) { map.destroy(); map = null; }
     if (room) { room.destroy(); room = null; }
@@ -77,6 +85,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     else if (id === 'cases') import('./views/cases.js').then((m) => m.render(stage, { go, enterPlaceById, P }));
     else if (id === 'notebook') import('./views/notebook.js').then((m) => m.render(stage, { go, show }));
     else if (id === 'specs') import('./views/specmap.js').then((m) => m.render(stage));
+    if (id !== 'map') tour.onView(id);
   }
 
   function showMap(focus) {
@@ -87,38 +96,45 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
       places: P.visiblePlaces, placeStatus: P.placeStatus, guideStatus: P.guideStatus,
       mapPos: () => (placeId && placeById[placeId] ? { x: placeById[placeId].x, y: placeById[placeId].y, frame: placeById[placeId].frame, beside: true } : { x: START.x, y: START.y, frame: 'city' }),
       focusPlace: focus,
-      enter: (place) => enterPlace(place)
+      enter: (place) => enterPlace(place),
+      onSelect: (place) => tour.onSelect(place), canEnter: (place) => tour.canEnter(place)
     });
     stage.append(h('p', { class: 'map-tip' }, 'Drag to look around Cambridge, and choose a place to go there. A number on a place shows tasks ready for you.'));
+    tour.onView('map');
   }
   function enterPlaceById(id) { const p = placeById[id]; if (p) { go('map', { force: true }); enterPlace(p); } }
   function enterPlace(place) {
     placeId = place.id; s.lastPlace = place.id; game.persist();
     enterRoom(place.room);
   }
-  function leaveRoom() { const p = placeId; clearStage(); view = 'map'; setTab('map'); showMap(); if (p) setTimeout(() => map && map.select(p), 50); }
+  function leaveRoom() { const p = placeId; clearStage(); view = 'map'; setTab('map'); showMap(); if (p && !tour.running()) setTimeout(() => map && map.select(p), 50); }
 
   function enterRoom(id, spawnAt, zoom) {
     clearStage(); view = 'room'; setTab('room'); roomId = id;
     const def = Object.assign({}, ROOMS[id]);
     // some places change once you have helped there: the punt jam clears
     if (def.cleared && game.isDone(def.cleared.when)) Object.assign(def, def.cleared);
+    // on the tour the medical student walks with you, so she isn't also in her usual place
+    const withHer = tour.companion();
+    if (withHer) def.people = (def.people || []).filter((p) => p.guide !== TOUR_GUIDE);
     preloadGuides(def.people);
     if (spawnAt) def.spawnAt = spawnAt;
     if (zoom) def.zoom = zoom;   // ?continue&room=<id>&zoom=0.6, for looking at a whole room when testing
     stage.classList.add('stage-room');
     const bar2 = h('div', { class: 'room-bar' },
-      h('button', { class: 'btn ghost small on-dark-ish', type: 'button', onclick: () => { sfx('click'); leaveRoom(); } }, '← Map'),
+      h('button', { class: 'btn ghost small on-dark-ish room-back', type: 'button', onclick: () => { sfx('click'); leaveRoom(); } }, '← Map'),
       h('div', { class: 'room-title' }, h('b', null, def.name), h('span', null, def.sub)));
     const holder = h('div', { class: 'room-holder' });
     stage.append(bar2, holder);
     room = mountRoom(holder, def, {
       player: s.player, guideTitle, busy: () => dialogue.isOpen(),
-      showHint: !game.hasFlag('walked'),
+      showHint: !game.hasFlag('walked') && !withHer,   // on the tour, she tells you how to walk
+      companion: withHer ? TOUR_GUIDE : null,
       indicator, onTalk, onObject,
       onExit: (e) => { if (e.lift) openLift(e); else if (e.to === 'map') leaveRoom(); else enterRoom(e.to, e.spawnAt); }
     });
     game.flag('walked');
+    tour.onView('room', id);
   }
 
   /* ---------- the lift: choose a floor, the doors close, the number counts, the doors open ---------- */
@@ -174,6 +190,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   /* ---------- conversations ---------- */
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   function onTalk(def, done) {
+    tour.onTalk(def);
     if (!def.guide) { // someone who is not a guide
       dialogue.open({ speaker: { name: def.label || 'Someone' }, lines: def.lines || ['Hello!'], choices: [{ label: 'Thanks', bye: true }], onClose: done });
       return;
@@ -181,6 +198,8 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
     const g = def.guide, L = guideLines(g), first = !s.met[g];
     game.meet(g);
     const lines = first ? [...L.intro, L.offer] : [pick(L.hello)];
+    // after the tour, the medical student has already said who she is
+    if (first && g === TOUR_GUIDE && s.flags.tour === 'done') lines[0] = lines[0].replace(/^Hi! I'm a medical student\. /, 'You found me! ');
     dialogue.open({ speaker: { name: guideTitle(g), img: portraitFor(g), svg: guideSvg(g) }, lines, choices: () => guideChoices(g), onClose: () => { done(); room && room.refresh(); } });
   }
   function guideChoices(g) {
@@ -201,6 +220,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   }
 
   function onObject(o, ) {
+    tour.onLook(o);
     if (o.route) { // a tent at the careers fair
       const r = ROUTES[o.route];
       dialogue.open({ speaker: { name: r.title }, lines: [...r.lines, 'People in this game who came this way, or could have: ' + r.guides.map((g) => 'the ' + guideTitle(g, true)).join(', ') + '.'],
@@ -282,7 +302,11 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   if (s.flags.lastLevel === undefined) { s.flags.lastLevel = game.level; game.persist(); }
   go(startView || 'map');
   if (startRoom && ROOMS[startRoom]) enterRoom(startRoom, null, startZoom); // ?continue&room=<id>, for testing
-  if (intro || !game.hasFlag('intro')) setTimeout(() => welcome(), 250);
+  // a new game starts with the medical student offering the tour (and a game left part way through it carries on);
+  // games from before the tour, and anyone who skips it, get the welcome instead
+  if (s.flags.tour === 'offer') setTimeout(() => tour.offer(), 300);
+  else if (tourWaiting(s.flags.tour)) setTimeout(() => tour.resume(s.flags.tour), 300);
+  else if (intro || !game.hasFlag('intro')) setTimeout(() => welcome(), 250);
 
   function welcome() {
     game.flag('intro');
@@ -302,7 +326,7 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
   }
 
   return {
-    unmount() { window.removeEventListener('keydown', onKey); offSaved(); clearStage(); dialogue.close(); hudSize.disconnect(); root.style.removeProperty('--hud-h'); }
+    unmount() { window.removeEventListener('keydown', onKey); offSaved(); tour.destroy(); clearStage(); dialogue.close(); hudSize.disconnect(); root.style.removeProperty('--hud-h'); }
   };
 }
 export { plural, chips, CASES, taskById };

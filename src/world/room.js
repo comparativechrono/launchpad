@@ -158,9 +158,9 @@ export function mountRoom(container, room, ctx) {
   function makeActor(def, isPlayer) {
     let svg, name, aria;
     if (isPlayer) { svg = fullSvg(ctx.player.look, { label: 'You' }); name = ctx.player.name; }
-    else if (def.guide) { svg = fullSvg(GUIDE_LOOKS[def.guide], { gloves: !!def.gloves }); name = ctx.guideTitle(def.guide); aria = `${name}. Press Enter to go and talk.`; }
+    else if (def.guide) { svg = fullSvg(GUIDE_LOOKS[def.guide], { gloves: !!def.gloves }); name = ctx.guideTitle(def.guide); aria = def.companion ? null : `${name}. Press Enter to go and talk.`; }
     else { const col = EXTRA_PALETTE[(def.colour ?? actors.length) % EXTRA_PALETTE.length]; svg = extraSvg(col, !!def.coat, def.hair || '#44546f', def.seed || actors.length + 3, def.hairStyle); name = def.label || ''; aria = def.lines ? `${name}. Press Enter to go and talk.` : null; }
-    const el = h('div', { class: 'spr actor' + (isPlayer ? ' player' : '') + (def && def.guide ? ' guide' : '') + (def && !def.guide && !isPlayer ? ' extra' : '') });
+    const el = h('div', { class: 'spr actor' + (isPlayer ? ' player' : '') + (def && def.guide ? ' guide' : '') + (def && !def.guide && !isPlayer ? ' extra' : '') + (def && def.companion ? ' companion' : '') });
     el.innerHTML = '<div class="shadow"></div><div class="body">' + svg + '</div>';
     const bubble = h('span', { class: 'bubble', hidden: true, 'aria-hidden': 'true' });
     el.append(bubble);
@@ -179,6 +179,13 @@ export function mountRoom(container, room, ctx) {
   }
   for (const p of room.people || []) makeActor(p, false);
   const me = makeActor(null, true);
+  // someone walking round with you (the medical student, on the tour) starts at your side
+  let companion = null;
+  if (ctx.companion) {
+    const spot = [[-58, 6], [58, 6], [0, 46], [-46, -30], [46, -30], [-90, 0], [90, 0]].map(([dx, dy]) => [me.x + dx, me.y + dy]).find(([x, y]) => !solidAt(x, y)) || [me.x, me.y];
+    companion = makeActor({ guide: ctx.companion, companion: true, path: [spot] }, false);
+    companion.facing = me.x < companion.x ? -1 : 1;
+  }
 
   const objects = (room.objects || []).map((o) => {
     const el = h('div', { class: 'spr obj' });
@@ -287,9 +294,11 @@ export function mountRoom(container, room, ctx) {
     const ox = W / 2 - camX * scale, oy = Hh / 2 - camY * scale;
     return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale };
   }
+  let alsoShow = null;   // a point the tour is pointing at, kept in view along with you
   function placeCamera(dt, snap) {
     const viewW = W / scale, viewH = Hh / scale;
     let tx = me.x, ty = me.y - 110; // keep more of the room above you in view: that's where the walls and benches are
+    if (alsoShow) { tx = (me.x + alsoShow[0]) / 2; ty = (me.y + alsoShow[1]) / 2 - 40; }
     tx = room.w <= viewW ? room.w / 2 : clamp(tx, viewW / 2, room.w - viewW / 2);
     ty = room.h <= viewH ? room.h / 2 : clamp(ty, viewH / 2, room.h - viewH / 2);
     const k = snap || reducedMotion() ? 1 : 1 - Math.pow(0.0015, dt);
@@ -321,6 +330,20 @@ export function mountRoom(container, room, ctx) {
     if (Math.abs(dx) > 0.2) a.facing = dx > 0 ? 1 : -1;
     return true;
   }
+  /** A companion keeps a step behind you: she heads for a spot beside you whenever you get more than a few steps
+   *  away, finding her own way round the furniture, and stops when she is close. */
+  function follow(a, dt) {
+    const d = dist(a.x, a.y, me.x, me.y);
+    if (d < 64 && !me.moving) { a.path = []; a.facing = me.x < a.x ? -1 : 1; return; }
+    const gx = me.x - (me.facing || 1) * 50, gy = me.y + 4;
+    if (d > 74 && (!a.path.length || dist(a.goal[0], a.goal[1], gx, gy) > 36)) {
+      a.goal = [gx, gy];
+      a.path = route(a.x, a.y, gx, gy) || [];
+      if (!a.path.length && d > 420) { const f = nearestFree(gx, gy); if (f) { a.x = f[0] * CELL + CELL / 2; a.y = f[1] * CELL + CELL / 2; } }
+    }
+    if (a.path.length) a.moving = followPath(a, dt, d > 160 ? SPEED * 1.15 : SPEED * 0.92);
+    if (dist(a.x, a.y, me.x, me.y) < 56) a.path = [];
+  }
   function draw(a, now) {
     a.el.style.transform = `translate3d(${(a.x - SPR_W / 2).toFixed(1)}px, ${(a.y - SPR_H).toFixed(1)}px, 0)`;
     a.el.style.zIndex = String(Math.round(a.y) + (a.def && a.def.aboard ? 60 : 1));   // someone in a punt is drawn in front of it
@@ -330,7 +353,7 @@ export function mountRoom(container, room, ctx) {
   }
   function updateIndicators() {
     for (const a of actors) {
-      if (a.isPlayer) continue;
+      if (a.isPlayer || a.def.companion) continue;
       const s = ctx.indicator(a.def.guide ? { kind: 'guide', id: a.def.guide } : { kind: 'extra', def: a.def });
       a.bubble.hidden = !s; a.bubble.textContent = s || ''; a.bubble.className = 'bubble ' + (s === '!' ? 'new' : s === '✓' ? 'done' : 'chat');
     }
@@ -366,6 +389,7 @@ export function mountRoom(container, room, ctx) {
       if (a.isPlayer) continue;
       a.moving = false;
       if (a.talking || paused) { if (a.talking) a.facing = me.x < a.x ? -1 : 1; continue; }
+      if (a.def.companion) { follow(a, dt); continue; }
       if (a.def.path.length < 2) continue;
       if (a.wait > 0) { a.wait -= dt * 1000; continue; }
       if (!a.path.length) {
@@ -381,7 +405,7 @@ export function mountRoom(container, room, ctx) {
     // who or what is close enough to talk to?
     let best = null, bd = 1e9;
     for (const a of actors) {
-      if (a.isPlayer || (!a.def.guide && !a.def.lines)) continue;
+      if (a.isPlayer || a.def.companion || (!a.def.guide && !a.def.lines)) continue;
       const d = dist(a.x, a.y, me.x, me.y); if (d < TALK_RANGE && d < bd) { bd = d; best = { kind: a.def.guide ? 'guide' : 'extra', a, x: a.x, y: a.y }; }
     }
     for (const t of objects) { const d = dist(t.x, t.y + 30, me.x, me.y); if (d < LOOK_RANGE && d < bd) { bd = d; best = t; } }
@@ -413,6 +437,14 @@ export function mountRoom(container, room, ctx) {
     refresh: updateIndicators,
     focus: () => vp.focus({ preventScroll: true }),
     player: () => ({ x: me.x, y: me.y }),
+    /** Keep a point in view as well as you (the tour, pointing at something), or stop: null. */
+    alsoShow: (pt) => { alsoShow = pt; },
+    /** The people you can talk to (not the companion), with where they are. */
+    talkable: () => actors.filter((a) => !a.isPlayer && !a.def.companion && a.btn).map((a) => ({ label: a.def.label || ctx.guideTitle(a.def.guide), x: a.x, y: a.y, el: a.el, guide: a.def.guide || null })),
+    /** Where a point of the room is on the screen, in pixels (for the tour's ring). */
+    toScreen: (x, y) => { const r = vp.getBoundingClientRect(); return { x: r.left + W / 2 - camX * scale + x * scale, y: r.top + Hh / 2 - camY * scale + y * scale }; },
+    /** The companion goes (when the tour is skipped). */
+    dismissCompanion: () => { if (!companion) return; companion.el.remove(); actors.splice(actors.indexOf(companion), 1); companion = null; },
     destroy() {
       alive = false; ro.disconnect();
       window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onUp); window.removeEventListener('blur', blur);
