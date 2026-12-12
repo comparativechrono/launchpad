@@ -1,8 +1,11 @@
 /* What people say: a box at the foot of the scene with the speaker's portrait, their words typed out (or all at
    once, if the player prefers) and, at the end, the things you can say back. Every line waits for the player to press
    Next (or tap the words, or press Enter), the last one too, so the replies never arrive before the words have been
-   read. The box stays below the bar at the top, so the words stay in view with the replies under them, and a long
-   list of replies scrolls. Screen readers hear each line once it is all there. */
+   read. In a simple chat, where the only reply is to say goodbye, that reply (Thanks, or OK) takes Next's place on
+   the last line, so one press ends it; a press while the words are still being typed shows them all instead, and
+   a second press straight after the first doesn't count, so a double click can't close the box unread. The box
+   stays below the bar at the top, so the words stay in view with the replies under them, and a long list of
+   replies scrolls. Screen readers hear each line once it is all there. */
 import { h, rich, put, reducedMotion } from '../core/util.js';
 import { game } from '../core/state.js';
 import { sfx } from '../core/audio.js';
@@ -51,6 +54,12 @@ export function createDialogue(host) {
   }
 
   const replies = (s) => { const list = typeof s.choices === 'function' ? s.choices() : (s.choices || []); return list.length ? list : [{ label: 'Goodbye', bye: true }]; };
+  // a simple chat: the only reply is to say goodbye
+  const loneBye = (s) => { const r = replies(s); return r.length === 1 && r[0].bye ? r[0] : null; };
+  function labelNext(bye) {
+    next.textContent = '';
+    if (bye) next.append(bye.label); else next.append('Next', h('span', { 'aria-hidden': 'true' }, ' ›'));
+  }
   function showLine() {
     const s = state;
     const line = s.lines[s.i];
@@ -60,8 +69,11 @@ export function createDialogue(host) {
       if (s.i < s.lines.length - 1) { s.i++; showLine(); } else showChoices();
       return;
     }
+    // on the last line of a simple chat, its goodbye (Thanks, or OK) takes Next's place
+    s.bye = s.i === s.lines.length - 1 ? loneBye(s) : null;
+    labelNext(s.bye);
     s.typing = true;
-    // when the line is all there it stays, with Next, until the player moves on
+    // when the line is all there it stays, with Next (or the goodbye in its place), until the player moves on
     s.skip = typeLine(line, () => { s.typing = false; });
   }
   function showChoices() {
@@ -83,9 +95,13 @@ export function createDialogue(host) {
   }
   function advance() {
     const s = state; if (!s || s.atChoices) return;
-    if (s.typing && s.skip) { s.skip(); return; }       // the first press shows the whole line at once
-    if (s.i < s.lines.length - 1) { s.i++; showLine(); sfx('click'); }
-    else { showChoices(); sfx('click'); }                // after the last line, the replies
+    const now = performance.now(), since = now - (s.pressed || 0);
+    if (s.typing && s.skip) { s.pressed = now; s.skip(); return; }   // the first press shows the whole line at once
+    if (s.i < s.lines.length - 1) { s.pressed = now; s.i++; showLine(); sfx('click'); }
+    else if (s.bye) {                                    // the goodbye of a simple chat ends it,
+      if (since < 400) return;                           // but not as the second half of a double click
+      sfx('click'); close();
+    } else { s.pressed = now; showChoices(); sfx('click'); }   // after the last line, the replies
   }
   next.addEventListener('click', advance);
   box.addEventListener('keydown', (e) => {
@@ -96,7 +112,7 @@ export function createDialogue(host) {
 
   function open({ speaker, lines, choices: ch, onClose }) {
     if (state && state.onClose) state.onClose();
-    state = { lines: (lines && lines.length) ? lines : [''], i: 0, choices: ch, onClose };
+    state = { lines: (lines && lines.length) ? lines : [''], i: 0, choices: ch, onClose, pressed: performance.now() };   // opening counts as a press
     portrait.innerHTML = '';
     if (speaker.img) {
       const im = h('img', { src: speaker.img, alt: '', width: 120, height: 120, decoding: 'async' });
@@ -114,7 +130,7 @@ export function createDialogue(host) {
   /** Replace what is said without closing (after a choice). */
   function say(lines, ch) {
     if (!state) return;
-    state.lines = lines; state.i = 0; if (ch !== undefined) state.choices = ch;
+    state.lines = lines; state.i = 0; state.pressed = performance.now(); if (ch !== undefined) state.choices = ch;
     showLine(); next.focus({ preventScroll: true });
   }
   function close() {

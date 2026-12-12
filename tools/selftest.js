@@ -214,6 +214,25 @@ async function checkTalk() {
       if (text.textContent !== words) problems.push(`last line (${how}): the words went when the replies came`);
       dlg.close();
     }
+    // a simple chat, where the only reply is goodbye: Thanks takes Next's place on the last line and ends it in one
+    // press, but a press while the words are typed shows them all, and a double click doesn't close it unread
+    for (const typing of [true, false]) {
+      game.settings.typewriter = typing;
+      const how = typing ? 'typed out' : 'shown at once';
+      let closed = false;
+      dlg.open({ speaker: { name: 'Test' }, lines: ['A first line.', 'The last line, for the player to read before they go.'], choices: [{ label: 'Thanks', bye: true }], onClose: () => { closed = true; } });
+      await typedOut();
+      if (!/^Next/.test(next.textContent)) problems.push(`simple chat (${how}): the first line has "${next.textContent}" where Next should be`);
+      click(next);
+      if (next.textContent !== 'Thanks') problems.push(`simple chat (${how}): the last line has "${next.textContent}" where Thanks should be`);
+      if (typing) { click(next); if (closed || !text.textContent.startsWith('The last line')) problems.push('simple chat: pressing Thanks while the words were typed closed the box instead of showing them'); }
+      click(next);
+      if (closed) problems.push(`simple chat (${how}): a double click closed the box before the last line could be read`);
+      await wait(450); click(next);
+      if (!closed) problems.push(`simple chat (${how}): Thanks didn't close the box`);
+      if (replies()) problems.push(`simple chat (${how}): a list of replies appeared`);
+      dlg.close();
+    }
     game.settings.typewriter = true;
     dlg.open({ speaker: { name: 'Test' }, lines: ['An old line, long enough to be still typing when the box is closed, with a few more words to be sure of it.'] });
     await wait(30); dlg.close();
@@ -232,7 +251,7 @@ async function runAll() {
   for (const p of d.problems) say('  ✗ ' + p, true);
   window.__drawings = d;
   const talk = await checkTalk();
-  say(`Conversations wait for Next after every line, the last one too: ${talk.length ? talk.length + ' problems' : 'yes'}.`, talk.length > 0);
+  say(`Conversations wait for Next after every line, the last one too, and simple chats end with one press: ${talk.length ? talk.length + ' problems' : 'yes'}.`, talk.length > 0);
   for (const p of talk) say('  ✗ ' + p, true);
   const errors = [];
   const onErr = (e) => errors.push(String(e.message || e.reason || e));
