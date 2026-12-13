@@ -10,6 +10,9 @@ workbench, which the game's players don't need to know, so the copier changes th
     python3 tools/copy_labs.py ../nextgenmed
     node tools/check.mjs
 
+The copier also brings the labs' loading bars up to date (`src/preload.json`, which holds the size of every file
+here: see `tools/build_preload.mjs`).
+
 The folders are the same as on the course's site, so the course's lab scripts find their files when the game tells
 them that `course/` is the root of the site (`src/labs/host.js`).
 

@@ -26,6 +26,7 @@ import { TOUR_GUIDE } from '../data/tour.js';
 import { openLabPopup } from './labpop.js';
 import { labByKey, stationConfig } from '../data/labs.js';
 import { ROOT as LAB_ROOT } from '../labs/host.js';
+import { preload, courseFile } from '../boot.js';
 
 export function mount(root, { show, intro, view: startView, room: startRoom, zoom: startZoom }) {
   const s = game.save;
@@ -243,7 +244,9 @@ export function mount(root, { show, intro, view: startView, room: startRoom, zoo
       // the slide's own notes: what it is, and what to look for
       const box = h('div', null, h('p', { class: 'muted small' }, 'Loading…'));
       side.push(box);
-      fetch(LAB_ROOT + 'assets/slides/' + L.slide + '/slide.json').then((r) => r.json()).then((d) => {
+      // the lab is fetching the same file for its loading bar: wait for that (boot.js), and take it from the cache
+      const notes = 'assets/slides/' + L.slide + '/slide.json';
+      preload([courseFile(LAB_ROOT, notes)]).then(() => fetch(LAB_ROOT + notes)).then((r) => r.json()).then((d) => {
         box.replaceChildren(d.description ? h('p', null, d.description) : '', ...(d.look_for && d.look_for.length ? [h('h4', null, 'Look for'), h('ul', null, ...d.look_for.map((t) => h('li', null, t)))] : []));
       }).catch(() => box.remove());
     }

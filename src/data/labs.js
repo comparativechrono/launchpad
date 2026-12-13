@@ -56,3 +56,28 @@ export function stationConfig(key, slide, title) {
   if (title) cfg.title = title;
   return cfg;
 }
+
+/** The files of the course a lab needs before it can show anything, as paths in course/: its scripts, the library
+    it draws with, and what it opens first (the slide's description and index, the structure, the ECG), which is the
+    one it was showing last time (saved: the lab's saved state) or else the first. Whatever else it has, it fetches
+    when it is asked for, and the microscope fetches only the tiles in view, as you look. */
+export function labFiles(kind, cfg, saved = () => null, sizes = {}) {
+  const ids = (list) => (list || []).map((x) => (typeof x === 'string' ? x : x.id));
+  const first = (list, last) => (list.includes(last) ? last : list[0]);
+  const out = ['assets/js/labs/common.js', 'assets/js/labs/' + kind + '.js'];
+  if (kind === 'mol3d') {
+    const sc = cfg.scenes && cfg.scenes[0], st = (cfg.structures || []).filter((x) => !sc || x.key === sc.structure);
+    out.push('assets/vendor/ngl/ngl.js', ...st.map((x) => 'assets/data/' + x.file));
+  }
+  if (kind === 'scope') {
+    const id = first(ids(cfg.slides), saved('slide') || (cfg.start && cfg.start.slide));
+    out.push('assets/vendor/openseadragon/openseadragon.min.js');
+    if (id) out.push(`assets/slides/${id}/slide.json`, `assets/slides/${id}/tiles.idx`);
+  }
+  if (kind === 'ecg') {
+    const id = first(ids(cfg.recordings), saved('rec'));
+    const mine = Object.keys(sizes).filter((p) => p.startsWith(`assets/recordings/${id}.`));
+    if (id) out.push(...(mine.length ? mine : [`assets/recordings/${id}.json`]));
+  }
+  return out;
+}

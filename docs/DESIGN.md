@@ -26,6 +26,17 @@ notes (`nextgenmed/video-scripts/02-character-sheet.md` and `03-brand-and-assets
 
 ## Screens
 
+**Loading** has a bar wherever there can be a wait, because a game that sits still while it loads looks as if it
+has crashed. The page is itself a loading screen, in the course's ink blue with the helix of the tab's icon turning
+slowly, drawn at once in the computer's own fonts (the game's are among what it is waiting for): "Loading the
+game", and how much has arrived, in per cent. The bar goes by how much of each file has to come over the network,
+so it moves steadily rather than leaping for the text and crawling for the pictures. When the title screen's files
+are here the title appears, and the rest arrive while you read it, so by the time you press Continue, or have made
+yourself, they are usually here too; if not, the loading screen comes back, "Loading Cambridge", until they are,
+and goes once the map is drawn. A lab gets a bar of its own the first time it opens ("Loading the microscope"),
+then "Nearly ready…" while it draws its first view. If a file can't be had, the game says so, with a button to try
+again, instead of a bar that never ends. `src/boot.js` does this, from the list of files in `src/preload.json`.
+
 **The title screen** is a night view of Cambridge: King's College Chapel and Great St Mary's against the stars, a
 punt on the river and a cyclist going past. Beside it a right-handed double helix turns slowly, with the twelve
 guides as beads on it. The tagline is the course's question: who will you become?
@@ -161,6 +172,10 @@ across with the next copy.
   until it closes.
 - **Just to look.** Every microscope, molecule and machine can also be opened just to look, for no base pairs: a
   microscope then has only its own slide on it, with the slide's notes on what to look for beside it.
+- **Loading.** A lab's files are fetched before it starts, so that a bar over it can show how much has arrived: its
+  script, the library it draws with (NGL is 1.3 MB) and what it shows first, the slide, structure or recording it
+  had last time (`labFiles` in `src/data/labs.js`). Anything else it has is fetched when it is asked for, and the
+  microscope fetches only the tiles in view; "Nearly ready…" stays until its first tiles are drawn.
 - **Tidying up.** The course mounts each lab once; the game opens and closes them. When a lab closes, its slide
   viewer is destroyed and its 3D stage stops drawing and gives back its WebGL context (browsers allow only a few),
   once it has finished loading whatever it was loading. `tools/labtest.html` opens every lab, does one thing in it,

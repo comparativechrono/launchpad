@@ -5,9 +5,10 @@
 //     node tools/check.mjs
 //
 // It prints what it finds and exits with an error if anything is wrong.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { QUESTIONS, ETHICS, SPECS, CAREERS, LABS, LAB_STEPS } from '../src/data/course.js';
-import { todoItem, stepConfig, stationConfig } from '../src/data/labs.js';
+import { todoItem, stepConfig, stationConfig, labFiles as filesFirst } from '../src/data/labs.js';
+import { build as buildPreload } from './build_preload.mjs';
 import { parseAuto } from '../src/labs/conditions.js';
 import { TASKS, taskById } from '../src/data/tasks/index.js';
 import { CASES } from '../src/data/cases.js';
@@ -82,6 +83,8 @@ function labFiles(where, lab, cfg) {
   if (lab.kind === 'mol3d') for (const st of cfg.structures || []) need.push('course/assets/data/' + st.file);
   if (lab.kind === 'ecg') for (const id of (cfg.recordings || []).map((x) => x.id || x)) need.push(`course/assets/recordings/${id}.json`);
   for (const f of need) if (!served(f)) bad(`${where}: ${f} is missing (run tools/copy_labs.py)`);
+  // and what labs/host.js fetches first, for the lab's loading bar
+  for (const f of filesFirst(lab.kind, cfg)) if (!served('course/' + f)) bad(`${where}: the lab's loading bar waits for course/${f}, which isn't there`);
 }
 function checkLabStep(where, st) {
   const lab = LABS[st.lab];
@@ -388,6 +391,23 @@ for (const [rid, r] of Object.entries(ROOMS)) {
     }
   });
   if (!TOUR.some((st) => st.resume) || !TOUR[0].resume) bad('tour: it must be able to start again from its first step');
+}
+
+/* ---------- the loading bar's list of files (src/preload.json, made by tools/build_preload.mjs) ---------- */
+{
+  const stale = () => bad('src/preload.json is out of date: run node tools/build_preload.mjs');
+  let have = null;
+  try { have = JSON.parse(readFileSync(new URL('../src/preload.json', import.meta.url), 'utf8')); } catch (e) { bad('src/preload.json is missing or broken: run node tools/build_preload.mjs'); }
+  if (have) {
+    const want = buildPreload();
+    // the same files with the same sizes; the sizes over the network are estimates, and may differ a little with the
+    // version of zlib that made them
+    const close = (a, b) => Math.abs(a - b) <= Math.max(256, 0.03 * b);
+    const same = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x[0] === b[i][0] && x[1] === b[i][1] && close(x[2], b[i][2]));
+    const sameCourse = (a, b) => !!a && !!b && Object.keys(a).length === Object.keys(b).length && Object.entries(b).every(([k, v]) => a[k] && a[k][0] === v[0] && close(a[k][1], v[1]));
+    if (JSON.stringify(have.screens) !== JSON.stringify(want.screens) || Object.keys(want.groups).some((g) => !same(have.groups && have.groups[g], want.groups[g]))
+      || !sameCourse(have.course, want.course)) stale();
+  }
 }
 
 const total = TASKS.reduce((a, t) => a + t.bp, 0) + CASES.reduce((a, c) => a + c.bonus, 0);

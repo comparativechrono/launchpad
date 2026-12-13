@@ -17,7 +17,8 @@ folders as on the course's site:
 
 What is copied is worked out from LABS in src/data/course.js: the kinds of lab it uses, and the structures, slides
 and recordings their settings name. Files in course/ that are no longer needed are deleted (course/README.md is
-kept). The credits and licences are in THIRD_PARTY.md. Run tools/check.mjs afterwards.
+kept). Then it runs tools/build_preload.mjs, so that the labs' loading bars know the new files' sizes. The credits
+and licences are in THIRD_PARTY.md. Run tools/check.mjs afterwards.
 
 A few words are changed on the way in (EDITS, below): the course tells its students that the slides and the organ
 bath were first made for the BMS workbench, which players of the game don't need to know and would only find
@@ -126,6 +127,8 @@ def main():
     size = sum((dest / f).stat().st_size for f in files)
     print(f'course/: {len(files)} files ({size / 1e6:.1f} MB) for {len(labs)} labs; '
           f'{copied} copied, {same} already up to date, {removed} removed; {sum(len(e) for e in EDITS.values())} edits made.')
+    # the loading bars' list of files and their sizes (src/preload.json), which includes the labs' files
+    subprocess.run(['node', str(Path(__file__).with_name('build_preload.mjs'))], check=True)
 
 
 if __name__ == '__main__':

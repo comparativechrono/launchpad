@@ -78,8 +78,10 @@ A static site with no build step and no dependencies: HTML, CSS and JavaScript m
 as it is.
 
 ```
-index.html              the page: loads src/main.js
+index.html              the page: the loading screen, then src/boot.js
 src/
+  boot.js               fetches the game's files with a loading bar, then starts main.js
+  preload.json          the files each screen needs, and their sizes, for the bar (made by tools/build_preload.mjs)
   main.js               starts the game and moves between screens
   core/                 state.js (saving), audio.js (sounds made in the browser), util.js
   labs/                 host.js (runs the course's labs in the game), conditions.js (when a lab step ticks itself)
@@ -98,10 +100,17 @@ assets/                 fonts, the twelve avatars and the department logo, all f
                         map/cambridge.svg, the drawing of the map (made by tools/build_map.py)
 course/                 copied from the course by tools/copy_labs.py: its lab scripts, NGL and OpenSeadragon, and
                         the structures, slides and recordings the labs open (see course/README.md)
-tools/                  import_course.py, copy_labs.py, build_map.py, check.mjs, selftest.html, labtest.html,
-                        mappreview.html
+tools/                  import_course.py, copy_labs.py, build_map.py, build_preload.mjs, check.mjs, selftest.html,
+                        labtest.html, mappreview.html
 docs/                   DESIGN.md: how the game looks and why
 ```
+
+Loading has a bar, so that no one on a slow connection thinks the game has stopped: before the title (the page
+shows it at once, and `src/boot.js` fills it as the files arrive), again on the way into the game if a player gets
+there before its files do (they are fetched while the title is on screen, so usually they are there first), and
+over a lab the first time it opens (the microscope, the 3D viewer, the organ bath, the ECG). The bar goes by
+`src/preload.json`, which lists each screen's files with their sizes; run `node tools/build_preload.mjs` after adding,
+removing or changing files (`check.mjs` says when it is out of date, and `copy_labs.py` runs it itself).
 
 Rooms are drawn in a three-quarter view: the floor, walls and wall decorations are one SVG; every piece of
 furniture and every person is a sprite of its own, stacked by where it stands, so you can walk behind a bench.
@@ -167,6 +176,7 @@ python3 tools/copy_labs.py ../nextgenmed     # the labs' scripts, libraries, sli
 **Check your changes** before you publish them:
 
 ```sh
+node tools/build_preload.mjs   # if you have added, removed or changed any of the game's files: the loading bar's list
 node tools/check.mjs   # every question, task, case, room, door, lift, person and tour step points at something real
 ```
 

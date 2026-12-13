@@ -36,8 +36,21 @@
 .labpop-notes ul { padding-left: 1.1rem; margin: .3rem 0 .8rem; }
 .labpop-notes li { margin: .3rem 0; }
 .labpop-notes h4 { margin: .8rem 0 .2rem; font-size: .95rem; }
-.labpop-lab { position: relative; min-height: 0; min-width: 0; background: #fff; }
+.labpop-lab { position: relative; isolation: isolate; min-height: 0; min-width: 0; background: #fff; }
 .labpop-lab .lab { position: absolute; inset: 0; overflow: auto; padding: .9rem 1.1rem 1.5rem; }
+/* the loading bar over a lab while its files arrive (ui/labpop.js), like the game's own (index.html) */
+.lab-cover { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 1.5rem; background: #fff; transition: opacity .3s ease; }
+.lab-cover[hidden] { display: none; }
+.lab-cover.gone { opacity: 0; pointer-events: none; }
+.lab-cover-in { width: min(380px, 100%); text-align: center; }
+.lab-cover .lab-ic { width: 56px; height: 56px; padding: 9px; border-radius: 50%; background: var(--panel); color: var(--ink); }
+.lab-cover-t { margin: .8rem 0 .9rem; font-weight: 700; color: var(--ink); }
+.lab-cover-pc { margin-left: .4rem; font-variant-numeric: tabular-nums; }
+.lab-cover-bar { height: 10px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+.lab-cover-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--link); transition: width .2s ease-out; }
+.lab-cover.almost .lab-cover-bar i { background: linear-gradient(90deg, var(--link) 0 40%, #4f98d8 50%, var(--link) 60% 100%); background-size: 250% 100%; animation: lab-cover-shine 1.4s linear infinite; }
+@keyframes lab-cover-shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .lab-cover-bar i { transition: none; } .lab-cover.almost .lab-cover-bar i { animation: none; } }
 /* the pop-up's own title says what the lab is called */
 .labpop-lab .lab > h3:first-child { display: none; }
 @media (max-width: 760px) {

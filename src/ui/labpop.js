@@ -95,6 +95,33 @@ const ICONS = {
 };
 export const labIcon = (kind) => rich('span', ICONS[kind] || ICONS.scope, { class: 'lab-ic' });
 
+/* A loading bar over a lab while its files arrive (labs/host.js fetches them first, and says how much has come),
+   then "Nearly ready" until the lab has something on screen. It waits a moment before it appears, so that a lab
+   whose files are already here doesn't flash it. */
+function labCover(kind, the) {
+  const fill = h('i'), pc = h('span', { class: 'lab-cover-pc' }), what = h('span', null, 'Loading ' + the);
+  const el = h('div', { class: 'lab-cover', role: 'progressbar', 'aria-label': 'Loading ' + the, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', hidden: true },
+    h('div', { class: 'lab-cover-in' }, labIcon(kind), h('p', { class: 'lab-cover-t' }, what, pc), h('div', { class: 'lab-cover-bar' }, fill)));
+  let n = 0, over = false;
+  const appear = setTimeout(() => { if (!over) el.hidden = false; }, 180);
+  return {
+    el,
+    set(p) {
+      n = Math.max(n, Math.floor(p * 100));
+      fill.style.width = n + '%'; pc.textContent = n + '%';
+      el.setAttribute('aria-valuenow', String(n)); el.setAttribute('aria-valuetext', n + '% loaded');
+    },
+    almost() { if (over) return; fill.style.width = '100%'; pc.textContent = ''; what.textContent = 'Nearly ready…'; el.setAttribute('aria-valuetext', 'Nearly ready'); el.classList.add('almost'); },
+    done() {
+      if (over) return;
+      over = true; clearTimeout(appear);
+      if (el.hidden) { el.remove(); return; }
+      el.classList.add('gone');
+      setTimeout(() => el.remove(), 300);
+    }
+  };
+}
+
 /**
  * Open a lab in a pop-up. Returns { close, inst }.
  *   key        the lab (a key of LABS)          cfg       its settings        instance  where its state is kept
@@ -159,6 +186,15 @@ export function openLabPopup({ key, cfg, instance, eyebrow, title, checklist, si
   else {
     inst = mountLab(key, { parent: labBox, cfg, instance, onEvent });
     if (session) session.set(instance, inst);
+  }
+  // until the lab has something to show, a bar over it while its files arrive (labCover)
+  if (inst.loading()) {
+    const cover = labCover(lab ? lab.kind : 'scope', kind ? kind.the : 'the lab');
+    labBox.append(cover.el);
+    cover.set(inst.progress());
+    inst.watchProgress(cover.set);
+    inst.ready.then(cover.almost);
+    inst.drawn.then(cover.done, cover.done);
   }
   if (checklist) unwatch = checklist.watch(paint);
   paint();
