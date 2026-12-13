@@ -3,7 +3,7 @@
    R·sin of the angle with the sign flipped relative to the home page's drawing), its strands run in opposite directions, and its bases are the
    start of the human beta-globin gene (the gene behind sickle cell disease in module 5), coloured as everywhere in
    the course. The helix drawing is adapted from the website's home page (assets/js/home.js). */
-import { h, rich, wordmark, reducedMotion, escapeHtml } from '../core/util.js';
+import { h, rich, wordmark, reducedMotion, escapeHtml, outLink } from '../core/util.js';
 import { game, storageWorks, LEVELS } from '../core/state.js';
 import { CAREERS } from '../data/course.js';
 import { sfx } from '../core/audio.js';
@@ -55,14 +55,14 @@ export function mount(root, { show }) {
     h('p', { class: 'title-links' },
       h('button', { class: 'linkish', type: 'button', onclick: () => openSettings() }, 'Settings'), ' · ',
       h('button', { class: 'linkish', type: 'button', onclick: () => openAbout() }, 'About and credits'), ' · ',
-      h('a', { href: 'https://nextgenmed.university', rel: 'noopener' }, 'The course')));
+      outLink('https://nextgenmed.university', 'The course')));
 
   const helixBox = h('div', { class: 'title-helix', 'aria-hidden': 'true' }, h('canvas'));
   const guidesList = h('ul', { class: 'visually-hidden' }, ...CAREERS.map((c) => h('li', null, c.title)));
   const sky = rich('div', skylineSvg(), { class: 'title-sky', 'aria-hidden': 'true' });
   const foot = h('footer', { class: 'title-foot' },
     h('img', { class: 'title-logo', src: 'assets/img/brand/ucam-genomic-medicine-white.png', alt: 'University of Cambridge, Department of Genomic Medicine', width: 300, height: 36 }),
-    h('p', null, 'A game for ', h('a', { href: 'https://nextgenmed.university', rel: 'noopener' }, 'Launchpad for Next Generation Medicine'), '. Free, with no accounts and no tracking: your progress stays in this browser.'));
+    h('p', null, 'A game for ', outLink('https://nextgenmed.university', 'Launchpad for Next Generation Medicine'), '. Free, with no accounts and no tracking: your progress stays in this browser.'));
 
   root.append(h('div', { class: 'title-wrap' }, h('div', { class: 'title-grid' }, text, helixBox), guidesList), sky, foot);
 

@@ -2,7 +2,7 @@
    the guides who work there, on the disc-blue circle the website uses, and how much you have done there. Places to
    explore have a round badge instead of a building; landmarks are printed on the map and can be read about.
    The drawing is a real map of Cambridge from OpenStreetMap data (see world/mapart.js and tools/build_map.py). */
-import { h, put, clamp, reducedMotion, easeOut } from '../core/util.js';
+import { h, put, clamp, reducedMotion, easeOut, outLink } from '../core/util.js';
 import { MAP_W, MAP_H, MAP_IMG, FRAMES, mapOverlaySvg, project } from './mapart.js';
 import { LABELS } from './mapdata.js';
 import { portraitSvg } from '../avatar/avatar.js';
@@ -49,7 +49,7 @@ export function mountMap(container, ctx) {
   const zoomOut = h('button', { class: 'map-zb', type: 'button', 'aria-label': 'Zoom out' }, '−');
   const home = h('button', { class: 'map-zb', type: 'button', 'aria-label': 'Show the whole map', title: 'Show the whole map' }, '⤢');
   const zoomBox = h('div', { class: 'map-zoom' }, zoomIn, zoomOut, home);
-  const credit = h('p', { class: 'map-credit' }, 'Map data © ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap'), ' contributors');
+  const credit = h('p', { class: 'map-credit' }, 'Map data © ', outLink('https://www.openstreetmap.org/copyright', 'OpenStreetMap'), ' contributors');
   vp.append(world, pinLayer);
   container.append(vp, zoomBox, card, credit);
 

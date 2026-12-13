@@ -210,6 +210,7 @@ they are.
 - The labs are the course's, with its keyboard controls. In a task, once a lab is open, every step can be ticked
   by hand, for anyone who can't use it, and a browser that can't draw 3D graphics can carry on without it.
 - Settings for text size, sound, reduced motion (also taken from your system setting) and the typewriter effect.
+- Links to other sites open in a new tab (and say so to screen readers), so the game stays where you left it.
 - Fonts and colours are the course's: Atkinson Hyperlegible Next for reading, and colours are never the only way
   to tell things apart.
 

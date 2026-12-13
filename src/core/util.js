@@ -22,6 +22,12 @@ export function put(el, ...kids) {
   return el;
 }
 
+/** A link to another site. It opens in a new tab, so that the game stays where the player left it, and says so to
+    a screen reader. (main.js opens any other link to another site in a new tab too, such as the labs' credits.) */
+export function outLink(href, text, attrs) {
+  return h('a', Object.assign({ href, target: '_blank', rel: 'noopener' }, attrs), text, h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'));
+}
+
 /** An element whose content is trusted HTML from our own data (course questions keep <sup>, <i> and so on). */
 export const rich = (tag, html, attrs) => h(tag, Object.assign({}, attrs, { html }));
 

@@ -1,5 +1,5 @@
 /* A guide's career file, as on the careers page of the website: what they do, a day, and how you get there. */
-import { h } from '../core/util.js';
+import { h, outLink } from '../core/util.js';
 import { careerById, portraitFor, moduleOf } from '../data/guides.js';
 import { chips } from './challenge.js';
 import { openModal } from './modal.js';
@@ -14,8 +14,8 @@ export function careerCard(id, { locked = false } = {}) {
     h('p', null, c.about),
     h('h3', null, 'A day might include'), h('ul', null, ...c.day.map((d) => h('li', null, d))),
     h('h3', null, 'How you get there'), h('ol', { class: 'route' }, ...c.route.map((r) => h('li', null, r))),
-    h('p', { class: 'career-links' }, ...c.links.map(([t, u]) => h('a', { href: u, rel: 'noopener', target: '_blank' }, t)),
-      m ? h('a', { href: `https://nextgenmed.university/launchpad/${m.slug}.html`, rel: 'noopener', target: '_blank', class: 'go' }, `Module ${m.n} of the course: ${m.title}`) : null));
+    h('p', { class: 'career-links' }, ...c.links.map(([t, u]) => outLink(u, t)),
+      m ? outLink(`https://nextgenmed.university/launchpad/${m.slug}.html`, `Module ${m.n} of the course: ${m.title}`, { class: 'go' }) : null));
 }
 
 export function openCareer(id, { justUnlocked = false } = {}) {

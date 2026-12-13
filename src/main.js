@@ -54,5 +54,14 @@ async function boot() {
   loadTheRest(game.hasSave() ? 'game' : 'builder');
 }
 
+// Links to other sites open in a new tab, so that the game stays where the player left it. The game's own links say
+// so (outLink in core/util.js); this catches the rest, such as the sources and licences in the course's labs.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download') || !/^https?:$/.test(a.protocol) || a.origin === location.origin) return;
+  a.target = '_blank';
+  a.rel = (a.rel + ' noopener').trim();
+});
+
 window.addEventListener('error', (e) => { console.error('Launchpad error:', e.message); });
 boot().catch((e) => { console.error(e); loadFailed(); });

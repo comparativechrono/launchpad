@@ -23,8 +23,8 @@
   "title": [
    [
     "src/main.js",
-    2581,
-    1251
+    3107,
+    1487
    ],
    [
     "src/core/state.js",
@@ -33,13 +33,13 @@
    ],
    [
     "src/core/util.js",
-    6159,
-    2757
+    6594,
+    2943
    ],
    [
     "src/ui/title.js",
-    12584,
-    5150
+    12541,
+    5142
    ],
    [
     "src/data/course.js",
@@ -63,8 +63,8 @@
    ],
    [
     "src/ui/about.js",
-    2971,
-    1321
+    2824,
+    1307
    ],
    [
     "assets/fonts/recursive-latin-full.woff2",
@@ -174,8 +174,8 @@
    ],
    [
     "src/world/map.js",
-    37751,
-    12136
+    37716,
+    12120
    ],
    [
     "src/world/mapart.js",
@@ -379,8 +379,8 @@
    ],
    [
     "src/ui/career.js",
-    1851,
-    787
+    1776,
+    767
    ],
    [
     "src/ui/tour.js",
