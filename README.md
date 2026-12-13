@@ -242,6 +242,6 @@ have to be replaced first: they are confined to `src/avatar/parts.js`.
 
 ## Credits
 
-Made for Launchpad for Next Generation Medicine, a widening participation programme of the Department of Genomic
-Medicine, University of Cambridge. The game grew out of *Datascape: Cambridge*, an earlier workplace simulator,
+Developed by [three and a half productions](https://threeandahalf.games/) for Launchpad for Next Generation
+Medicine, a widening participation programme of the Department of Genomic Medicine, University of Cambridge. The game grew out of *Datascape: Cambridge*, an earlier workplace simulator,
 and follows the course's character sheet and brand rules. Corrections are welcome: open an issue.
